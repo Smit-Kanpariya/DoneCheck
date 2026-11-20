@@ -202,3 +202,14 @@ def test_judge_run_rests_between_chunks(prompts, monkeypatch):
     judging.run("building", "notes", "http://localhost:1/v1", "m", local=True, send=slow_judge, work_minutes=9, rest_minutes=10)
     assert rests == [600]  # 3 calls of 5 minutes: one 10-minute rest, after the second
     assert [a["seconds"] for a in judging.judges.read_answers("eval/judges/answers_notes_building.jsonl").values()] == [300] * 3
+
+
+def test_judge_run_rests_while_the_heat_check_says_warm(prompts, monkeypatch):
+    rests = []
+    monkeypatch.setattr(judging.time, "sleep", rests.append)
+    check = Path("is-warm")  # warm the first two times it is asked, then cool
+    check.write_text("#!/bin/sh\nn=$(cat asked 2>/dev/null || echo 0); echo $((n + 1)) > asked; [ $n -lt 2 ]\n")
+    check.chmod(0o755)
+    out = judging.run("building", "notes", "http://localhost:1/v1", "m", local=True, send=FakeJudge(), rest_minutes=10,
+                      pause_while=str(check.resolve()))
+    assert out["sent"] == 3 and rests == [600, 600]
