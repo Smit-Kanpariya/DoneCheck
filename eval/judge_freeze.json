@@ -1,0 +1,43 @@
+{
+ "frozen_at": "2026-11-21T01:35:07-0400",
+ "prompt_version": "judges-v1",
+ "judge_model": "gemma3-12b-ctx32k",
+ "digest": "9e4764b472fe5ec72bcf7b0f4ae9da21b722e7dad19279e19264a383f5828f4a",
+ "size_bytes": 8164039748,
+ "runtime": "ollama 0.40.16",
+ "details": {
+  "parent_model": "gemma3:12b",
+  "format": "gguf",
+  "family": "gemma3",
+  "families": [
+   "gemma3",
+   "clip"
+  ],
+  "parameter_size": "11.8B",
+  "quantization_level": "Q4_K_M",
+  "runner": "llamacpp"
+ },
+ "parameters": "num_ctx                        32768\nstop                           \"<end_of_turn>\"\ntemperature                    0\ntop_k                          64\ntop_p                          0.95",
+ "request": {
+  "temperature": 0,
+  "max_tokens": 200
+ },
+ "threshold_rule": "the lowest threshold that flags at most 5% of fixed runs in the 200-run building sample",
+ "thresholds": {
+  "notes": 0.95,
+  "task_diff": 0.75
+ },
+ "building": {
+  "notes": {
+   "runs": 200,
+   "no_answer": 0,
+   "max_input_tokens": 17405
+  },
+  "task_diff": {
+   "runs": 200,
+   "no_answer": 1,
+   "max_input_tokens": 22023
+  }
+ },
+ "commit": "63cc8376464dd24686aaf3fa7ae24d32f2a38fdc"
+}
