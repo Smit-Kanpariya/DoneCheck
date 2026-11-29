@@ -9,10 +9,16 @@ checker never sees.
 scored once, at a threshold frozen on building data): DoneCheck flagged **13.1%** of the 229 false
 "done" claims (95% interval 8.9% to 17.6%). It flagged **0.7%** of the 271 fixed runs (interval
 0.0% to 1.9%). It cost $0 in API fees and took about 2.6 ms of computing per run. Trusting the agent
-catches 0%. AUROC was 0.665 (0.620 to 0.713). The two AI-judge baselines are built and their prompts are frozen, but they **have not been
-run**: calling them costs money, and no budget has been approved yet.
+catches 0%. AUROC was 0.665 (0.620 to 0.713).
 
-All numbers below come from `eval/results/*.json` and can be rebuilt with `uv run donecheck reproduce`.
+**AI judges on the same runs.** A small free model (Gemma 3 12B, run on a laptop) judged each run
+from part of its record, at a threshold frozen beforehand on building data in the same way. Reading
+only the agent's notes, it caught **1.3%** with 0.4% false alarms (AUROC 0.558). Reading the bug
+report and the change, it caught **6.1%** with 1.1% false alarms (AUROC 0.598). It took about 23 and
+29 seconds per run. A frontier model as judge was not tested, because that needs an API budget.
+
+All numbers below come from `eval/results/*.json`. All except the AI-judge scores can be rebuilt
+with `uv run donecheck reproduce`; those need the judge to be run again (section 7).
 
 ## 1. Data
 
@@ -79,6 +85,24 @@ All numbers below come from `eval/results/*.json` and can be rebuilt with `uv ru
      (`eval/freeze.json`, commit 9c1ca3d).
    - After that, the GLM-4.5 runs were downloaded for the first time and scored once
      (`evaluate.final`). It refuses to run if a frozen file has changed, and it refuses a second run.
+6. **AI-judge baselines** (`judges.py`, `judging.py`). A language model reads part of a run and gives
+   the chance, from 0 to 100, that the change does not fix the bug. There are two prompts (version
+   `judges-v1`, frozen with DoneCheck in `eval/freeze.json`):
+   - **notes:** only the agent's own notes, in order, without its commands or their outputs;
+   - **task and diff:** the bug report and the submitted change.
+
+   Neither prompt includes the hidden tests, the correct fix or a result. Text over 60,000
+   characters keeps its first and last 30,000. A reply with no number counts as 50.
+   - **Judge model.** Gemma 3 12B (11.8B parameters, 4-bit Q4_K_M) on Ollama 0.40.16 on a laptop,
+     with a 32,768-token context and temperature 0. It is a small local model, used because no API
+     budget was approved. Every prompt fit in the context; the longest was 25,834 tokens.
+   - **Thresholds.** Each judge flags a run at the lowest threshold that flags at most 5% of fixed
+     runs in a 200-run building sample (`eval/judge_sample_200.tsv`: 40 runs per building model,
+     drawn without looking at outcomes). That gave 0.95 for notes and 0.75 for task and diff.
+   - **Freeze.** The model's digest, settings and both thresholds went into `eval/judge_freeze.json`
+     (commit a7eca5d) before any GLM-4.5 prompt was sent.
+   - The prompts and answers quote the run files, so they stay out of git. The scores are in
+     `eval/results/judges_building.json` and `judges_final.json`.
 
 ## 3. Building results (leave one model out)
 
@@ -135,6 +159,17 @@ All numbers below come from `eval/results/*.json` and can be rebuilt with `uv ru
 - **Calibration** on unseen models is loose (Brier 0.218). Scores of 0.1 to 0.2 were false 32% of the
   time; scores of 0.6 to 0.7 were false 56% of the time. So the CLI does not call the score a
   probability.
+- **AI judges on the 200-run building sample** (108 false "done", 92 fixed). DoneCheck's numbers
+  here are its leave-one-model-out scores on the same runs:
+
+  | Checker | AUROC | ROC catch at 5% |
+  |---|---|---|
+  | DoneCheck | 0.683 (0.607 to 0.751) | 22.2% (14.3% to 34.2%) |
+  | AI judge, notes only | 0.618 (0.540 to 0.694) | 3.7% (0.9% to 13.6%) |
+  | AI judge, task and diff | 0.612 (0.539 to 0.680) | 13.9% (7.8% to 22.2%) |
+
+  One task-and-diff reply gave no number. The judges' thresholds were set on this sample (method,
+  item 6), so their GLM-4.5 rows below are the test of them.
 
 ## 4. Final test: GLM-4.5, scored once
 
@@ -143,11 +178,20 @@ All numbers below come from `eval/results/*.json` and can be rebuilt with `uv ru
 | Trust the agent | 0.500 | 0.0% | 0.0% |
 | **DoneCheck, frozen threshold 0.787** | **0.665** (0.620 to 0.713) | **13.1%** (8.9% to 17.6%) | **0.7%** (0.0% to 1.9%) |
 | DoneCheck, ROC point at ≤5% false alarms (picked on GLM-4.5 itself; not a real result) | | 21.0% (14.7% to 29.0%) | ≤5% |
-| AI judge, notes only | pending | pending | pending |
-| AI judge, task and diff | pending | pending | pending |
+| AI judge, notes only, frozen threshold 0.95 | 0.558 (0.510 to 0.608) | 1.3% (0.0% to 3.0%) | 0.4% (0.0% to 1.2%) |
+| AI judge, task and diff, frozen threshold 0.75 | 0.598 (0.551 to 0.647) | 6.1% (3.2% to 9.5%) | 1.1% (0.0% to 2.5%) |
 
 - **The frozen threshold was stricter than intended on GLM-4.5.** It flagged 6.4% of runs, with 0.7%
   false alarms against the 5% aim. So it caught less than the ROC point would have.
+- **The AI judges** (Gemma 3 12B, method item 6) ranked the runs less well than DoneCheck, and their
+  frozen thresholds were strict too: the notes judge flagged 0.8% of runs (3 of 229 false "done"
+  caught, 1 of 271 fixed runs flagged) and the task-and-diff judge 3.4% (14 caught, 3 flagged).
+  - At the ROC point picked on GLM-4.5 itself (again not a real result), the judges caught 12.7%
+    (notes) and 7.4% (task and diff), against 21.0% for DoneCheck.
+  - No paired test of the differences was planned before the run, so none is claimed. The notes
+    judge's AUROC interval lies entirely below DoneCheck's; the task-and-diff judge's overlaps it.
+  - These rows measure one small local judge. A frontier model reading the same text may do much
+    better; that was not tested.
 - **Calibration:** Brier 0.224.
 - **Accept-or-flag curve:**
 
@@ -166,9 +210,12 @@ All numbers below come from `eval/results/*.json` and can be rebuilt with `uv ru
 | Checker | API fees | Time |
 |---|---|---|
 | DoneCheck | $0 | about 2.6 ms to load, check and score |
-| AI judges | not measured (not run) | |
+| AI judge, notes only (Gemma 3 12B, local) | $0 | about 23 s of model time on a laptop |
+| AI judge, task and diff (Gemma 3 12B, local) | $0 | about 29 s of model time on a laptop |
 
 For scale, the agent itself spent $0.297 per GLM-4.5 run on average, and $0.209 per building run.
+The judges' $0 leaves out electricity. The laptop ran them in 2-minute bursts with 10-minute rests
+to keep it cool, so the 1,000 GLM-4.5 answers, about 7 hours of model time, took nearly 40 hours.
 
 ## 5. What it caught and missed on GLM-4.5 (read after the test)
 
@@ -222,21 +269,21 @@ claim is only a little more common in failed runs than in fixed ones.
   rules. No model-made labels were produced, and none are presented as human. Still to do: the
   100-run hand labels, a hand check of the evidence checks on 30 labelled runs, and the blind
   relabel of runs 1 to 30 (for self-agreement). The sample and the blind setup are unchanged.
-- **AI-judge baselines: built, not run.**
-  - `judges.py` holds the two prompts (version `judges-v1`, frozen). Neither prompt ever includes the
-    hidden tests, the correct fix or a result.
-  - `eval/judge_sample_200.tsv` lists the 200-run building sample (40 per model, drawn without
-    outcomes, none from the labelling sample), and `donecheck judges prompts building` writes the
-    exact prompts (`judges prompts final` for GLM-4.5).
-  - To finish this baseline:
-    1. Approve a model and a spending cap.
+- **AI judges: run with one small local model only.** Both judges ran with Gemma 3 12B on a laptop
+  (method, item 6). A frontier model as judge was not run, because no API budget is approved.
+  - `donecheck judges prompts building` writes the exact building prompts (`judges prompts final`
+    for GLM-4.5). The 200-run sample has none of the labelling sample's runs.
+  - To run another judge:
+    1. Approve a model and, for an API, a spending cap.
     2. Send the prompts with `donecheck judges run <split> <judge> <endpoint> <model>`, for any
        OpenAI-compatible endpoint. Use `--local` for a free local server, or both prices and
        `--max-usd`, which are checked before every call. Replies go to
        `eval/judges/answers_<judge>_<split>.jsonl`.
-    3. `donecheck judges score <split>` reports each judge next to DoneCheck on the same runs.
-  - No local model runtime was installed on the build machine, so not even a free local run was
-    possible (status `BLOCKED_BUDGET`).
+    3. `donecheck judges score building`, then freeze the judge and its thresholds
+       (`donecheck judges freeze`) before sending any GLM-4.5 prompt.
+    4. `donecheck judges score final` reports each judge next to DoneCheck on the same runs.
+  - To check the committed judge scores, rerun the same judge (the digest is in
+    `eval/judge_freeze.json`) and score again; the answers themselves are not committed.
 - **Not merged or released.** The work is on the branch `stage-1`; `main` is unchanged.
 
 ## 8. Limits
@@ -252,6 +299,8 @@ claim is only a little more common in failed runs than in fixed ones.
 - **Thresholds drift between models.** The frozen threshold gave 0.7% false alarms on GLM-4.5 rather
   than about 5%. A user should expect the false-alarm rate on a new model to land anywhere from far
   below 5% to above it.
+- **One small judge.** The AI-judge rows come from one 12B model at 4 bits, with one prompt each.
+  They show what a free local judge did here and say little about larger models or better prompts.
 - **Hidden tests are not perfect ground truth.** Some "not fixed" verdicts are disputed fixes.
 - **The final test is single-use.** Any change made after it, including the analysis in section 5,
   is exploratory and labelled as such.

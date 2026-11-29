@@ -16,7 +16,8 @@ a threshold frozen beforehand on the other five models:
 |---|---|---|---|---|
 | Trust the agent | 0.0% | 0.0% | 0.500 | $0 |
 | **DoneCheck** | **13.1%** (8.9% to 17.6%) | **0.7%** (0.0% to 1.9%) | **0.665** | **$0** (about 2.6 ms) |
-| AI judges (notes; task and diff) | not run yet | | | |
+| AI judge reading the notes (small local model) | 1.3% (0.0% to 3.0%) | 0.4% (0.0% to 1.2%) | 0.558 | $0 (about 23 s) |
+| AI judge reading the task and change (small local model) | 6.1% (3.2% to 9.5%) | 1.1% (0.0% to 2.5%) | 0.598 | $0 (about 29 s) |
 
 - **The threshold was stricter than intended.** It was set to aim for at most 5% false alarms, and
   on GLM-4.5 it gave 0.7%. Picked on GLM-4.5 itself for 5%, the same scores would have caught 21.0%.
@@ -24,7 +25,8 @@ a threshold frozen beforehand on the other five models:
 - **Building models.** On the five building models, one model left out at a time, mean AUROC was
   0.704.
 - **Intervals.** They are 95%, from 2,000 resamples by bug.
-- **The AI-judge baselines** have frozen prompts and a 200-run sample, but calling them needs an API
+- **The AI judges** were Gemma 3 12B (4-bit) on a laptop, with prompts and thresholds frozen on a
+  200-run building sample before GLM-4.5. A frontier model as judge was not tested; it needs an API
   budget.
 - **Human claim labels** have not been made yet.
 
