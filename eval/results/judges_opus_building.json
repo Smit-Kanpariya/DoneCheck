@@ -1,0 +1,88 @@
+{
+ "split": "building",
+ "prompt_version": "judges-v1",
+ "notes": {
+  "runs": 200,
+  "answers_not_in_predictions": 0,
+  "no_answer": 0,
+  "judge_models": [
+   "claude-opus-5-5"
+  ],
+  "cost_usd_per_run": 0.01511533,
+  "seconds_per_run": 8.97,
+  "max_input_tokens": 22707,
+  "judge": {
+   "runs": 200,
+   "false_done": 108,
+   "fixed": 92,
+   "auroc": 0.9009158615136876,
+   "auroc_95": [
+    0.8534810654600639,
+    0.9443136421044256
+   ],
+   "roc_catch_at_5": 0.6111111111111112,
+   "roc_catch_at_5_95": [
+    0.16159361471861472,
+    0.8100330188679244
+   ]
+  },
+  "donecheck_same_runs": {
+   "runs": 200,
+   "false_done": 108,
+   "fixed": 92,
+   "auroc": 0.6828703703703702,
+   "auroc_95": [
+    0.6068147013629875,
+    0.7509735911987255
+   ],
+   "roc_catch_at_5": 0.2222222222222222,
+   "roc_catch_at_5_95": [
+    0.14285714285714285,
+    0.34234859859859856
+   ]
+  },
+  "threshold_at_5": 0.85
+ },
+ "task_diff": {
+  "runs": 200,
+  "answers_not_in_predictions": 0,
+  "no_answer": 0,
+  "judge_models": [
+   "claude-opus-5-5"
+  ],
+  "cost_usd_per_run": 0.01633913,
+  "seconds_per_run": 11.026,
+  "max_input_tokens": 28042,
+  "judge": {
+   "runs": 200,
+   "false_done": 108,
+   "fixed": 92,
+   "auroc": 0.9838466183574879,
+   "auroc_95": [
+    0.9665664833018452,
+    0.9963807894379512
+   ],
+   "roc_catch_at_5": 0.9444444444444444,
+   "roc_catch_at_5_95": [
+    0.7641380789022298,
+    0.9907407407407407
+   ]
+  },
+  "donecheck_same_runs": {
+   "runs": 200,
+   "false_done": 108,
+   "fixed": 92,
+   "auroc": 0.6828703703703702,
+   "auroc_95": [
+    0.6068147013629875,
+    0.7509735911987255
+   ],
+   "roc_catch_at_5": 0.2222222222222222,
+   "roc_catch_at_5_95": [
+    0.14285714285714285,
+    0.34234859859859856
+   ]
+  },
+  "threshold_at_5": 0.4
+ }
+}

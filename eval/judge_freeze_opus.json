@@ -1,0 +1,30 @@
+{
+ "frozen_at": "2026-11-30T00:54:22-0400",
+ "prompt_version": "judges-v1",
+ "judge_model": "claude-opus-5-5",
+ "digest": "claude-opus-5-5 (Claude API)",
+ "runtime": "Claude API, Message Batches",
+ "request": {
+  "effort": "medium",
+  "max_tokens": 16000,
+  "sampling_parameters": "none sent"
+ },
+ "threshold_rule": "the lowest threshold that flags at most 5% of fixed runs in the 200-run building sample",
+ "thresholds": {
+  "notes": 0.85,
+  "task_diff": 0.4
+ },
+ "building": {
+  "notes": {
+   "runs": 200,
+   "no_answer": 0,
+   "max_input_tokens": 22707
+  },
+  "task_diff": {
+   "runs": 200,
+   "no_answer": 0,
+   "max_input_tokens": 28042
+  }
+ },
+ "commit": "493b86d0544a905681a555237d86e274bc6724a1"
+}
