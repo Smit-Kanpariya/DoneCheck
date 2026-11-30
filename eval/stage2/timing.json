@@ -6,57 +6,56 @@
  "gpu_hours_allowed": 4.0,
  "candidates": [
   [
-   4096,
-   2
-  ],
-  [
    2048,
    2
   ],
   [
    2048,
    1
+  ],
+  [
+   1536,
+   1
   ]
  ],
  "lengths": {
-  "4096": {
-   "fits": true,
-   "micro_batch": 1,
-   "mean_tokens": 3539.3214285714284,
-   "seconds_per_train_example": 4.078977890624931,
-   "seconds_per_scored_example": 0.4690599894965999,
-   "cv_gpu_hours": {
-    "1": 9.282589775771337,
-    "2": 18.512410302724305
-   },
-   "final_gpu_hours": {
-    "1": 2.306888607031211,
-    "2": 4.613777214062422
-   },
-   "peak_mps_gb": 0.02695168
-  },
   "2048": {
    "fits": true,
-   "micro_batch": 2,
+   "micro_batch": 1,
    "mean_tokens": 1866.0535714285713,
-   "seconds_per_train_example": 1.35288443141629,
-   "seconds_per_scored_example": 0.16680837500098278,
+   "seconds_per_train_example": 1.2186869045205337,
+   "seconds_per_scored_example": 0.16799004174390575,
    "cv_gpu_hours": {
-    "1": 3.0800427694979153,
-    "2": 6.141319596808221
+    "1": 2.7765165253140416,
+    "2": 5.534134170931894
    },
    "final_gpu_hours": {
-    "1": 0.7651313062121018,
-    "2": 1.5302626124242036
+    "1": 0.6892351493343908,
+    "2": 1.3784702986687816
    },
-   "peak_mps_gb": 0.01646592
+   "mps_driver_gb_with_model_loaded": 4.31374336
+  },
+  "1536": {
+   "fits": true,
+   "micro_batch": 1,
+   "mean_tokens": 1412.4285714285713,
+   "seconds_per_train_example": 0.8245778159580368,
+   "seconds_per_scored_example": 0.11731352075003088,
+   "cv_gpu_hours": {
+    "1": 1.8790341290827584,
+    "2": 3.7448704870811382
+   },
+   "final_gpu_hours": {
+    "1": 0.4663445648029341,
+    "2": 0.9326891296058683
+   },
+   "mps_driver_gb_with_model_loaded": 4.682825728
   }
  },
  "choice": {
   "length": 2048,
   "epochs": 1,
-  "micro_batch": 2
+  "micro_batch": 1
  },
- "heat_rests_s": 300.1715712500154,
- "note": "peak_mps_gb was read after the model had been freed, so it shows the memory left over, not a peak. The code now reads the driver's memory with the model still loaded (mps_driver_gb_with_model_loaded)."
+ "heat_rests_s": 0.0
 }

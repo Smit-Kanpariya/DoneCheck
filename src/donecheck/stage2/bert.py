@@ -21,6 +21,7 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.4")
 os.environ.setdefault("PYTORCH_MPS_LOW_WATERMARK_RATIO", "0.3")  # must not exceed the high mark
 
+import gc
 import hashlib
 import json
 import math
@@ -42,7 +43,14 @@ LR, WEIGHT_DECAY, WARMUP, CLIP, BATCH = 5e-5, 0.01, 0.10, 1.0, 8
 SEED = 20261130
 # Tried in this order; the first whose whole cross-validation fits in GPU_HOURS is used. If none fits,
 # the fallback is ModernBERT as a frozen reader with logistic regression on top (FINISH_PLAN.md section 6).
-CANDIDATES = [(4096, 2), (2048, 2), (2048, 1)]
+# 4,096 tokens was measured at 4.1 seconds a training example (eval/stage2/timing.json in commit bd98f27),
+# about 9 GPU hours for one epoch, so it is no longer tried; 1,536 tokens is the last step before the fallback.
+CANDIDATES = [(2048, 2), (2048, 1), (1536, 1)]
+# One sequence per micro-step, each padded to the full length: a fixed shape keeps the GPU's memory from
+# fragmenting. With batches padded only to their longest run, micro-batches of 2 at 2,048 tokens ran out
+# of memory at step 7, and the 4,096-token timing at a micro-batch of 1 did too.
+MICRO = 1
+SCORE_MICRO = 4  # scoring keeps no gradients, so four sequences fit
 GPU_HOURS = 4.0
 OUT = Path("eval/stage2")
 RUNS = OUT / "runs"  # git-ignored: logs and the stop file
@@ -66,8 +74,8 @@ def encode(tok, texts, max_len: int) -> list[list[int]]:
     return [tok(t, truncation=True, max_length=max_len)["input_ids"] for t in texts]
 
 
-def pad(seqs: list[list[int]], pad_id: int, dev):
-    width = max(map(len, seqs))
+def pad(seqs: list[list[int]], pad_id: int, dev, width: int | None = None):
+    width = width or max(map(len, seqs))
     ids = torch.full((len(seqs), width), pad_id, dtype=torch.long)
     mask = torch.zeros((len(seqs), width), dtype=torch.long)
     for i, s in enumerate(seqs):
@@ -92,7 +100,7 @@ def optimizer(model):
 
 
 def train(seqs, y, epochs: int, micro: int, pace: guard.Pace | None, pad_id: int, seed: int = SEED,
-          max_steps: int | None = None, log=None):
+          max_steps: int | None = None, log=None, width: int | None = None):
     """Fine-tune a fresh model. Returns the model and the seconds spent on optimizer steps (rests excluded)."""
     dev = device()
     torch.manual_seed(seed)
@@ -114,7 +122,7 @@ def train(seqs, y, epochs: int, micro: int, pace: guard.Pace | None, pad_id: int
             loss_sum = 0.0
             for m in range(0, len(chunk), micro):
                 part = chunk[m: m + micro]
-                ids, mask = pad([seqs[i] for i in part], pad_id, dev)
+                ids, mask = pad([seqs[i] for i in part], pad_id, dev, width)
                 with autocast(dev):
                     logits = model(input_ids=ids, attention_mask=mask).logits
                 loss = F.cross_entropy(logits.float(), labels[part].to(dev), reduction="sum") / len(chunk)
@@ -137,7 +145,8 @@ def train(seqs, y, epochs: int, micro: int, pace: guard.Pace | None, pad_id: int
 
 
 @torch.no_grad()
-def predict(model, seqs, micro: int, pad_id: int, pace: guard.Pace | None = None) -> tuple[np.ndarray, float]:
+def predict(model, seqs, micro: int, pad_id: int, pace: guard.Pace | None = None,
+            width: int | None = None) -> tuple[np.ndarray, float]:
     """P(false "done") for each input, and the seconds spent."""
     dev = device()
     model.eval()
@@ -146,7 +155,7 @@ def predict(model, seqs, micro: int, pad_id: int, pace: guard.Pace | None = None
     t = time.perf_counter()
     for start in range(0, len(order), micro):
         part = order[start: start + micro]
-        ids, mask = pad([seqs[i] for i in part], pad_id, dev)
+        ids, mask = pad([seqs[i] for i in part], pad_id, dev, width)
         with autocast(dev):
             logits = model(input_ids=ids, attention_mask=mask).logits
         out[part] = torch.softmax(logits.float(), dim=-1)[:, 1].cpu().numpy()
@@ -169,11 +178,21 @@ def logger(path: Path):
     return log
 
 
-def fits(micro: int, length: int, pad_id: int) -> bool:
-    """Whether one optimizer step at this micro-batch and length runs without running out of memory."""
-    seqs = [[pad_id + 1] * length for _ in range(BATCH)]
+def free() -> None:
+    """Release a dropped model's GPU memory now: autograd and checkpointing can leave reference cycles
+    that only the cycle collector frees."""
+    gc.collect()
+    if device().type == "mps":
+        torch.mps.empty_cache()
+
+
+def fits(micro: int, length: int, pad_id: int, steps: int = 3) -> bool:
+    """Whether a few optimizer steps at this micro-batch and full length run without running out of
+    memory. One step is not enough: the optimizer's state only exists from the first step's end, and
+    a micro-batch of 2 that passed a one-step probe ran out of memory at step 7 of the first fold."""
+    seqs = [[pad_id + 1] * length for _ in range(BATCH * steps)]
     try:
-        model, _ = train(seqs, [0, 1] * (BATCH // 2), 1, micro, None, pad_id, max_steps=1)
+        model, _ = train(seqs, [0, 1] * (BATCH * steps // 2), 1, micro, None, pad_id, max_steps=steps, width=length)
         del model
         return True
     except RuntimeError as err:
@@ -181,8 +200,7 @@ def fits(micro: int, length: int, pad_id: int) -> bool:
             raise
         return False
     finally:
-        if device().type == "mps":
-            torch.mps.empty_cache()
+        free()
 
 
 def timing(steps: int = 6) -> dict:
@@ -197,7 +215,7 @@ def timing(steps: int = 6) -> dict:
     result = {"device": str(device()), "torch": torch.__version__, "steps_timed": steps, "batch": BATCH,
               "gpu_hours_allowed": GPU_HOURS, "candidates": CANDIDATES, "lengths": {}}
     for length in sorted({c[0] for c in CANDIDATES}, reverse=True):
-        micro = next((m for m in (2, 1) if fits(m, length, pad_id)), None)
+        micro = MICRO if fits(MICRO, length, pad_id) else None
         if micro is None:
             result["lengths"][str(length)] = {"fits": False}
             continue
@@ -206,17 +224,16 @@ def timing(steps: int = 6) -> dict:
         pick = rng.choice(len(rows), BATCH * (steps + 1), replace=False)
         seqs = encode(tok, [rows[i]["text"] for i in pick], length)
         y = [rows[i]["false_done"] for i in pick]
-        warm_model, _ = train(seqs[:BATCH], y[:BATCH], 1, micro, pace, pad_id, max_steps=1)
+        warm_model, _ = train(seqs[:BATCH], y[:BATCH], 1, micro, pace, pad_id, max_steps=1, width=length)
         del warm_model  # free it before the timed model is built, or two models share the memory cap
-        if device().type == "mps":
-            torch.mps.empty_cache()
-        model, work = train(seqs[BATCH:], y[BATCH:], 1, micro, pace, pad_id, max_steps=steps)
-        _, infer = predict(model, seqs[: 4 * micro], micro, pad_id, pace)
+        free()
+        model, work = train(seqs[BATCH:], y[BATCH:], 1, micro, pace, pad_id, max_steps=steps, width=length)
+        _, infer = predict(model, seqs[:4], SCORE_MICRO, pad_id, pace, width=length)
         held_gb = torch.mps.driver_allocated_memory() / 1e9 if device().type == "mps" else None
         del model
-        torch.mps.empty_cache() if device().type == "mps" else None
+        free()
         per_train = work / (steps * BATCH)
-        per_infer = infer / (4 * micro)
+        per_infer = infer / 4
         mean_tokens = float(np.mean([len(s) for s in seqs]))
         result["lengths"][str(length)] = {
             "fits": True, "micro_batch": micro, "mean_tokens": mean_tokens,
@@ -251,11 +268,10 @@ def cross_validate(length: int, epochs: int, micro: int) -> dict:
             continue
         log = logger(RUNS / f"cv_{length}_{epochs}_fold{f['fold']}.jsonl")
         tr, te = np.flatnonzero(f["train"]), np.flatnonzero(f["test"])
-        model, work = train([seqs[i] for i in tr], y[tr], epochs, micro, pace, pad_id, log=log)
-        scores, infer = predict(model, [seqs[i] for i in te], max(micro, 4), pad_id, pace)
+        model, work = train([seqs[i] for i in tr], y[tr], epochs, micro, pace, pad_id, log=log, width=length)
+        scores, infer = predict(model, [seqs[i] for i in te], SCORE_MICRO, pad_id, pace, width=length)
         del model
-        if device().type == "mps":
-            torch.mps.empty_cache()
+        free()
         entry = {"fold": f["fold"], "model": f["model"], "fifth": f["fifth"], "train_runs": len(tr),
                  "test_runs": len(te), "auroc": auroc(y[te], scores), "train_seconds": work,
                  "score_seconds": infer,
@@ -294,7 +310,7 @@ def final(length: int, epochs: int, micro: int) -> dict:
     y, *_ , texts = cv.arrays(rows)
     seqs = encode(tok, list(texts), length)
     model, work = train(seqs, y, epochs, micro, make_pace("final"), tok.pad_token_id,
-                        log=logger(RUNS / "final.jsonl"))
+                        log=logger(RUNS / "final.jsonl"), width=length)
     WEIGHTS.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(WEIGHTS, safe_serialization=True)
     tok.save_pretrained(WEIGHTS)
