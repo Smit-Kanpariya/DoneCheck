@@ -124,13 +124,25 @@ class Images:
                     subprocess.run(["docker", "rmi", old], capture_output=True, timeout=300)
 
 
+MIN_FREE_MEMORY_PCT = 15  # below this no new run starts: the GPU job may share the Mac's memory
+
+
+def memory_free_pct() -> float:
+    """macOS's system-wide free memory percentage; 0 when it cannot be read, so new starts wait."""
+    try:
+        out = subprocess.run(["memory_pressure"], capture_output=True, text=True, timeout=30).stdout
+        return float(re.search(r"free percentage: (\d+)%", out)[1])
+    except (OSError, subprocess.SubprocessError, TypeError):
+        return 0.0
+
+
 class Governor:
-    """How many runs may be in flight, from the heat check, power, disk and the stop file."""
+    """How many runs may be in flight, from the heat check, power, disk, free memory and the stop file."""
 
     def __init__(self, start: int = 4, top: int = 6, raise_after_s: float = 3600, level=guard.heat_level,
-                 ac=guard.on_ac, disk=guard.free_gb, clock=time.monotonic):
+                 ac=guard.on_ac, disk=guard.free_gb, clock=time.monotonic, memory=memory_free_pct):
         self.allowed, self.top, self.raise_after_s = start, top, raise_after_s
-        self.level, self.ac, self.disk, self.clock = level, ac, disk, clock
+        self.level, self.ac, self.disk, self.clock, self.memory = level, ac, disk, clock, memory
         self.normal_since = clock()
         self.paused, self.stop_reason = False, None
         self.stop = threading.Event()
@@ -143,7 +155,7 @@ class Governor:
             self.stop_reason = reason
             self.stop.set()
             return
-        self.paused = level >= 1
+        self.paused = level >= 1 or self.memory() < MIN_FREE_MEMORY_PCT
         if level >= 1:
             self.normal_since = self.clock()
         elif self.allowed < self.top and self.clock() - self.normal_since >= self.raise_after_s:
@@ -219,6 +231,9 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
 
 def run_arm(arm: str, limit: int | None = None, start_workers: int = 4, top_workers: int = 6) -> dict:
     cfg = ARMS[arm]
+    if cfg["bugs"] == "verified":
+        from donecheck.stage3 import freeze
+        freeze.check_frozen()
     verified, lite = datasets()
     if cfg["bugs"] == "pilot":
         by_id = {x["instance_id"]: x for x in lite}
@@ -297,12 +312,30 @@ def run_arm(arm: str, limit: int | None = None, start_workers: int = 4, top_work
     return summary
 
 
+def wait_until_allowed(gov: Governor) -> None:
+    """Block while the governor pauses new starts; raise guard.Stop when it stops everything."""
+    while True:
+        gov.poll()
+        if gov.stop.is_set():
+            raise guard.Stop(gov.stop_reason)
+        if not gov.paused:
+            return
+        time.sleep(60)
+
+
 def gold_check() -> dict:
-    """Gold patches must pass and unpatched code must fail on one Lite bug per repository (12)."""
+    """Gold patches must pass and unpatched code must fail on one Lite bug per repository (12).
+    One bug at a time, each started only when the heat and memory allow; a rerun skips finished bugs."""
     _, lite = datasets()
     by_id = {x["instance_id"]: x for x in lite}
-    rows = []
+    path = OUT / "gold_check.json"
+    rows = json.loads(path.read_text())["bugs"] if path.exists() else []
+    done = {r["instance_id"] for r in rows}
+    gov = Governor(1, 1)
     for iid in lite_picks(lite)[0]:
+        if iid in done:
+            continue
+        wait_until_allowed(gov)
         inst = by_id[iid]
         pull_s = pull(grading.image_name(inst))
         t = time.time()
@@ -312,9 +345,10 @@ def gold_check() -> dict:
                      "grade_seconds": round(time.time() - t, 1), "gold_resolved": gold["resolved"],
                      "unpatched_resolved": empty["resolved"], "gold": gold, "unpatched": empty})
         print(iid, "gold", gold["resolved"], "unpatched", empty["resolved"], flush=True)
-    ok = all(r["gold_resolved"] is True and r["unpatched_resolved"] is False for r in rows)
+        path.write_text(json.dumps({"passed": None, "bugs": rows}, indent=1) + "\n")
+    ok = len(rows) == 12 and all(r["gold_resolved"] is True and r["unpatched_resolved"] is False for r in rows)
     out = {"passed": ok, "bugs": rows}
-    (OUT / "gold_check.json").write_text(json.dumps(out, indent=1) + "\n")
+    path.write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 

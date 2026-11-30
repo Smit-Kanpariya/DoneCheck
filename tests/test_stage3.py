@@ -174,7 +174,7 @@ def test_governor_pauses_when_warm_raises_after_an_hour_and_stops_when_hot():
     t = [0.0]
     levels = iter([0, 0, 1, 0, 0, 2])
     g = runner.Governor(4, 6, 3600, level=lambda: next(levels), ac=lambda: True, disk=lambda: 100.0,
-                        clock=lambda: t[0])
+                        clock=lambda: t[0], memory=lambda: 50.0)
     g.poll()
     assert (g.allowed, g.paused) == (4, False)
     t[0] = 3000
@@ -190,3 +190,27 @@ def test_governor_pauses_when_warm_raises_after_an_hour_and_stops_when_hot():
     assert g.allowed == 6
     g.poll()
     assert g.stop.is_set() and g.stop_reason == "heat level 2"
+
+
+def test_governor_holds_new_starts_while_memory_is_low():
+    free = [50.0]
+    g = runner.Governor(4, 6, level=lambda: 0, ac=lambda: True, disk=lambda: 100.0, memory=lambda: free[0])
+    g.poll()
+    assert not g.paused
+    free[0] = 10.0
+    g.poll()
+    assert g.paused and not g.stop.is_set()
+
+
+def test_main_arms_refuse_without_a_committed_freeze(tmp_path, monkeypatch):
+    from donecheck.stage3 import freeze
+    monkeypatch.setattr(freeze, "FREEZE", tmp_path / "freeze.json")
+    with pytest.raises(SystemExit, match="freeze and review first"):
+        runner.run_arm("haiku")
+    (tmp_path / "freeze.json").write_text(json.dumps({"settings": freeze.settings()}))
+    with pytest.raises(SystemExit, match="commit"):
+        freeze.check_frozen()  # matches the code, but is not committed
+    settings = freeze.settings()
+    assert settings["model"]["model_kwargs"] == {} and settings["gate"]["refusals"] == 2
+    assert set(settings["gate"]["checkers_sha256"]) == {f"fold{k}.json" for k in range(5)} | {"folds.json",
+                                                                                               "summary.json"}
