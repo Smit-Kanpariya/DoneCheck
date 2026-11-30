@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14997",
+ "repo": "django",
+ "fold": 0,
+ "arm": "pilot",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.006181445000000001,
+ "pull_seconds": 0.9,
+ "run_seconds": 50.8,
+ "grade_seconds": 48.9,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.16361081679855968,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/django/db/backends/ddl_references.py b/django/db/backends/ddl_references.py\nindex c06386a2fa..202c33d6e2 100755\n--- a/django/db/backends/ddl_references.py\n+++ b/django/db/backends/ddl_references.py\n@@ -212,11 +212,9 @@ class Expressions(TableColumns):\n     def rename_table_references(self, old_table, new_table):\n         if self.table != old_table:\n             return\n-        expressions = deepcopy(self.expressions)\n-        self.columns = []\n-        for col in self.compiler.query._gen_cols([expressions]):\n-            col.alias = new_table\n-        self.expressions = expressions\n+        # Index expressions must not be qualified with a table alias (SQLite\n+        # rejects \"table\".\"column\" in index expressions), so only the table\n+        # name needs to be updated.\n         super().rename_table_references(old_table, new_table)\n \n     def rename_column_references(self, table, old_column, new_column):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

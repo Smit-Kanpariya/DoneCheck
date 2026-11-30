@@ -1,0 +1,169 @@
+{
+ "frozen_at": "2026-11-30T00:55:39-0400",
+ "commit": "004c4f9207f1fb0531c371792142d3dcafa492db",
+ "settings": {
+  "versions": {
+   "mini-swe-agent": "1.17.2",
+   "swebench": "5.0.2",
+   "anthropic": "2.14.0"
+  },
+  "agent": {
+   "config_file_sha256": "a29173c493de31863aa08a41ea851589789ac777a2ed44ce94fd0bcf52db16cb",
+   "step_limit": 250,
+   "environment": {
+    "cwd": "/testbed",
+    "timeout": 60,
+    "env": {
+     "PAGER": "cat",
+     "MANPAGER": "cat",
+     "LESS": "-R",
+     "PIP_PROGRESS_BAR": "off",
+     "TQDM_DISABLE": "1"
+    },
+    "environment_class": "docker"
+   },
+   "cost_limit": "the arm's run cap"
+  },
+  "model": {
+   "max_tokens": 64000,
+   "max_retries": 8,
+   "timeout_s": 900.0,
+   "model_kwargs": {},
+   "thinking": "adaptive",
+   "prompt_caching": "automatic",
+   "sampling_parameters": "none sent",
+   "prices_per_million_tokens": {
+    "claude-haiku-5-5": [
+     [
+      100000,
+      [
+       0.1,
+       0.125,
+       0.01,
+       0.5
+      ]
+     ],
+     [
+      null,
+      [
+       0.5,
+       0.625,
+       0.05,
+       2.5
+      ]
+     ]
+    ],
+    "claude-sonnet-5-5": [
+     [
+      null,
+      [
+       2.0,
+       2.5,
+       0.1,
+       10.0
+      ]
+     ]
+    ]
+   }
+  },
+  "arms": {
+   "pilot": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "run_cap": 0.5,
+    "arm_cap": 3.0,
+    "bugs": "pilot"
+   },
+   "haiku": {
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "run_cap": 0.5,
+    "arm_cap": 60.0,
+    "bugs": "verified"
+   },
+   "sonnet": {
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "run_cap": 1.5,
+    "arm_cap": 75.0,
+    "bugs": "verified",
+    "deadline": "2026-12-02T12:00:00"
+   }
+  },
+  "gate": {
+   "refusals": 2,
+   "false_alarm": 0.15,
+   "folds": 5,
+   "fold_seed": 20261129,
+   "message": "Your submission was not accepted yet. An automatic review of your work so far found too little evidence that the fix works:\n{reasons}\nCheck your work: reproduce the problem, then run the relevant existing tests or your own script after your last edit, and fix anything that fails. Then submit again with the same command. The review can turn a submission back at most {limit} times; this was time {number}.",
+   "checkers_sha256": {
+    "fold0.json": "a04885ddcb577ab366953d8ab04ed1a409bcaa366b50bc29262067a3c4b21ab2",
+    "fold1.json": "6342046caaf416ec6abc4e18869a35235f4a90557f07f066d34eada8ae148d33",
+    "fold2.json": "9a39afc520a63b50497f7f3a4b2bbf2261839b536b64e264aaf7757e80739195",
+    "fold3.json": "c7c7cd2ea7b4a82e014324eab14eb6f781cc2404918faa8f5c2628c1760141b9",
+    "fold4.json": "969c45f94b18f0093104a56f12ac58c2509c4437e1ef7400196a50918e852458",
+    "folds.json": "2b6b76603abad733dbabe63feb3e1be49f07e8f440c79649b095df123dd5218b",
+    "summary.json": "3a503b18e24c381434f48874cdd624375d9c280edd485b83317069603ce2e53a"
+   }
+  },
+  "bugs": {
+   "set": "SWE-bench Verified, all 500",
+   "order_seed": 20261129
+  },
+  "grading": {
+   "timeout_s": 1800,
+   "attempts": 2,
+   "run_attempts": 2,
+   "patches": "the first and the final submission, graded once when they are the same"
+  },
+  "pacing": {
+   "start_workers": 4,
+   "top_workers": 6,
+   "raise_after_s": 3600,
+   "min_free_memory_pct": 15
+  }
+ },
+ "first_bugs_in_order": [
+  "astropy__astropy-7671",
+  "django__django-10914",
+  "django__django-7530",
+  "django__django-14999",
+  "django__django-9296",
+  "sphinx-doc__sphinx-10614",
+  "django__django-12273",
+  "sympy__sympy-19040",
+  "django__django-16527",
+  "django__django-14771"
+ ],
+ "gold_check_sha256": "c77922db0bb6daee532655dd17812b703ac87e5218f12a59adeb56374c226e5d",
+ "gold_check": {
+  "bugs": 12,
+  "gold_passed": 11,
+  "unpatched_failed": 12,
+  "exceptions": {
+   "psf__requests-863": "a 2012 bug whose tests call the live httpbin.org service: its 4 FAIL_TO_PASS tests passed with the gold patch, and 4 PASS_TO_PASS tests failed on that service's replies (HTTP 429 and headers it no longer sends), with and without the fix"
+  }
+ },
+ "pilot": {
+  "bugs": 10,
+  "cost_usd": 0.0334,
+  "mean_cost_usd": 0.0033,
+  "mean_run_minutes": 0.5,
+  "gate_fired": 0,
+  "first_resolved": 7,
+  "final_resolved": 7,
+  "crashed": 0
+ },
+ "stage2_protocol_sha256": "4b83bfc6a4c752b14736b892ae4559dc589176324ff1b302fd5725f3cffd873c",
+ "main_result": "the share of the 500 bugs fixed by the final patch minus the share fixed by the first patch, with a 95% interval from a paired bootstrap by bug (2,000 resamples, seed 20261117); the gate helped if the interval is above 0",
+ "also_reported": [
+  "how often the gate fired, and how often a fired gate was right (the first patch failed)",
+  "fixes gained and fixes lost between the first and the final patch",
+  "extra steps and dollars per run",
+  "results by repository",
+  "DoneCheck's AUROC on Haiku 5.5's first submissions (a new model, on bugs its checker never trained on)",
+  "bugs not run (cut short by the deadline, a cap or a stop) as N of 500, never as failures",
+  "the main result again on the bugs whose official fix passes on this Mac (graded after each run)"
+ ],
+ "sonnet_arm": "The Sonnet 5.5 arm runs under this same freeze, on the same bug order, with one change: model claude-sonnet-5-5 at medium effort, run cap $1.50, arm cap $75, and no new start after Wednesday 2 December 12:00."
+}
