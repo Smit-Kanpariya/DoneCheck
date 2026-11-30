@@ -241,6 +241,18 @@ def test_main_arms_refuse_without_a_committed_freeze(tmp_path, monkeypatch):
                                                                                                "summary.json"}
 
 
+def test_the_freeze_comes_first_only_while_no_main_arm_has_results(tmp_path):
+    from donecheck.stage3 import freeze
+    assert not freeze.main_arm_started(tmp_path)
+    (tmp_path / "results" / "haiku").mkdir(parents=True)
+    assert not freeze.main_arm_started(tmp_path)  # an empty folder is not a result
+    (tmp_path / "results" / "pilot").mkdir(parents=True)
+    (tmp_path / "results" / "pilot" / "x__y-1.json").write_text("{}")
+    assert not freeze.main_arm_started(tmp_path)  # the pilot is not a main arm
+    (tmp_path / "results" / "haiku" / "x__y-1.json").write_text("{}")
+    assert freeze.main_arm_started(tmp_path)
+
+
 def test_analysis_pairs_first_and_final_patches_by_bug(tmp_path):
     from donecheck.stage3 import analysis
     folder = tmp_path / "results"

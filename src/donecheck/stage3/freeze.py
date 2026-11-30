@@ -87,8 +87,13 @@ def pilot_summary() -> dict:
             "crashed": sum(bool(r.get("crashed")) for r in rows)}
 
 
+def main_arm_started(out: Path = runner.OUT) -> bool:
+    """True once the haiku or sonnet arm has written a result file."""
+    return any(True for arm in ("haiku", "sonnet") for _ in (out / "results" / arm).glob("*.json"))
+
+
 def freeze() -> dict:
-    if any((runner.OUT / "results" / arm).glob("*.json") for arm in ("haiku", "sonnet")):
+    if main_arm_started():
         raise SystemExit("a main arm has results, so the freeze can no longer come first")
     gold = json.loads((runner.OUT / "gold_check.json").read_text()) if (runner.OUT / "gold_check.json").exists() else {}
     bugs = gold.get("bugs", [])
