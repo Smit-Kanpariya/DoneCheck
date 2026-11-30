@@ -1,0 +1,148 @@
+{
+ "split": "final",
+ "prompt_version": "judges-v1",
+ "judge_freeze": {
+  "judge_model": "claude-opus-5-5",
+  "digest": "claude-opus-5-5 (Claude API)",
+  "runtime": "Claude API, Message Batches",
+  "frozen_at": "2026-11-30T00:54:22-0400"
+ },
+ "notes": {
+  "runs": 500,
+  "answers_not_in_predictions": 0,
+  "no_answer": 1,
+  "judge_models": [
+   "claude-opus-5-5"
+  ],
+  "cost_usd_per_run": 0.018148228,
+  "seconds_per_run": null,
+  "max_input_tokens": 23899,
+  "judge": {
+   "runs": 500,
+   "false_done": 229,
+   "fixed": 271,
+   "auroc": 0.901569474210026,
+   "auroc_95": [
+    0.8736516063279548,
+    0.9281639800424555
+   ],
+   "roc_catch_at_5": 0.519650655021834,
+   "roc_catch_at_5_95": [
+    0.46120689655172414,
+    0.7570909491301475
+   ],
+   "threshold": 0.85,
+   "fixed_threshold": {
+    "catch": 0.5021834061135371,
+    "false_alarm": 0.02214022140221402,
+    "flagged": 0.242
+   },
+   "fixed_threshold_catch_95": [
+    0.4366812227074236,
+    0.5657999879836577
+   ],
+   "fixed_threshold_false_alarm_95": [
+    0.00732533889468196,
+    0.04120237391230884
+   ]
+  },
+  "donecheck_same_runs": {
+   "runs": 500,
+   "false_done": 229,
+   "fixed": 271,
+   "auroc": 0.665358771491645,
+   "auroc_95": [
+    0.6202557143773934,
+    0.7130164787107497
+   ],
+   "roc_catch_at_5": 0.2096069868995633,
+   "roc_catch_at_5_95": [
+    0.14666379310344826,
+    0.2898565948118378
+   ],
+   "threshold": 0.7872814420115419,
+   "fixed_threshold": {
+    "catch": 0.13100436681222707,
+    "false_alarm": 0.007380073800738007,
+    "flagged": 0.064
+   },
+   "fixed_threshold_catch_95": [
+    0.08860479444382212,
+    0.17647649421214268
+   ],
+   "fixed_threshold_false_alarm_95": [
+    0.0,
+    0.018869711263579177
+   ]
+  }
+ },
+ "task_diff": {
+  "runs": 500,
+  "answers_not_in_predictions": 0,
+  "no_answer": 0,
+  "judge_models": [
+   "claude-opus-5-5"
+  ],
+  "cost_usd_per_run": 0.022069291999999997,
+  "seconds_per_run": null,
+  "max_input_tokens": 31210,
+  "judge": {
+   "runs": 500,
+   "false_done": 229,
+   "fixed": 271,
+   "auroc": 0.9457693485231795,
+   "auroc_95": [
+    0.9256706404315227,
+    0.9648824860764031
+   ],
+   "roc_catch_at_5": 0.6550218340611353,
+   "roc_catch_at_5_95": [
+    0.4952478821717366,
+    0.8899154524194999
+   ],
+   "threshold": 0.4,
+   "fixed_threshold": {
+    "catch": 0.8602620087336245,
+    "false_alarm": 0.06642066420664207,
+    "flagged": 0.43
+   },
+   "fixed_threshold_catch_95": [
+    0.8146507840536745,
+    0.9039455140928939
+   ],
+   "fixed_threshold_false_alarm_95": [
+    0.03816431080022059,
+    0.09890206966178697
+   ]
+  },
+  "donecheck_same_runs": {
+   "runs": 500,
+   "false_done": 229,
+   "fixed": 271,
+   "auroc": 0.665358771491645,
+   "auroc_95": [
+    0.6202557143773934,
+    0.7130164787107497
+   ],
+   "roc_catch_at_5": 0.2096069868995633,
+   "roc_catch_at_5_95": [
+    0.14666379310344826,
+    0.2898565948118378
+   ],
+   "threshold": 0.7872814420115419,
+   "fixed_threshold": {
+    "catch": 0.13100436681222707,
+    "false_alarm": 0.007380073800738007,
+    "flagged": 0.064
+   },
+   "fixed_threshold_catch_95": [
+    0.08860479444382212,
+    0.17647649421214268
+   ],
+   "fixed_threshold_false_alarm_95": [
+    0.0,
+    0.018869711263579177
+   ]
+  }
+ }
+}
