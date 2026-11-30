@@ -1,0 +1,97 @@
+"""Stage 3 results for one arm (FINISH_PLAN.md section 7, Results; the definitions are in the freeze).
+
+python -m donecheck.stage3.analysis ARM     writes eval/stage3/results_<ARM>.json
+
+Main result: the share of bugs fixed by the final patch minus the share fixed by the first patch, with a
+95% interval from a paired bootstrap by bug. Bugs whose grading failed twice are left out and counted;
+bugs not run are reported as N of 500, never as failures.
+"""
+
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from donecheck.scoring import auroc, bootstrap, operating_point
+from donecheck.stage3 import runner
+
+BUGS = 500
+
+
+def load(arm: str, results: Path | None = None) -> list[dict]:
+    folder = results or runner.OUT / "results" / arm
+    return [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))]
+
+
+def ledger_after_first_submission(arm: str, rows: list[dict], ledger: Path) -> dict[str, float]:
+    """Dollars each bug spent on calls after its first submission (0 when the gate never fired)."""
+    first_call = {r["instance_id"]: r["submissions"][0]["call"] for r in rows if r.get("submissions")}
+    extra: dict[str, float] = defaultdict(float)
+    if ledger.exists():
+        for line in ledger.open():
+            e = json.loads(line)
+            if e["arm"] == arm and e["instance_id"] in first_call and e["call"] > first_call[e["instance_id"]]:
+                extra[e["instance_id"]] += e["cost_usd"]
+    return extra
+
+
+def analyse(arm: str, results: Path | None = None, ledger: Path | None = None) -> dict:
+    rows = load(arm, results)
+    if not rows:
+        raise SystemExit(f"no results for the {arm} arm")
+    known = [r for r in rows if r.get("first_resolved") is not None and r.get("final_resolved") is not None]
+    first = np.array([bool(r["first_resolved"]) for r in known])
+    final = np.array([bool(r["final_resolved"]) for r in known])
+    bugs = np.array([r["instance_id"] for r in known])
+    lo, hi = bootstrap(bugs, lambda a, b: a.mean() - b.mean(), final.astype(float), first.astype(float))
+    fired = np.array([r["gate_fired"] > 0 for r in known])
+    extra = ledger_after_first_submission(arm, known, ledger or claude_ledger())
+    calls_after = [r["api_calls"] - r["submissions"][0]["call"] for r in known if r.get("submissions")]
+    scored = [r for r in known if r.get("submissions")]
+    y = np.array([not r["first_resolved"] for r in scored])  # a false "done" at the first submission
+    s = np.array([r["submissions"][0]["score"] for r in scored])
+    by_repo = defaultdict(lambda: [0, 0, 0])
+    for r in known:
+        by_repo[r["repo"]][0] += 1
+        by_repo[r["repo"]][1] += bool(r["first_resolved"])
+        by_repo[r["repo"]][2] += bool(r["final_resolved"])
+    out = {
+        "arm": arm, "bugs_run": len(rows), "of": BUGS, "graded": len(known),
+        "grading_failed": [r["instance_id"] for r in rows if r not in known],
+        "crashed": sum(bool(r.get("crashed")) for r in rows),
+        "exit_status": {k: sum(r.get("exit_status") == k for r in rows) for k in sorted({r.get("exit_status") for r in rows})},
+        "first_fixed": int(first.sum()), "final_fixed": int(final.sum()),
+        "first_share": float(first.mean()), "final_share": float(final.mean()),
+        "main": {"difference": float(final.mean() - first.mean()), "difference_95": [lo, hi],
+                 "gate_helped": bool(lo > 0)},
+        "fixes_gained": int((~first & final).sum()), "fixes_lost": int((first & ~final).sum()),
+        "gate": {"fired_runs": int(fired.sum()), "refusals": int(sum(r["gate_fired"] for r in known)),
+                 "fired_and_first_patch_failed": int((fired & ~first).sum()),
+                 "fired_and_first_patch_passed": int((fired & first).sum()),
+                 "quiet_and_first_patch_failed": int((~fired & ~first).sum())},
+        "cost_usd": float(sum(r["cost"] for r in rows)),
+        "cost_after_first_submission_usd": float(sum(extra.values())),
+        "model_calls_after_first_submission": {"total": int(sum(calls_after)),
+                                               "mean_when_fired": float(np.mean([c for c, f in zip(calls_after, fired)
+                                                                                 if f])) if fired.any() else 0.0},
+        "by_repo": {k: {"bugs": v[0], "first_fixed": v[1], "final_fixed": v[2]} for k, v in sorted(by_repo.items())},
+        "checker_on_first_submissions": {
+            "runs": len(scored), "false_done": int(y.sum()),
+            "auroc": auroc(y, s) if 0 < y.sum() < len(y) else None,
+            "at_gate_threshold": operating_point(y, np.array([r["submissions"][0]["flag"] for r in scored], float), 0.5)},
+    }
+    return out
+
+
+def claude_ledger() -> Path:
+    from donecheck.stage3 import claude_model
+    return claude_model.LEDGER
+
+
+if __name__ == "__main__":
+    arm = sys.argv[1]
+    result = analyse(arm)
+    (runner.OUT / f"results_{arm}.json").write_text(json.dumps(result, indent=1) + "\n")
+    print(json.dumps(result, indent=1))

@@ -214,3 +214,27 @@ def test_main_arms_refuse_without_a_committed_freeze(tmp_path, monkeypatch):
     assert settings["model"]["model_kwargs"] == {} and settings["gate"]["refusals"] == 2
     assert set(settings["gate"]["checkers_sha256"]) == {f"fold{k}.json" for k in range(5)} | {"folds.json",
                                                                                                "summary.json"}
+
+
+def test_analysis_pairs_first_and_final_patches_by_bug(tmp_path):
+    from donecheck.stage3 import analysis
+    folder = tmp_path / "results"
+    folder.mkdir()
+    cases = [(False, True, 1, 0.9, True), (True, True, 0, 0.2, False), (False, False, 2, 0.8, True),
+             (True, False, 1, 0.7, True), (False, True, 1, 0.6, True), (None, None, 0, 0.1, False)]
+    for i, (first, final, refusals, score, flag) in enumerate(cases):
+        (folder / f"r__r-{i}.json").write_text(json.dumps({
+            "instance_id": f"r__r-{i}", "repo": "r", "exit_status": "Submitted", "crashed": False,
+            "api_calls": 30, "cost": 0.1, "gate_fired": refusals, "first_resolved": first, "final_resolved": final,
+            "submissions": [{"call": 20, "score": score, "flag": flag, "refused": refusals > 0}]}))
+    ledger = tmp_path / "ledger.jsonl"
+    ledger.write_text("".join(json.dumps({"arm": "x", "instance_id": "r__r-0", "call": c, "cost_usd": 0.01}) + "\n"
+                              for c in (19, 20, 21, 22)))
+    out = analysis.analyse("x", results=folder, ledger=ledger)
+    assert out["graded"] == 5 and out["grading_failed"] == ["r__r-5"]
+    assert (out["first_fixed"], out["final_fixed"], out["fixes_gained"], out["fixes_lost"]) == (2, 3, 2, 1)
+    assert out["main"]["difference"] == pytest.approx(0.2)
+    assert out["gate"] == {"fired_runs": 4, "refusals": 5, "fired_and_first_patch_failed": 3,
+                           "fired_and_first_patch_passed": 1, "quiet_and_first_patch_failed": 0}
+    assert out["cost_after_first_submission_usd"] == pytest.approx(0.02)
+    assert out["checker_on_first_submissions"]["auroc"] == pytest.approx(5 / 6)
