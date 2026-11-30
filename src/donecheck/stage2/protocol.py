@@ -273,14 +273,11 @@ def fetch_test() -> dict:
                               "left_out": skipped})
 
 
-def test() -> dict:
-    if RESULTS.exists():
-        raise SystemExit(f"{RESULTS} exists: the test runs once")
-    protocol = load(PROTOCOL, "freeze the protocol first")
+def verify_frozen() -> dict:
+    """The model freeze, after checking that it is committed and that every frozen file is unchanged."""
     frozen = load(MODEL_FREEZE, "freeze the model first")
     if not (committed(PROTOCOL) and committed(MODEL_FREEZE)):
         raise SystemExit("protocol.json and model_freeze.json must be committed unchanged")
-    load(TEST_FETCH, "download the test runs first")
     if inputs.code_hash() != frozen["input_builder_sha256"]:
         raise SystemExit("the input builder changed after the model freeze")
     if sha256(WEIGHTS / "model.safetensors") != frozen["bert"]["weights_sha256"]:
@@ -290,6 +287,28 @@ def test() -> dict:
             raise SystemExit(f"{name}.pkl is not the frozen one")
     if sha256(REFIT) != frozen["refit_model"]["sha256"]:
         raise SystemExit("refit_model.json is not the frozen one")
+    return frozen
+
+
+def score_all(rows: list[dict], texts: list[str], long_texts: list[str], length: int) -> dict[str, np.ndarray]:
+    """Every frozen scorer's score for each run: ModernBERT on its input, the refit and v1 on the facts,
+    the TF-IDF models on the longer input they were fitted on."""
+    _, X = dc_model.matrix([r["facts"] for r in rows])
+    scores = {"bert": score_bert(texts, length)}
+    refit, v1 = json.loads(REFIT.read_text()), json.loads(V1.read_text())
+    scores["refit"] = np.array([dc_model.score(refit, r["facts"])[0] for r in rows])
+    scores["v1"] = np.array([dc_model.score(v1, r["facts"])[0] for r in rows])
+    for name in ("tfidf", "tfidf_facts"):
+        scores[name] = score_tfidf(pickle.loads((WEIGHTS / f"{name}.pkl").read_bytes()), X, long_texts)
+    return scores
+
+
+def test() -> dict:
+    if RESULTS.exists():
+        raise SystemExit(f"{RESULTS} exists: the test runs once")
+    protocol = load(PROTOCOL, "freeze the protocol first")
+    frozen = verify_frozen()
+    load(TEST_FETCH, "download the test runs first")
     s = split.load()
     test_bugs, train_bugs = set(s["test"]), set(s["train"])
     length = frozen["bert"]["length"]
@@ -298,15 +317,8 @@ def test() -> dict:
                                    b=inputs.Budget(total=TFIDF_TOKENS))
     if [(r["model"], r["instance_id"]) for r in rows] != [(r["model"], r["instance_id"]) for r in long_rows]:
         raise SystemExit("the two input lengths gave different runs")
-    y, models, bugs, X, texts = cv.arrays(rows)
-    _, _, _, _, long_texts = cv.arrays(long_rows)
-    scores = {"bert": score_bert(list(texts), length)}
-    refit = json.loads(REFIT.read_text())
-    v1 = json.loads(V1.read_text())
-    scores["refit"] = np.array([dc_model.score(refit, r["facts"])[0] for r in rows])
-    scores["v1"] = np.array([dc_model.score(v1, r["facts"])[0] for r in rows])
-    for name in ("tfidf", "tfidf_facts"):
-        scores[name] = score_tfidf(pickle.loads((WEIGHTS / f"{name}.pkl").read_bytes()), X, long_texts)
+    y, models, bugs, _, texts = cv.arrays(rows)
+    scores = score_all(rows, list(texts), [r["text"] for r in long_rows], length)
     with SCORES.open("w") as fh:
         for i in range(len(y)):
             fh.write(json.dumps({"model": str(models[i]), "instance_id": str(bugs[i]), "false_done": bool(y[i]),
