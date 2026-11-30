@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9658",
+ "repo": "sphinx-doc",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0484768,
+ "pull_seconds": 0.9,
+ "run_seconds": 27.4,
+ "grade_seconds": 37.8,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.4040121206791241,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py\nindex 87707d48f..cbc7cab82 100644\n--- a/sphinx/util/typing.py\n+++ b/sphinx/util/typing.py\n@@ -115,6 +115,8 @@ def restify(cls: Optional[Type]) -> str:\n             return '...'\n         elif isinstance(cls, str):\n             return cls\n+        elif getattr(cls, '__sphinx_mock__', False) and hasattr(cls, '__display_name__'):\n+            return ':py:class:`%s`' % cls.__display_name__\n         elif cls in INVALID_BUILTIN_CLASSES:\n             return ':py:class:`%s`' % INVALID_BUILTIN_CLASSES[cls]\n         elif inspect.isNewType(cls):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

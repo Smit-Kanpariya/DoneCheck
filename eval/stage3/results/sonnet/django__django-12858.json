@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-12858",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.013898200000000001,
+ "pull_seconds": 1.0,
+ "run_seconds": 16.6,
+ "grade_seconds": 54.8,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.13061160876405847,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/django/db/models/base.py b/django/db/models/base.py\nindex 6c9e9d3707..124db6eed0 100644\n--- a/django/db/models/base.py\n+++ b/django/db/models/base.py\n@@ -1747,7 +1747,7 @@ class Model(metaclass=ModelBase):\n                     else:\n                         _cls = None\n                 except (FieldDoesNotExist, AttributeError):\n-                    if fld is None or fld.get_transform(part) is None:\n+                    if fld is None or (fld.get_transform(part) is None and fld.get_lookup(part) is None):\n                         errors.append(\n                             checks.Error(\n                                 \"'ordering' refers to the nonexistent field, \"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

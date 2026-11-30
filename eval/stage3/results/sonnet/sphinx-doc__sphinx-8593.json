@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8593",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.06618670000000001,
+ "pull_seconds": 15.0,
+ "run_seconds": 50.4,
+ "grade_seconds": 42.9,
+ "submissions": [
+  {
+   "call": 1,
+   "score": 0.9893849580299052,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "no check passed after the last code edit",
+    "0 claims in the notes"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 7,
+   "score": 0.4662714206007809,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "0 checks after the last code edit"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 76265f5be..fcdbef635 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -728,7 +728,11 @@ class Documenter:\n \n             has_doc = bool(doc)\n \n-            metadata = extract_metadata(doc)\n+            if (namespace, membername) in attr_docs:\n+                # attribute documented by a doc-comment: use that for metadata\n+                metadata = extract_metadata('\\n'.join(attr_docs[(namespace, membername)]))\n+            else:\n+                metadata = extract_metadata(doc)\n             if 'private' in metadata:\n                 # consider a member private if docstring has \"private\" metadata\n                 isprivate = True\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

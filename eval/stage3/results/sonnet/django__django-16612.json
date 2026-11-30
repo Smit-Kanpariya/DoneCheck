@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16612",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.0509323,
+ "pull_seconds": 14.0,
+ "run_seconds": 38.7,
+ "grade_seconds": 79.7,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.17803143584880612,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/django/contrib/admin/sites.py b/django/contrib/admin/sites.py\nindex 61be31d890..3ff7088506 100644\n--- a/django/contrib/admin/sites.py\n+++ b/django/contrib/admin/sites.py\n@@ -453,7 +453,9 @@ class AdminSite:\n                 pass\n             else:\n                 if getattr(match.func, \"should_append_slash\", True):\n-                    return HttpResponsePermanentRedirect(\"%s/\" % request.path)\n+                    return HttpResponsePermanentRedirect(\n+                        request.get_full_path(force_append_slash=True)\n+                    )\n         raise Http404\n \n     def _build_app_dict(self, request, label=None):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

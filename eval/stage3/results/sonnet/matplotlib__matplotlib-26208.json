@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-26208",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.05437850000000001,
+ "pull_seconds": 29.9,
+ "run_seconds": 42.6,
+ "grade_seconds": 293.8,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.42920486690977633,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "5 replies held no runnable command"
+   ],
+   "patch": "diff --git a/lib/matplotlib/axes/_base.py b/lib/matplotlib/axes/_base.py\nindex 5203e3232c..936fd5cdc8 100644\n--- a/lib/matplotlib/axes/_base.py\n+++ b/lib/matplotlib/axes/_base.py\n@@ -2251,20 +2251,20 @@ class _AxesBase(martist.Artist):\n             # Make sure viewLim is not stale (mostly to match\n             # pre-lazy-autoscale behavior, which is not really better).\n             self._unstale_viewLim()\n-            datalim = collection.get_datalim(self.transData)\n-            points = datalim.get_points()\n-            if not np.isinf(datalim.minpos).all():\n-                # By definition, if minpos (minimum positive value) is set\n-                # (i.e., non-inf), then min(points) <= minpos <= max(points),\n-                # and minpos would be superfluous. However, we add minpos to\n-                # the call so that self.dataLim will update its own minpos.\n-                # This ensures that log scales see the correct minimum.\n-                points = np.concatenate([points, [datalim.minpos]])\n-            self.update_datalim(points)\n+            self._update_collection_limits(collection)\n \n         self.stale = True\n         return collection\n \n+    def _update_collection_limits(self, collection):\n+        datalim = collection.get_datalim(self.transData)\n+        points = datalim.get_points()\n+        if not np.isinf(datalim.minpos).all():\n+            # Add minpos so that self.dataLim updates its own minpos\n+            # (needed for log scales).\n+            points = np.concatenate([points, [datalim.minpos]])\n+        self.update_datalim(points)\n+\n     def add_image(self, image):\n         \"\"\"\n         Add an `.AxesImage` to the Axes; return the image.\n@@ -2472,6 +2472,8 @@ class _AxesBase(martist.Artist):\n                     self._update_patch_limits(artist)\n                 elif isinstance(artist, mimage.AxesImage):\n                     self._update_image_limits(artist)\n+                elif isinstance(artist, mcoll.Collection):\n+                    self._update_collection_limits(artist)\n \n     def update_datalim(self, xys, updatex=True, updatey=True):\n         \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

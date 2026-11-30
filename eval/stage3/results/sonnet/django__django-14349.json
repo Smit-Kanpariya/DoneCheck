@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14349",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.8100537,
+ "pull_seconds": 16.9,
+ "run_seconds": 342.3,
+ "grade_seconds": 44.5,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.19200650728388635,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs in all",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/django/core/validators.py b/django/core/validators.py\nindex a385819510..b634903d09 100644\n--- a/django/core/validators.py\n+++ b/django/core/validators.py\n@@ -63,6 +63,7 @@ class RegexValidator:\n \n @deconstructible\n class URLValidator(RegexValidator):\n+    unsafe_chars = frozenset('\\t\\r\\n')\n     ul = '\\u00a1-\\uffff'  # Unicode letters range (must not be a raw string).\n \n     # IP patterns\n@@ -99,7 +100,7 @@ class URLValidator(RegexValidator):\n             self.schemes = schemes\n \n     def __call__(self, value):\n-        if not isinstance(value, str):\n+        if not isinstance(value, str) or self.unsafe_chars.intersection(value):\n             raise ValidationError(self.message, code=self.code, params={'value': value})\n         # Check if the scheme is valid.\n         scheme = value.split('://')[0].lower()\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

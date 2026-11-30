@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13406",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0279786,
+ "pull_seconds": 3.4,
+ "run_seconds": 25.2,
+ "grade_seconds": 60.5,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.38562532178807074,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last repository test run: none",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/models/query.py b/django/db/models/query.py\nindex b48d0df9c0..85cd8311a7 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -210,6 +210,8 @@ class QuerySet:\n \n     @query.setter\n     def query(self, value):\n+        if value.values_select:\n+            self._iterable_class = ValuesIterable\n         self._query = value\n \n     def as_manager(cls):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8265",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0560594,
+ "pull_seconds": 10.7,
+ "run_seconds": 36.0,
+ "grade_seconds": 38.8,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.269905192760748,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "1 test files in the change",
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs in all"
+   ],
+   "patch": "diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py\nindex 9bafff11c..b832d8936 100644\n--- a/sphinx/pycode/ast.py\n+++ b/sphinx/pycode/ast.py\n@@ -166,14 +166,23 @@ class _UnparseVisitor(ast.NodeVisitor):\n         return \"{\" + \", \".join(self.visit(e) for e in node.elts) + \"}\"\n \n     def visit_Subscript(self, node: ast.Subscript) -> str:\n-        return \"%s[%s]\" % (self.visit(node.value), self.visit(node.slice))\n+        sl = node.slice\n+        if isinstance(sl, ast.Index):\n+            sl = sl.value\n+        if isinstance(sl, ast.Tuple) and sl.elts:\n+            slice_str = \", \".join(self.visit(e) for e in sl.elts)\n+        else:\n+            slice_str = self.visit(node.slice)\n+        return \"%s[%s]\" % (self.visit(node.value), slice_str)\n \n     def visit_UnaryOp(self, node: ast.UnaryOp) -> str:\n         return \"%s %s\" % (self.visit(node.op), self.visit(node.operand))\n \n     def visit_Tuple(self, node: ast.Tuple) -> str:\n         if node.elts:\n-            return \", \".join(self.visit(e) for e in node.elts)\n+            if len(node.elts) == 1:\n+                return \"(%s,)\" % self.visit(node.elts[0])\n+            return \"(\" + \", \".join(self.visit(e) for e in node.elts) + \")\"\n         else:\n             return \"()\"\n \ndiff --git a/tests/test_pycode_ast.py b/tests/test_pycode_ast.py\nindex 9b12d24d5..32a784b74 100644\n--- a/tests/test_pycode_ast.py\n+++ b/tests/test_pycode_ast.py\n@@ -53,7 +53,7 @@ from sphinx.pycode import ast\n     (\"+ a\", \"+ a\"),                             # UAdd\n     (\"- 1\", \"- 1\"),                             # UnaryOp\n     (\"- a\", \"- a\"),                             # USub\n-    (\"(1, 2, 3)\", \"1, 2, 3\"),                   # Tuple\n+    (\"(1, 2, 3)\", \"(1, 2, 3)\"),                   # Tuple\n     (\"()\", \"()\"),                               # Tuple (empty)\n ])\n def test_unparse(source, expected):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

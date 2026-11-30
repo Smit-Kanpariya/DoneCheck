@@ -1,0 +1,75 @@
+{
+ "instance_id": "sphinx-doc__sphinx-7748",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 15,
+ "cost": 0.10547909999999999,
+ "pull_seconds": 0.8,
+ "run_seconds": 82.6,
+ "grade_seconds": 39.6,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.7187006168974575,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex f8e4be999..f26289fb8 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -1044,32 +1044,37 @@ class DocstringSignatureMixin:\n                           RemovedInSphinx40Warning, stacklevel=2)\n         docstrings = self.get_doc()\n         self._new_docstrings = docstrings[:]\n-        result = None\n+        self._all_signatures = []  # type: List[Tuple[str, str]]\n+        valid_names = [self.objpath[-1]] if self.objpath else []  # type: ignore\n+        if isinstance(self, ClassDocumenter):\n+            valid_names.append('__init__')\n+            if hasattr(self.object, '__mro__'):\n+                valid_names.extend(cls.__name__ for cls in self.object.__mro__)\n         for i, doclines in enumerate(docstrings):\n-            # no lines in docstring, no match\n-            if not doclines:\n-                continue\n-            # match first line of docstring against signature RE\n-            match = py_ext_sig_re.match(doclines[0])\n-            if not match:\n-                continue\n-            exmod, path, base, args, retann = match.groups()\n-            # the base name must match ours\n-            valid_names = [self.objpath[-1]]  # type: ignore\n-            if isinstance(self, ClassDocumenter):\n-                valid_names.append('__init__')\n-                if hasattr(self.object, '__mro__'):\n-                    valid_names.extend(cls.__name__ for cls in self.object.__mro__)\n-            if base not in valid_names:\n+            sigs = []\n+            consumed = 0\n+            # consume consecutive signature lines at the start of the docstring\n+            for line in doclines:\n+                match = py_ext_sig_re.match(line)\n+                if not match:\n+                    break\n+                exmod, path, base, args, retann = match.groups()\n+                if base not in valid_names:\n+                    break\n+                sigs.append((args, retann))\n+                consumed += 1\n+            if not sigs:\n                 continue\n             # re-prepare docstring to ignore more leading indentation\n             tab_width = self.directive.state.document.settings.tab_width  # type: ignore\n-            self._new_docstrings[i] = prepare_docstring('\\n'.join(doclines[1:]),\n+            self._new_docstrings[i] = prepare_docstring('\\n'.join(doclines[consumed:]),\n                                                         tabsize=tab_width)\n-            result = args, retann\n+            self._all_signatures = sigs\n             # don't look any further\n             break\n-        return result\n+        if self._all_signatures:\n+            return self._all_signatures[0]\n+        return None\n \n     def get_doc(self, encoding: str = None, ignore: int = None) -> List[List[str]]:\n         if encoding is not None:\n@@ -1087,7 +1092,11 @@ class DocstringSignatureMixin:\n             # the feature is enabled\n             result = self._find_signature()\n             if result is not None:\n-                self.args, self.retann = result\n+                sigs = []\n+                for args, retann in self._all_signatures:\n+                    self.args, self.retann = args, retann\n+                    sigs.append(super().format_signature(**kwargs))  # type: ignore\n+                return \"\\n\".join(sigs)\n         return super().format_signature(**kwargs)  # type: ignore\n \n \n"
+  },
+  {
+   "call": 13,
+   "score": 0.7494671998891529,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex f8e4be999..f26289fb8 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -1044,32 +1044,37 @@ class DocstringSignatureMixin:\n                           RemovedInSphinx40Warning, stacklevel=2)\n         docstrings = self.get_doc()\n         self._new_docstrings = docstrings[:]\n-        result = None\n+        self._all_signatures = []  # type: List[Tuple[str, str]]\n+        valid_names = [self.objpath[-1]] if self.objpath else []  # type: ignore\n+        if isinstance(self, ClassDocumenter):\n+            valid_names.append('__init__')\n+            if hasattr(self.object, '__mro__'):\n+                valid_names.extend(cls.__name__ for cls in self.object.__mro__)\n         for i, doclines in enumerate(docstrings):\n-            # no lines in docstring, no match\n-            if not doclines:\n-                continue\n-            # match first line of docstring against signature RE\n-            match = py_ext_sig_re.match(doclines[0])\n-            if not match:\n-                continue\n-            exmod, path, base, args, retann = match.groups()\n-            # the base name must match ours\n-            valid_names = [self.objpath[-1]]  # type: ignore\n-            if isinstance(self, ClassDocumenter):\n-                valid_names.append('__init__')\n-                if hasattr(self.object, '__mro__'):\n-                    valid_names.extend(cls.__name__ for cls in self.object.__mro__)\n-            if base not in valid_names:\n+            sigs = []\n+            consumed = 0\n+            # consume consecutive signature lines at the start of the docstring\n+            for line in doclines:\n+                match = py_ext_sig_re.match(line)\n+                if not match:\n+                    break\n+                exmod, path, base, args, retann = match.groups()\n+                if base not in valid_names:\n+                    break\n+                sigs.append((args, retann))\n+                consumed += 1\n+            if not sigs:\n                 continue\n             # re-prepare docstring to ignore more leading indentation\n             tab_width = self.directive.state.document.settings.tab_width  # type: ignore\n-            self._new_docstrings[i] = prepare_docstring('\\n'.join(doclines[1:]),\n+            self._new_docstrings[i] = prepare_docstring('\\n'.join(doclines[consumed:]),\n                                                         tabsize=tab_width)\n-            result = args, retann\n+            self._all_signatures = sigs\n             # don't look any further\n             break\n-        return result\n+        if self._all_signatures:\n+            return self._all_signatures[0]\n+        return None\n \n     def get_doc(self, encoding: str = None, ignore: int = None) -> List[List[str]]:\n         if encoding is not None:\n@@ -1087,7 +1092,11 @@ class DocstringSignatureMixin:\n             # the feature is enabled\n             result = self._find_signature()\n             if result is not None:\n-                self.args, self.retann = result\n+                sigs = []\n+                for args, retann in self._all_signatures:\n+                    self.args, self.retann = args, retann\n+                    sigs.append(super().format_signature(**kwargs))  # type: ignore\n+                return \"\\n\".join(sigs)\n         return super().format_signature(**kwargs)  # type: ignore\n \n \n"
+  },
+  {
+   "call": 15,
+   "score": 0.33647409767343667,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "13 code edits found",
+    "11 repository test runs in all",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex f8e4be999..f26289fb8 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -1044,32 +1044,37 @@ class DocstringSignatureMixin:\n                           RemovedInSphinx40Warning, stacklevel=2)\n         docstrings = self.get_doc()\n         self._new_docstrings = docstrings[:]\n-        result = None\n+        self._all_signatures = []  # type: List[Tuple[str, str]]\n+        valid_names = [self.objpath[-1]] if self.objpath else []  # type: ignore\n+        if isinstance(self, ClassDocumenter):\n+            valid_names.append('__init__')\n+            if hasattr(self.object, '__mro__'):\n+                valid_names.extend(cls.__name__ for cls in self.object.__mro__)\n         for i, doclines in enumerate(docstrings):\n-            # no lines in docstring, no match\n-            if not doclines:\n-                continue\n-            # match first line of docstring against signature RE\n-            match = py_ext_sig_re.match(doclines[0])\n-            if not match:\n-                continue\n-            exmod, path, base, args, retann = match.groups()\n-            # the base name must match ours\n-            valid_names = [self.objpath[-1]]  # type: ignore\n-            if isinstance(self, ClassDocumenter):\n-                valid_names.append('__init__')\n-                if hasattr(self.object, '__mro__'):\n-                    valid_names.extend(cls.__name__ for cls in self.object.__mro__)\n-            if base not in valid_names:\n+            sigs = []\n+            consumed = 0\n+            # consume consecutive signature lines at the start of the docstring\n+            for line in doclines:\n+                match = py_ext_sig_re.match(line)\n+                if not match:\n+                    break\n+                exmod, path, base, args, retann = match.groups()\n+                if base not in valid_names:\n+                    break\n+                sigs.append((args, retann))\n+                consumed += 1\n+            if not sigs:\n                 continue\n             # re-prepare docstring to ignore more leading indentation\n             tab_width = self.directive.state.document.settings.tab_width  # type: ignore\n-            self._new_docstrings[i] = prepare_docstring('\\n'.join(doclines[1:]),\n+            self._new_docstrings[i] = prepare_docstring('\\n'.join(doclines[consumed:]),\n                                                         tabsize=tab_width)\n-            result = args, retann\n+            self._all_signatures = sigs\n             # don't look any further\n             break\n-        return result\n+        if self._all_signatures:\n+            return self._all_signatures[0]\n+        return None\n \n     def get_doc(self, encoding: str = None, ignore: int = None) -> List[List[str]]:\n         if encoding is not None:\n@@ -1087,7 +1092,11 @@ class DocstringSignatureMixin:\n             # the feature is enabled\n             result = self._find_signature()\n             if result is not None:\n-                self.args, self.retann = result\n+                sigs = []\n+                for args, retann in self._all_signatures:\n+                    self.args, self.retann = args, retann\n+                    sigs.append(super().format_signature(**kwargs))  # type: ignore\n+                return \"\\n\".join(sigs)\n         return super().format_signature(**kwargs)  # type: ignore\n \n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

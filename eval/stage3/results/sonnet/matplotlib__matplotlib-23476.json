@@ -1,0 +1,40 @@
+{
+ "instance_id": "matplotlib__matplotlib-23476",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 1,
+ "cost": 0.0221628,
+ "pull_seconds": 1.0,
+ "run_seconds": 16.6,
+ "grade_seconds": 37.4,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

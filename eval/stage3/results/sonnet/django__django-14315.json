@@ -1,0 +1,40 @@
+{
+ "instance_id": "django__django-14315",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.022612399999999998,
+ "pull_seconds": 13.7,
+ "run_seconds": 22.6,
+ "grade_seconds": 23.0,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "pydata__xarray-4687",
+ "repo": "pydata",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.060941,
+ "pull_seconds": 38.4,
+ "run_seconds": 54.9,
+ "grade_seconds": 110.5,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.5428137699992017,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex 9fe93c88..88c47cbc 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -1817,6 +1817,7 @@ def where(cond, x, y):\n         join=\"exact\",\n         dataset_join=\"exact\",\n         dask=\"allowed\",\n+        keep_attrs=lambda attrs, context: attrs[1] if len(attrs) > 1 else attrs[0],\n     )\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

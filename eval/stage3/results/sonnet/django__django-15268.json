@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15268",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0374024,
+ "pull_seconds": 3.9,
+ "run_seconds": 25.0,
+ "grade_seconds": 46.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.3609154781279494,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last repository test run: none",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py\nindex c120f5d32d..d2a0a568fd 100644\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -509,6 +509,16 @@ class AlterTogetherOptionOperation(ModelOptionOperation):\n                 getattr(new_model._meta, self.option_name, set()),\n             )\n \n+    def reduce(self, operation, app_label):\n+        if (\n+            isinstance(operation, AlterTogetherOptionOperation) and\n+            self.name_lower == operation.name_lower and\n+            self.option_name != operation.option_name\n+        ):\n+            # Different together options are independent of each other.\n+            return True\n+        return super().reduce(operation, app_label)\n+\n     def database_backwards(self, app_label, schema_editor, from_state, to_state):\n         return self.database_forwards(app_label, schema_editor, from_state, to_state)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

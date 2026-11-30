@@ -1,0 +1,40 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9711",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 1,
+ "cost": 0.043898,
+ "pull_seconds": 3.1,
+ "run_seconds": 27.5,
+ "grade_seconds": 19.5,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

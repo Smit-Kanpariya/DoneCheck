@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13569",
+ "repo": "django",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0241665,
+ "pull_seconds": 2025.0,
+ "run_seconds": 20.2,
+ "grade_seconds": 59.6,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.5605373306965397,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/db/models/functions/math.py b/django/db/models/functions/math.py\nindex 304e112225..bc5f009655 100644\n--- a/django/db/models/functions/math.py\n+++ b/django/db/models/functions/math.py\n@@ -145,6 +145,9 @@ class Random(NumericOutputFieldMixin, Func):\n     function = 'RANDOM'\n     arity = 0\n \n+    def get_group_by_cols(self, alias=None):\n+        return []\n+\n     def as_mysql(self, compiler, connection, **extra_context):\n         return super().as_sql(compiler, connection, function='RAND', **extra_context)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

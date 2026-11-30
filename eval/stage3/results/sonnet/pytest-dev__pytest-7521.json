@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-7521",
+ "repo": "pytest-dev",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0212794,
+ "pull_seconds": 9.1,
+ "run_seconds": 25.3,
+ "grade_seconds": 56.5,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.20990623753884843,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "0 claims backed by a passing check"
+   ],
+   "patch": "diff --git a/src/_pytest/capture.py b/src/_pytest/capture.py\nindex 3f9c60fb9..2465bbd05 100644\n--- a/src/_pytest/capture.py\n+++ b/src/_pytest/capture.py\n@@ -387,6 +387,7 @@ class FDCaptureBinary:\n                 # TODO: Remove type ignore, fixed in next mypy release.\n                 TemporaryFile(buffering=0),  # type: ignore[arg-type]\n                 encoding=\"utf-8\",\n+                newline=\"\",\n                 errors=\"replace\",\n                 write_through=True,\n             )\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

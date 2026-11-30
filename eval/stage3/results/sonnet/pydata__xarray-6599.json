@@ -1,0 +1,51 @@
+{
+ "instance_id": "pydata__xarray-6599",
+ "repo": "pydata",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.091138,
+ "pull_seconds": 33.9,
+ "run_seconds": 56.6,
+ "grade_seconds": 64.1,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.3964579506912656,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex 823cbe02..49d206c2 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -1934,10 +1934,15 @@ def _ensure_numeric(data: T_Xarray) -> T_Xarray:\n \n     def to_floatable(x: DataArray) -> DataArray:\n         if x.dtype.kind in \"mM\":\n+            offset = (\n+                np.datetime64(\"1970-01-01\")\n+                if x.dtype.kind == \"M\"\n+                else np.timedelta64(0, \"ns\")\n+            )\n             return x.copy(\n                 data=datetime_to_numeric(\n                     x.data,\n-                    offset=np.datetime64(\"1970-01-01\"),\n+                    offset=offset,\n                     datetime_unit=\"ns\",\n                 ),\n             )\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,40 @@
+{
+ "instance_id": "psf__requests-1921",
+ "repo": "psf",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 1,
+ "cost": 0.015443,
+ "pull_seconds": 14.7,
+ "run_seconds": 8.4,
+ "grade_seconds": 28.2,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": false,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "psf__requests-5414",
+ "repo": "psf",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0144649,
+ "pull_seconds": 9.3,
+ "run_seconds": 16.0,
+ "grade_seconds": 37.5,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3299978487359108,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/requests/models.py b/requests/models.py\nindex e7d292d5..6212058e 100644\n--- a/requests/models.py\n+++ b/requests/models.py\n@@ -397,13 +397,13 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):\n         # In general, we want to try IDNA encoding the hostname if the string contains\n         # non-ASCII characters. This allows users to automatically get the correct IDNA\n         # behaviour. For strings containing only ASCII characters, we need to also verify\n-        # it doesn't start with a wildcard (*), before allowing the unencoded hostname.\n+        # it doesn't start with a wildcard (*) or a dot, before allowing the unencoded hostname.\n         if not unicode_is_ascii(host):\n             try:\n                 host = self._get_idna_encoded_host(host)\n             except UnicodeError:\n                 raise InvalidURL('URL has an invalid label.')\n-        elif host.startswith(u'*'):\n+        elif host.startswith((u'*', u'.')):\n             raise InvalidURL('URL has an invalid label.')\n \n         # Carefully reconstruct the network location\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

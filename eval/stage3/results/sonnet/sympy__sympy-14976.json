@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-14976",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.03171020000000001,
+ "pull_seconds": 3.4,
+ "run_seconds": 25.7,
+ "grade_seconds": 42.3,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.2897194618534386,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex d06901425..f125e3fd8 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -332,6 +332,12 @@ def _print_Float(self, e):\n         return '{func}({args})'.format(func=self._module_format('mpmath.mpf'), args=args)\n \n \n+    def _print_Rational(self, e):\n+        return '{0}({1})/{0}({2})'.format(\n+            self._module_format('mpmath.mpf'),\n+            e.p,\n+            e.q)\n+\n     def _print_uppergamma(self, e):\n         return \"{0}({1}, {2}, {3})\".format(\n             self._module_format('mpmath.gammainc'),\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

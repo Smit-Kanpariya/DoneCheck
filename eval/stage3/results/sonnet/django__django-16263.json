@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16263",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 15,
+ "cost": 0.10483160000000001,
+ "pull_seconds": 4.2,
+ "run_seconds": 74.2,
+ "grade_seconds": 44.4,
+ "submissions": [
+  {
+   "call": 15,
+   "score": 0.3769219762346617,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "6 replies held no runnable command",
+    "8 repository test runs in all",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 9735ce10c8..fe755443b3 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -550,6 +550,21 @@ class Query(BaseExpression):\n         Perform a COUNT() query using the current filter constraints.\n         \"\"\"\n         obj = self.clone()\n+        if not (\n+            obj.distinct\n+            or obj.combinator\n+            or obj.group_by is not None\n+            or obj.annotation_select_mask is not None\n+            or obj.where.contains_aggregate\n+            or any(\n+                getattr(a, \"contains_aggregate\", True)\n+                for a in obj.annotations.values()\n+            )\n+        ):\n+            # Non-aggregate annotations are unused by a plain count (filters\n+            # reference them inline, ordering is cleared).\n+            obj.annotations = {}\n+            obj.set_annotation_mask(())\n         obj.add_annotation(Count(\"*\"), alias=\"__count\", is_summary=True)\n         return obj.get_aggregation(using, [\"__count\"])[\"__count\"]\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

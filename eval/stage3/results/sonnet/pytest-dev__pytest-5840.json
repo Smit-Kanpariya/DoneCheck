@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-5840",
+ "repo": "pytest-dev",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0351082,
+ "pull_seconds": 2.0,
+ "run_seconds": 24.4,
+ "grade_seconds": 46.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.575069593554472,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/src/_pytest/config/__init__.py b/src/_pytest/config/__init__.py\nindex 3a0eca546..591423d8c 100644\n--- a/src/_pytest/config/__init__.py\n+++ b/src/_pytest/config/__init__.py\n@@ -30,7 +30,6 @@ from _pytest._code import filter_traceback\n from _pytest.compat import importlib_metadata\n from _pytest.outcomes import fail\n from _pytest.outcomes import Skipped\n-from _pytest.pathlib import unique_path\n from _pytest.warning_types import PytestConfigWarning\n \n hookimpl = HookimplMarker(\"pytest\")\n@@ -367,7 +366,7 @@ class PytestPluginManager(PluginManager):\n         \"\"\"\n         current = py.path.local()\n         self._confcutdir = (\n-            unique_path(current.join(namespace.confcutdir, abs=True))\n+            current.join(namespace.confcutdir, abs=True).realpath()\n             if namespace.confcutdir\n             else None\n         )\n@@ -406,7 +405,7 @@ class PytestPluginManager(PluginManager):\n         else:\n             directory = path\n \n-        directory = unique_path(directory)\n+        directory = directory.realpath()\n \n         # XXX these days we may rather want to use config.rootdir\n         # and allow users to opt into looking into the rootdir parent\n@@ -435,7 +434,7 @@ class PytestPluginManager(PluginManager):\n         # Use realpath to avoid loading the same conftest twice\n         # with build systems that create build directories containing\n         # symlinks to actual files.\n-        conftestpath = unique_path(conftestpath)\n+        conftestpath = conftestpath.realpath()\n         try:\n             return self._conftestpath2mod[conftestpath]\n         except KeyError:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

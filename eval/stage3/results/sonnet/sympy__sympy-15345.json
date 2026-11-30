@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-15345",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0323385,
+ "pull_seconds": 3.6,
+ "run_seconds": 32.3,
+ "grade_seconds": 46.0,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.4229727994505085,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/printing/mathematica.py b/sympy/printing/mathematica.py\nindex ea7e3a2d9..2f6dee838 100755\n--- a/sympy/printing/mathematica.py\n+++ b/sympy/printing/mathematica.py\n@@ -101,6 +101,14 @@ def _print_Function(self, expr):\n                     return \"%s[%s]\" % (mfunc, self.stringify(expr.args, \", \"))\n         return expr.func.__name__ + \"[%s]\" % self.stringify(expr.args, \", \")\n \n+    def _print_MinMaxBase(self, expr):\n+        # Mathematica uses square brackets; put non-numeric args first\n+        args = sorted(expr.args, key=lambda a: a.is_number)\n+        return expr.func.__name__ + \"[%s]\" % self.stringify(args, \", \")\n+\n+    _print_Max = _print_MinMaxBase\n+    _print_Min = _print_MinMaxBase\n+\n     def _print_Integral(self, expr):\n         if len(expr.variables) == 1 and not expr.limits[0][1:]:\n             args = [expr.args[0], expr.variables[0]]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

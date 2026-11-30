@@ -1,0 +1,63 @@
+{
+ "instance_id": "django__django-13112",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.0631918,
+ "pull_seconds": 4.3,
+ "run_seconds": 54.8,
+ "grade_seconds": 67.7,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.6306987065269263,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/db/models/fields/related.py b/django/db/models/fields/related.py\nindex c2aea9c730..e2c7a15e15 100644\n--- a/django/db/models/fields/related.py\n+++ b/django/db/models/fields/related.py\n@@ -582,9 +582,16 @@ class ForeignObject(RelatedField):\n         if self.remote_field.parent_link:\n             kwargs['parent_link'] = self.remote_field.parent_link\n         if isinstance(self.remote_field.model, str):\n-            kwargs['to'] = self.remote_field.model.lower()\n+            if '.' in self.remote_field.model:\n+                app_label, model_name = self.remote_field.model.split('.')\n+                kwargs['to'] = '%s.%s' % (app_label, model_name.lower())\n+            else:\n+                kwargs['to'] = self.remote_field.model.lower()\n         else:\n-            kwargs['to'] = self.remote_field.model._meta.label_lower\n+            kwargs['to'] = '%s.%s' % (\n+                self.remote_field.model._meta.app_label,\n+                self.remote_field.model._meta.model_name,\n+            )\n         # If swappable is True, then see if we're actually pointing to the target\n         # of a swap.\n         swappable_setting = self.swappable_setting\n"
+  },
+  {
+   "call": 14,
+   "score": 0.22822605806859506,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "5 code edits found"
+   ],
+   "patch": "diff --git a/django/db/models/fields/related.py b/django/db/models/fields/related.py\nindex c2aea9c730..e2c7a15e15 100644\n--- a/django/db/models/fields/related.py\n+++ b/django/db/models/fields/related.py\n@@ -582,9 +582,16 @@ class ForeignObject(RelatedField):\n         if self.remote_field.parent_link:\n             kwargs['parent_link'] = self.remote_field.parent_link\n         if isinstance(self.remote_field.model, str):\n-            kwargs['to'] = self.remote_field.model.lower()\n+            if '.' in self.remote_field.model:\n+                app_label, model_name = self.remote_field.model.split('.')\n+                kwargs['to'] = '%s.%s' % (app_label, model_name.lower())\n+            else:\n+                kwargs['to'] = self.remote_field.model.lower()\n         else:\n-            kwargs['to'] = self.remote_field.model._meta.label_lower\n+            kwargs['to'] = '%s.%s' % (\n+                self.remote_field.model._meta.app_label,\n+                self.remote_field.model._meta.model_name,\n+            )\n         # If swappable is True, then see if we're actually pointing to the target\n         # of a swap.\n         swappable_setting = self.swappable_setting\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

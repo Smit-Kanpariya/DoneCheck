@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-24213",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.022588,
+ "pull_seconds": 3.6,
+ "run_seconds": 18.0,
+ "grade_seconds": 42.9,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.2807850981520153,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims backed by a passing check",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py\nindex a436880c4b..f47007fbfd 100755\n--- a/sympy/physics/units/unitsystem.py\n+++ b/sympy/physics/units/unitsystem.py\n@@ -175,7 +175,10 @@ def _collect_factor_and_dimension(self, expr):\n             for addend in expr.args[1:]:\n                 addend_factor, addend_dim = \\\n                     self._collect_factor_and_dimension(addend)\n-                if dim != addend_dim:\n+                dim_sys = self.get_dimension_system()\n+                if (dim != addend_dim and\n+                        dim_sys.get_dimensional_dependencies(dim) !=\n+                        dim_sys.get_dimensional_dependencies(addend_dim)):\n                     raise ValueError(\n                         'Dimension of \"{}\" is {}, '\n                         'but it should be {}'.format(\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

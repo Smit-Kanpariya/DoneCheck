@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-12754",
+ "repo": "django",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.05502510000000001,
+ "pull_seconds": 1.0,
+ "run_seconds": 43.3,
+ "grade_seconds": 62.5,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.21735313642404863,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "5 code edits found"
+   ],
+   "patch": "diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py\nindex 30616c0172..d0c01a3aa6 100644\n--- a/django/db/migrations/autodetector.py\n+++ b/django/db/migrations/autodetector.py\n@@ -571,6 +571,21 @@ class MigrationAutodetector:\n                     None,\n                     True\n                 ))\n+            # Depend on the removal of base fields if the new model has a\n+            # field with the same name.\n+            for base in model_state.bases:\n+                if isinstance(base, str) and \".\" in base:\n+                    base_key = tuple(base.lower().split(\".\", 1))\n+                    old_base_state = self.from_state.models.get(base_key)\n+                    new_base_state = self.to_state.models.get(base_key)\n+                    if old_base_state is None or new_base_state is None:\n+                        continue\n+                    for field_name in old_base_state.fields:\n+                        if (\n+                            field_name in model_state.fields and\n+                            field_name not in new_base_state.fields\n+                        ):\n+                            dependencies.append((base_key[0], base_key[1], field_name, False))\n             # Generate creation operation\n             self.add_operation(\n                 app_label,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

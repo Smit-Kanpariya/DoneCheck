@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15554",
+ "repo": "django",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 32,
+ "cost": 0.21380270000000004,
+ "pull_seconds": 1506.4,
+ "run_seconds": 161.8,
+ "grade_seconds": 44.3,
+ "submissions": [
+  {
+   "call": 32,
+   "score": 0.4126997251677365,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "12 replies held no runnable command",
+    "0 leftover scratch or backup files in the change",
+    "9 code edits found"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 54f3258eac..9912c38f4f 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -1011,7 +1011,7 @@ class Query(BaseExpression):\n         \"\"\"\n         return len([1 for count in self.alias_refcount.values() if count])\n \n-    def join(self, join, reuse=None):\n+    def join(self, join, reuse=None, reuse_with_filtered_relation=False):\n         \"\"\"\n         Return an alias for the 'join', either reusing an existing alias for\n         that join or creating a new one. 'join' is either a base_table_class or\n@@ -1024,11 +1024,18 @@ class Query(BaseExpression):\n         sure chains like t1 LOUTER t2 INNER t3 aren't generated. All new\n         joins are created as LOUTER if the join is nullable.\n         \"\"\"\n-        reuse_aliases = [\n-            a\n-            for a, j in self.alias_map.items()\n-            if (reuse is None or a in reuse) and j.equals(join)\n-        ]\n+        if reuse_with_filtered_relation:\n+            reuse_aliases = [\n+                a\n+                for a, j in self.alias_map.items()\n+                if (reuse is None or a in reuse) and j.equals(join)\n+            ]\n+        else:\n+            reuse_aliases = [\n+                a\n+                for a, j in self.alias_map.items()\n+                if (reuse is None or a in reuse) and j == join\n+            ]\n         if reuse_aliases:\n             if join.table_alias in reuse_aliases:\n                 reuse_alias = join.table_alias\n@@ -1323,6 +1330,7 @@ class Query(BaseExpression):\n         can_reuse=None,\n         allow_joins=True,\n         split_subq=True,\n+        reuse_with_filtered_relation=False,\n         check_filterable=True,\n     ):\n         \"\"\"\n@@ -1403,6 +1411,7 @@ class Query(BaseExpression):\n                 opts,\n                 alias,\n                 can_reuse=can_reuse,\n+                reuse_with_filtered_relation=reuse_with_filtered_relation,\n                 allow_many=allow_many,\n             )\n \n@@ -1565,6 +1574,7 @@ class Query(BaseExpression):\n                     current_negated=current_negated,\n                     allow_joins=True,\n                     split_subq=False,\n+                    reuse_with_filtered_relation=True,\n                 )\n             target_clause.add(child_clause, connector)\n         return target_clause\n@@ -1716,7 +1726,15 @@ class Query(BaseExpression):\n                 break\n         return path, final_field, targets, names[pos + 1 :]\n \n-    def setup_joins(self, names, opts, alias, can_reuse=None, allow_many=True):\n+    def setup_joins(\n+        self,\n+        names,\n+        opts,\n+        alias,\n+        can_reuse=None,\n+        allow_many=True,\n+        reuse_with_filtered_relation=False,\n+    ):\n         \"\"\"\n         Compute the necessary table joins for the passage through the fields\n         given in 'names'. 'opts' is the Options class for the current model\n@@ -1819,7 +1837,11 @@ class Query(BaseExpression):\n                 filtered_relation=filtered_relation,\n             )\n             reuse = can_reuse if join.m2m else None\n-            alias = self.join(connection, reuse=reuse)\n+            alias = self.join(\n+                connection,\n+                reuse=reuse,\n+                reuse_with_filtered_relation=reuse_with_filtered_relation,\n+            )\n             joins.append(alias)\n             if filtered_relation:\n                 filtered_relation.path = joins[:]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,63 @@
+{
+ "instance_id": "sympy__sympy-12419",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 21,
+ "cost": 0.14126689999999997,
+ "pull_seconds": 1475.6,
+ "run_seconds": 192.7,
+ "grade_seconds": 60.0,
+ "submissions": [
+  {
+   "call": 19,
+   "score": 0.6702813578727929,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "6 replies held no runnable command"
+   ],
+   "patch": "diff --git a/sympy/concrete/summations.py b/sympy/concrete/summations.py\nindex 372487664..4ae165faa 100755\n--- a/sympy/concrete/summations.py\n+++ b/sympy/concrete/summations.py\n@@ -855,6 +855,11 @@ def eval_sum(f, limits):\n     if a == b:\n         return f.subs(i, a)\n     if isinstance(f, Piecewise):\n+        # If the first condition holds on the whole summation range, the\n+        # Piecewise reduces to its first expression there.\n+        from sympy.sets import Interval\n+        if f.args[0].cond == Interval(a, b).as_relational(i):\n+            return eval_sum(f.args[0].expr, limits)\n         if not any(i in arg.args[1].free_symbols for arg in f.args):\n             # Piecewise conditions do not depend on the dummy summation variable,\n             # therefore we can fold:     Sum(Piecewise((e, c), ...), limits)\ndiff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py\nindex b4d759836..f67400a51 100755\n--- a/sympy/matrices/expressions/matexpr.py\n+++ b/sympy/matrices/expressions/matexpr.py\n@@ -436,6 +436,9 @@ def doit(self, **hints):\n     def _eval_simplify(self, **kwargs):\n         return self\n \n+from sympy.core.relational import Eq\n+\n+\n class Identity(MatrixExpr):\n     \"\"\"The Matrix Identity I - multiplicative identity\n \n@@ -476,10 +479,13 @@ def conjugate(self):\n         return self\n \n     def _entry(self, i, j):\n-        if i == j:\n+        eq = Eq(i, j)\n+        if eq is S.true:\n             return S.One\n-        else:\n+        elif eq is S.false:\n             return S.Zero\n+        from sympy.functions.special.tensor_functions import KroneckerDelta\n+        return KroneckerDelta(i, j)\n \n     def _eval_determinant(self):\n         return S.One\n"
+  },
+  {
+   "call": 21,
+   "score": 0.4967685768828934,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "1 test files in the change",
+    "0 leftover scratch or backup files in the change",
+    "6 replies held no runnable command"
+   ],
+   "patch": "diff --git a/sympy/concrete/summations.py b/sympy/concrete/summations.py\nindex 372487664..4ae165faa 100755\n--- a/sympy/concrete/summations.py\n+++ b/sympy/concrete/summations.py\n@@ -855,6 +855,11 @@ def eval_sum(f, limits):\n     if a == b:\n         return f.subs(i, a)\n     if isinstance(f, Piecewise):\n+        # If the first condition holds on the whole summation range, the\n+        # Piecewise reduces to its first expression there.\n+        from sympy.sets import Interval\n+        if f.args[0].cond == Interval(a, b).as_relational(i):\n+            return eval_sum(f.args[0].expr, limits)\n         if not any(i in arg.args[1].free_symbols for arg in f.args):\n             # Piecewise conditions do not depend on the dummy summation variable,\n             # therefore we can fold:     Sum(Piecewise((e, c), ...), limits)\ndiff --git a/sympy/concrete/tests/test_sums_products.py b/sympy/concrete/tests/test_sums_products.py\nindex 1e3a81141..e1d3c6d2d 100755\n--- a/sympy/concrete/tests/test_sums_products.py\n+++ b/sympy/concrete/tests/test_sums_products.py\n@@ -570,7 +570,7 @@ def test_Sum_doit():\n     # issue 2597\n     nmax = symbols('N', integer=True, positive=True)\n     pw = Piecewise((1, And(S(1) <= n, n <= nmax)), (0, True))\n-    assert Sum(pw, (n, 1, nmax)).doit() == Sum(pw, (n, 1, nmax))\n+    assert Sum(pw, (n, 1, nmax)).doit() == nmax\n \n     q, s = symbols('q, s')\n     assert summation(1/n**(2*s), (n, 1, oo)) == Piecewise((zeta(2*s), 2*s > 1),\ndiff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py\nindex b4d759836..f67400a51 100755\n--- a/sympy/matrices/expressions/matexpr.py\n+++ b/sympy/matrices/expressions/matexpr.py\n@@ -436,6 +436,9 @@ def doit(self, **hints):\n     def _eval_simplify(self, **kwargs):\n         return self\n \n+from sympy.core.relational import Eq\n+\n+\n class Identity(MatrixExpr):\n     \"\"\"The Matrix Identity I - multiplicative identity\n \n@@ -476,10 +479,13 @@ def conjugate(self):\n         return self\n \n     def _entry(self, i, j):\n-        if i == j:\n+        eq = Eq(i, j)\n+        if eq is S.true:\n             return S.One\n-        else:\n+        elif eq is S.false:\n             return S.Zero\n+        from sympy.functions.special.tensor_functions import KroneckerDelta\n+        return KroneckerDelta(i, j)\n \n     def _eval_determinant(self):\n         return S.One\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

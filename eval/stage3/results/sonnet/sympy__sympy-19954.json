@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-19954",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.03398109999999999,
+ "pull_seconds": 3.1,
+ "run_seconds": 32.1,
+ "grade_seconds": 42.3,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.2538082268788062,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "2 replies held no runnable command"
+   ],
+   "patch": "diff --git a/sympy/combinatorics/perm_groups.py b/sympy/combinatorics/perm_groups.py\nindex de94ddabb4..e08dd6ea13 100644\n--- a/sympy/combinatorics/perm_groups.py\n+++ b/sympy/combinatorics/perm_groups.py\n@@ -2198,14 +2198,16 @@ def _number_blocks(blocks):\n                 for i, r in enumerate(rep_blocks):\n                     if len(r) > len(rep) and rep.issubset(r):\n                         # i-th block system is not minimal\n-                        del num_blocks[i], blocks[i]\n-                        to_remove.append(rep_blocks[i])\n+                        to_remove.append(i)\n                     elif len(r) < len(rep) and r.issubset(rep):\n                         # the system being checked is not minimal\n                         minimal = False\n                         break\n                 # remove non-minimal representative blocks\n-                rep_blocks = [r for r in rep_blocks if r not in to_remove]\n+                if to_remove:\n+                    num_blocks = [x for k, x in enumerate(num_blocks) if k not in to_remove]\n+                    blocks = [x for k, x in enumerate(blocks) if k not in to_remove]\n+                    rep_blocks = [x for k, x in enumerate(rep_blocks) if k not in to_remove]\n \n                 if minimal and num_block not in num_blocks:\n                     blocks.append(block)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

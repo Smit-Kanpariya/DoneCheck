@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15280",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0617454,
+ "pull_seconds": 16.4,
+ "run_seconds": 79.7,
+ "grade_seconds": 45.9,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.6046886610742803,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/db/models/fields/related_descriptors.py b/django/db/models/fields/related_descriptors.py\nindex d5aa968400..fd9944aaaa 100644\n--- a/django/db/models/fields/related_descriptors.py\n+++ b/django/db/models/fields/related_descriptors.py\n@@ -376,8 +376,9 @@ class ReverseOneToOneDescriptor:\n         # Since we're going to assign directly in the cache,\n         # we must manage the reverse relation cache manually.\n         for rel_obj in queryset:\n-            instance = instances_dict[rel_obj_attr(rel_obj)]\n-            self.related.field.set_cached_value(rel_obj, instance)\n+            if not self.related.field.is_cached(rel_obj):\n+                instance = instances_dict[rel_obj_attr(rel_obj)]\n+                self.related.field.set_cached_value(rel_obj, instance)\n         return queryset, rel_obj_attr, instance_attr, True, self.related.get_cache_name(), False\n \n     def __get__(self, instance, cls=None):\n@@ -646,8 +647,9 @@ def create_reverse_many_to_one_manager(superclass, rel):\n             # Since we just bypassed this class' get_queryset(), we must manage\n             # the reverse relation manually.\n             for rel_obj in queryset:\n-                instance = instances_dict[rel_obj_attr(rel_obj)]\n-                setattr(rel_obj, self.field.name, instance)\n+                if not self.field.is_cached(rel_obj):\n+                    instance = instances_dict[rel_obj_attr(rel_obj)]\n+                    setattr(rel_obj, self.field.name, instance)\n             cache_name = self.field.remote_field.get_cache_name()\n             return queryset, rel_obj_attr, instance_attr, False, cache_name, False\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

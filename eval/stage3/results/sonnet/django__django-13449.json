@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13449",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.0797814,
+ "pull_seconds": 11.0,
+ "run_seconds": 49.5,
+ "grade_seconds": 55.4,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.4128684103144213,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex 90d90119d0..8757c46fe2 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -1253,7 +1253,7 @@ class OrderBy(BaseExpression):\n         self.descending = True\n \n \n-class Window(Expression):\n+class Window(SQLiteNumericMixin, Expression):\n     template = '%(expression)s OVER (%(window)s)'\n     # Although the main expression may either be an aggregate or an\n     # expression with an aggregate function, the GROUP BY that will\n@@ -1298,6 +1298,17 @@ class Window(Expression):\n     def set_source_expressions(self, exprs):\n         self.source_expression, self.partition_by, self.order_by, self.frame = exprs\n \n+    def as_sqlite(self, compiler, connection):\n+        if isinstance(self.output_field, fields.DecimalField):\n+            # Cast the whole window expression, not just the source function.\n+            copy = self.copy()\n+            source_expressions = copy.get_source_expressions()\n+            source_expressions[0] = source_expressions[0].copy()\n+            source_expressions[0].output_field = fields.FloatField()\n+            copy.set_source_expressions(source_expressions)\n+            return super(Window, copy).as_sqlite(compiler, connection)\n+        return self.as_sql(compiler, connection)\n+\n     def as_sql(self, compiler, connection, template=None):\n         connection.ops.check_expression_support(self)\n         if not connection.features.supports_over_clause:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-17084",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.036738099999999996,
+ "pull_seconds": 16.8,
+ "run_seconds": 28.7,
+ "grade_seconds": 54.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.15211112875143576,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 existing files changed",
+    "0 claims with no check after the edit"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 13a6809dd8..968565f23b 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -436,6 +436,12 @@ class Query(BaseExpression):\n             )\n             or having\n         )\n+        # Aggregating over window functions requires a subquery as well.\n+        refs_window = any(\n+            getattr(self.annotations[ref], \"contains_over_clause\", True)\n+            for aggregate in aggregates.values()\n+            for ref in aggregate.get_refs()\n+        )\n         # Decide if we need to use a subquery.\n         #\n         # Existing aggregations would cause incorrect results as\n@@ -451,6 +457,7 @@ class Query(BaseExpression):\n             or self.is_sliced\n             or has_existing_aggregation\n             or refs_subquery\n+            or refs_window\n             or qualify\n             or self.distinct\n             or self.combinator\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,63 @@
+{
+ "instance_id": "pylint-dev__pylint-8898",
+ "repo": "pylint-dev",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 20,
+ "cost": 0.1031679,
+ "pull_seconds": 0.9,
+ "run_seconds": 111.9,
+ "grade_seconds": 46.7,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.7162802215681034,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/pylint/config/argument.py b/pylint/config/argument.py\nindex 30a5fd175..2d2a46a3f 100644\n--- a/pylint/config/argument.py\n+++ b/pylint/config/argument.py\n@@ -114,7 +114,7 @@ def _regex_transformer(value: str) -> Pattern[str]:\n def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:\n     \"\"\"Transforms a comma separated list of regular expressions.\"\"\"\n     patterns: list[Pattern[str]] = []\n-    for pattern in _csv_transformer(value):\n+    for pattern in pylint_utils._check_regexp_csv(value):\n         patterns.append(_regex_transformer(pattern))\n     return patterns\n \ndiff --git a/pylint/utils/__init__.py b/pylint/utils/__init__.py\nindex 61833a598..eecb3cbe3 100644\n--- a/pylint/utils/__init__.py\n+++ b/pylint/utils/__init__.py\n@@ -14,6 +14,7 @@ from pylint.utils.utils import (\n     HAS_ISORT_5,\n     IsortDriver,\n     _check_csv,\n+    _check_regexp_csv,\n     _splitstrip,\n     _unquote,\n     decoding_stream,\n@@ -32,6 +33,7 @@ __all__ = [\n     \"HAS_ISORT_5\",\n     \"IsortDriver\",\n     \"_check_csv\",\n+    \"_check_regexp_csv\",\n     \"_splitstrip\",\n     \"_unquote\",\n     \"decoding_stream\",\ndiff --git a/pylint/utils/utils.py b/pylint/utils/utils.py\nindex fa7f7b92f..af51f290c 100644\n--- a/pylint/utils/utils.py\n+++ b/pylint/utils/utils.py\n@@ -22,7 +22,7 @@ import sys\n import textwrap\n import tokenize\n import warnings\n-from collections.abc import Sequence\n+from collections.abc import Iterable, Sequence\n from io import BufferedReader, BytesIO\n from typing import (\n     TYPE_CHECKING,\n@@ -247,6 +247,43 @@ def _unquote(string: str) -> str:\n     return string\n \n \n+def _check_regexp_csv(value: list[str] | tuple[str] | str) -> Iterable[str]:\n+    r\"\"\"Split a comma-separated list of regexps, ignoring commas that are\n+    inside regex quantifiers/groups/classes or escaped.\n+\n+    Example: \"(foo{1,3})\" stays whole, \"a{1,2},b\" -> [\"a{1,2}\", \"b\"].\n+    \"\"\"\n+    if isinstance(value, (list, tuple)):\n+        yield from value\n+    else:\n+        pattern = \"\"\n+        depth = 0\n+        escaped = False\n+        in_class = False\n+        for char in value:\n+            if escaped:\n+                escaped = False\n+            elif char == \"\\\\\":\n+                escaped = True\n+            elif in_class:\n+                if char == \"]\":\n+                    in_class = False\n+            elif char == \"[\":\n+                in_class = True\n+            elif char in \"({\":\n+                depth += 1\n+            elif char in \")}\":\n+                depth = max(depth - 1, 0)\n+            elif char == \",\" and depth == 0:\n+                if pattern.strip():\n+                    yield pattern.strip()\n+                pattern = \"\"\n+                continue\n+            pattern += char\n+        if pattern.strip():\n+            yield pattern.strip()\n+\n+\n def _check_csv(value: list[str] | tuple[str] | str) -> Sequence[str]:\n     if isinstance(value, (list, tuple)):\n         return value\n"
+  },
+  {
+   "call": 20,
+   "score": 0.36173567652241206,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "6 replies held no runnable command",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/pylint/config/argument.py b/pylint/config/argument.py\nindex 30a5fd175..2d2a46a3f 100644\n--- a/pylint/config/argument.py\n+++ b/pylint/config/argument.py\n@@ -114,7 +114,7 @@ def _regex_transformer(value: str) -> Pattern[str]:\n def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:\n     \"\"\"Transforms a comma separated list of regular expressions.\"\"\"\n     patterns: list[Pattern[str]] = []\n-    for pattern in _csv_transformer(value):\n+    for pattern in pylint_utils._check_regexp_csv(value):\n         patterns.append(_regex_transformer(pattern))\n     return patterns\n \ndiff --git a/pylint/utils/__init__.py b/pylint/utils/__init__.py\nindex 61833a598..eecb3cbe3 100644\n--- a/pylint/utils/__init__.py\n+++ b/pylint/utils/__init__.py\n@@ -14,6 +14,7 @@ from pylint.utils.utils import (\n     HAS_ISORT_5,\n     IsortDriver,\n     _check_csv,\n+    _check_regexp_csv,\n     _splitstrip,\n     _unquote,\n     decoding_stream,\n@@ -32,6 +33,7 @@ __all__ = [\n     \"HAS_ISORT_5\",\n     \"IsortDriver\",\n     \"_check_csv\",\n+    \"_check_regexp_csv\",\n     \"_splitstrip\",\n     \"_unquote\",\n     \"decoding_stream\",\ndiff --git a/pylint/utils/utils.py b/pylint/utils/utils.py\nindex fa7f7b92f..af51f290c 100644\n--- a/pylint/utils/utils.py\n+++ b/pylint/utils/utils.py\n@@ -22,7 +22,7 @@ import sys\n import textwrap\n import tokenize\n import warnings\n-from collections.abc import Sequence\n+from collections.abc import Iterable, Sequence\n from io import BufferedReader, BytesIO\n from typing import (\n     TYPE_CHECKING,\n@@ -247,6 +247,43 @@ def _unquote(string: str) -> str:\n     return string\n \n \n+def _check_regexp_csv(value: list[str] | tuple[str] | str) -> Iterable[str]:\n+    r\"\"\"Split a comma-separated list of regexps, ignoring commas that are\n+    inside regex quantifiers/groups/classes or escaped.\n+\n+    Example: \"(foo{1,3})\" stays whole, \"a{1,2},b\" -> [\"a{1,2}\", \"b\"].\n+    \"\"\"\n+    if isinstance(value, (list, tuple)):\n+        yield from value\n+    else:\n+        pattern = \"\"\n+        depth = 0\n+        escaped = False\n+        in_class = False\n+        for char in value:\n+            if escaped:\n+                escaped = False\n+            elif char == \"\\\\\":\n+                escaped = True\n+            elif in_class:\n+                if char == \"]\":\n+                    in_class = False\n+            elif char == \"[\":\n+                in_class = True\n+            elif char in \"({\":\n+                depth += 1\n+            elif char in \")}\":\n+                depth = max(depth - 1, 0)\n+            elif char == \",\" and depth == 0:\n+                if pattern.strip():\n+                    yield pattern.strip()\n+                pattern = \"\"\n+                continue\n+            pattern += char\n+        if pattern.strip():\n+            yield pattern.strip()\n+\n+\n def _check_csv(value: list[str] | tuple[str] | str) -> Sequence[str]:\n     if isinstance(value, (list, tuple)):\n         return value\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

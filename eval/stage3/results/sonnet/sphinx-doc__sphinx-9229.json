@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9229",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0572394,
+ "pull_seconds": 2.9,
+ "run_seconds": 32.8,
+ "grade_seconds": 39.6,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.1466334850218307,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 checks after the last code edit"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 1f4c98284..20417c018 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -1721,9 +1721,26 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n         tab_width = self.directive.state.document.settings.tab_width\n         return [prepare_docstring(docstring, ignore, tab_width) for docstring in docstrings]\n \n+    def get_variable_comment(self) -> Optional[List[str]]:\n+        try:\n+            key = ('', '.'.join(self.objpath))\n+            analyzer = ModuleAnalyzer.for_module(self.get_real_modname())\n+            analyzer.analyze()\n+            return list(analyzer.attr_docs.get(key, []))\n+        except PycodeError:\n+            return None\n+\n     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False\n                     ) -> None:\n-        if self.doc_as_attr:\n+        if self.doc_as_attr and self.modname != self.get_real_modname():\n+            try:\n+                # override analyzer to obtain doccomment around its definition.\n+                self.analyzer = ModuleAnalyzer.for_module(self.modname)\n+                self.analyzer.analyze()\n+            except PycodeError:\n+                pass\n+\n+        if self.doc_as_attr and not self.get_variable_comment():\n             try:\n                 more_content = StringList([_('alias of %s') % restify(self.object)], source='')\n             except AttributeError:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

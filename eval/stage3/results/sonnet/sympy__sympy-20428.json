@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-20428",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.0940423,
+ "pull_seconds": 19.3,
+ "run_seconds": 60.6,
+ "grade_seconds": 61.4,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.45238170303214786,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/polys/densetools.py b/sympy/polys/densetools.py\nindex f057824642..a533f1a221 100644\n--- a/sympy/polys/densetools.py\n+++ b/sympy/polys/densetools.py\n@@ -1198,6 +1198,10 @@ def dup_clear_denoms(f, K0, K1=None, convert=False):\n     if not K1.is_one(common):\n         f = dup_mul_ground(f, common, K0)\n \n+    # strip leading zeros (e.g. EX coefficients that simplify to zero)\n+    while f and K0.is_zero(f[0]):\n+        f = f[1:]\n+\n     if not convert:\n         return common, f\n     else:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

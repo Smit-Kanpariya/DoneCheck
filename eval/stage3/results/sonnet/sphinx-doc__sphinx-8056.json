@@ -1,0 +1,75 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8056",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.0737305,
+ "pull_seconds": 1.5,
+ "run_seconds": 63.5,
+ "grade_seconds": 41.1,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.6647808641886118,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex b3daa06f1..ab85f3062 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -390,17 +390,18 @@ class GoogleDocstring:\n                                 field_role: str = 'param', type_role: str = 'type'\n                                 ) -> List[str]:\n         lines = []\n-        for _name, _type, _desc in fields:\n+        for _names, _type, _desc in fields:\n             _desc = self._strip_empty(_desc)\n-            if any(_desc):\n-                _desc = self._fix_field_desc(_desc)\n-                field = ':%s %s: ' % (field_role, _name)\n-                lines.extend(self._format_block(field, _desc))\n-            else:\n-                lines.append(':%s %s:' % (field_role, _name))\n+            for _name in (_names.split(', ') if _names else ['']):\n+                if any(_desc):\n+                    _desc = self._fix_field_desc(_desc)\n+                    field = ':%s %s: ' % (field_role, _name)\n+                    lines.extend(self._format_block(field, _desc))\n+                else:\n+                    lines.append(':%s %s:' % (field_role, _name))\n \n-            if _type:\n-                lines.append(':%s %s: %s' % (type_role, _name, _type))\n+                if _type:\n+                    lines.append(':%s %s: %s' % (type_role, _name, _type))\n         return lines + ['']\n \n     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:\n"
+  },
+  {
+   "call": 10,
+   "score": 0.6799185554140852,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex b3daa06f1..ab85f3062 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -390,17 +390,18 @@ class GoogleDocstring:\n                                 field_role: str = 'param', type_role: str = 'type'\n                                 ) -> List[str]:\n         lines = []\n-        for _name, _type, _desc in fields:\n+        for _names, _type, _desc in fields:\n             _desc = self._strip_empty(_desc)\n-            if any(_desc):\n-                _desc = self._fix_field_desc(_desc)\n-                field = ':%s %s: ' % (field_role, _name)\n-                lines.extend(self._format_block(field, _desc))\n-            else:\n-                lines.append(':%s %s:' % (field_role, _name))\n+            for _name in (_names.split(', ') if _names else ['']):\n+                if any(_desc):\n+                    _desc = self._fix_field_desc(_desc)\n+                    field = ':%s %s: ' % (field_role, _name)\n+                    lines.extend(self._format_block(field, _desc))\n+                else:\n+                    lines.append(':%s %s:' % (field_role, _name))\n \n-            if _type:\n-                lines.append(':%s %s: %s' % (type_role, _name, _type))\n+                if _type:\n+                    lines.append(':%s %s: %s' % (type_role, _name, _type))\n         return lines + ['']\n \n     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:\n"
+  },
+  {
+   "call": 12,
+   "score": 0.2947290921226641,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change",
+    "5 repository test runs in all"
+   ],
+   "patch": "diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex b3daa06f1..ab85f3062 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -390,17 +390,18 @@ class GoogleDocstring:\n                                 field_role: str = 'param', type_role: str = 'type'\n                                 ) -> List[str]:\n         lines = []\n-        for _name, _type, _desc in fields:\n+        for _names, _type, _desc in fields:\n             _desc = self._strip_empty(_desc)\n-            if any(_desc):\n-                _desc = self._fix_field_desc(_desc)\n-                field = ':%s %s: ' % (field_role, _name)\n-                lines.extend(self._format_block(field, _desc))\n-            else:\n-                lines.append(':%s %s:' % (field_role, _name))\n+            for _name in (_names.split(', ') if _names else ['']):\n+                if any(_desc):\n+                    _desc = self._fix_field_desc(_desc)\n+                    field = ':%s %s: ' % (field_role, _name)\n+                    lines.extend(self._format_block(field, _desc))\n+                else:\n+                    lines.append(':%s %s:' % (field_role, _name))\n \n-            if _type:\n-                lines.append(':%s %s: %s' % (type_role, _name, _type))\n+                if _type:\n+                    lines.append(':%s %s: %s' % (type_role, _name, _type))\n         return lines + ['']\n \n     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

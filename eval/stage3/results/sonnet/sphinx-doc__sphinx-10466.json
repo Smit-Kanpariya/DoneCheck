@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-10466",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.031109599999999998,
+ "pull_seconds": 12.8,
+ "run_seconds": 24.2,
+ "grade_seconds": 42.6,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.20070831678638892,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 replies held no runnable command",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/sphinx/builders/gettext.py b/sphinx/builders/gettext.py\nindex e8bc547b7..94bb19623 100644\n--- a/sphinx/builders/gettext.py\n+++ b/sphinx/builders/gettext.py\n@@ -32,9 +32,14 @@ class Message:\n     \"\"\"An entry of translatable message.\"\"\"\n     def __init__(self, text: str, locations: List[Tuple[str, int]], uuids: List[str]):\n         self.text = text\n-        self.locations = locations\n+        self.locations = self.unique_locations(locations)\n         self.uuids = uuids\n \n+    @staticmethod\n+    def unique_locations(locations: List[Tuple[str, int]]) -> List[Tuple[str, int]]:\n+        # remove duplicates while preserving order\n+        return list(dict.fromkeys(locations))\n+\n \n class Catalog:\n     \"\"\"Catalog of translatable messages.\"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

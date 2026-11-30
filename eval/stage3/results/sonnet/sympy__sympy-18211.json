@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-18211",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.8816528,
+ "pull_seconds": 3.6,
+ "run_seconds": 333.3,
+ "grade_seconds": 50.4,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.23645443774519773,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 replies held no runnable command",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/sympy/core/relational.py b/sympy/core/relational.py\nindex f581bfa3c4..dd5a09873a 100644\n--- a/sympy/core/relational.py\n+++ b/sympy/core/relational.py\n@@ -392,7 +392,12 @@ def _eval_as_set(self):\n         syms = self.free_symbols\n         assert len(syms) == 1\n         x = syms.pop()\n-        return solve_univariate_inequality(self, x, relational=False)\n+        try:\n+            return solve_univariate_inequality(self, x, relational=False)\n+        except NotImplementedError:\n+            # unsolvable by solve_univariate_inequality: return a ConditionSet\n+            from sympy.sets.conditionset import ConditionSet\n+            return ConditionSet(x, self, S.Reals)\n \n     @property\n     def binary_symbols(self):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

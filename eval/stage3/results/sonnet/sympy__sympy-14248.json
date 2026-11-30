@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-14248",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.1283451,
+ "pull_seconds": 4.1,
+ "run_seconds": 76.9,
+ "grade_seconds": 56.3,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.5577599090232961,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last repository test run: none",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex 8253b2f68..7b8fa4770 100644\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -118,6 +118,24 @@\n )\n \n \n+def _matmul_isneg(term):\n+    from sympy.core.function import _coeff_isneg\n+    if getattr(term, 'is_MatMul', False):\n+        c = term.args[0]\n+        return c.is_Number and c.is_negative\n+    return _coeff_isneg(term)\n+\n+\n+def _matmul_neg(term):\n+    from sympy.matrices.expressions import MatMul\n+    if getattr(term, 'is_MatMul', False):\n+        c = term.args[0]\n+        if c == -1:\n+            return MatMul(*term.args[1:])\n+        return MatMul(-c, *term.args[1:])\n+    return -term\n+\n+\n class LatexPrinter(Printer):\n     printmethod = \"_latex\"\n \n@@ -311,7 +329,7 @@ def _print_Add(self, expr, order=None):\n                 pass\n             elif _coeff_isneg(term):\n                 tex += \" - \"\n-                term = -term\n+                term = _matmul_neg(term)\n             else:\n                 tex += \" + \"\n             term_tex = self._print(term)\n@@ -1478,7 +1496,18 @@ def _print_Adjoint(self, expr):\n \n     def _print_MatAdd(self, expr):\n         terms = list(expr.args)\n-        tex = \" + \".join(map(self._print, terms))\n+        tex = \"\"\n+        for i, term in enumerate(terms):\n+            if i == 0:\n+                if _matmul_isneg(term):\n+                    tex += \"- \"\n+                    term = _matmul_neg(term)\n+            elif _matmul_isneg(term):\n+                tex += \" - \"\n+                term = _matmul_neg(term)\n+            else:\n+                tex += \" + \"\n+            tex += self._print(term)\n         return tex\n \n     def _print_MatMul(self, expr):\ndiff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py\nindex db24f4c61..7efbb7ed7 100644\n--- a/sympy/printing/pretty/pretty.py\n+++ b/sympy/printing/pretty/pretty.py\n@@ -34,6 +34,24 @@\n pprint_try_use_unicode = pretty_try_use_unicode\n \n \n+def _matmul_isneg(term):\n+    from sympy.core.function import _coeff_isneg\n+    if getattr(term, 'is_MatMul', False):\n+        c = term.args[0]\n+        return c.is_Number and c.is_negative\n+    return _coeff_isneg(term)\n+\n+\n+def _matmul_neg(term):\n+    from sympy.matrices.expressions import MatMul\n+    if getattr(term, 'is_MatMul', False):\n+        c = term.args[0]\n+        if c == -1:\n+            return MatMul(*term.args[1:])\n+        return MatMul(-c, *term.args[1:])\n+    return -term\n+\n+\n class PrettyPrinter(Printer):\n     \"\"\"Printer, which converts an expression into 2D ASCII-art figure.\"\"\"\n     printmethod = \"_pretty\"\n@@ -819,7 +837,26 @@ def _print_BlockMatrix(self, B):\n         return self._print(B.blocks)\n \n     def _print_MatAdd(self, expr):\n-        return self._print_seq(expr.args, None, None, ' + ')\n+        from sympy.core.function import _coeff_isneg\n+        pforms = []\n+        for i, term in enumerate(expr.args):\n+            if i == 0:\n+                pform = self._print(term)\n+            elif _matmul_isneg(term):\n+                pform = self._print(_matmul_neg(term))\n+                if pform.binding > prettyForm.NEG:\n+                    pform = prettyForm(*pform.parens())\n+                pform = prettyForm(*stringPict.next(' - ', pform))\n+            else:\n+                pform = self._print(term)\n+                pform = prettyForm(*stringPict.next(' + ', pform))\n+            pforms.append(pform)\n+        if not pforms:\n+            return self._print_seq(expr.args, None, None, ' + ')\n+        res = pforms[0]\n+        for p in pforms[1:]:\n+            res = prettyForm(*stringPict.next(res, p))\n+        return res\n \n     def _print_MatMul(self, expr):\n         args = list(expr.args)\n@@ -1445,7 +1482,7 @@ def pretty_negative(pform, index):\n                 pforms.append(None)\n                 indices.append(i)\n             elif term.is_Number and term < 0:\n-                pform = self._print(-term)\n+                pform = self._print(_matmul_neg(term))\n                 pforms.append(pretty_negative(pform, i))\n             elif term.is_Relational:\n                 pforms.append(prettyForm(*self._print(term).parens()))\ndiff --git a/sympy/printing/str.py b/sympy/printing/str.py\nindex 0baefe0f7..7ec7112c6 100644\n--- a/sympy/printing/str.py\n+++ b/sympy/printing/str.py\n@@ -304,7 +304,14 @@ def _print_Mul(self, expr):\n             return sign + '*'.join(a_str) + \"/(%s)\" % '*'.join(b_str)\n \n     def _print_MatMul(self, expr):\n-        return '*'.join([self.parenthesize(arg, precedence(expr))\n+        c, m = expr.as_coeff_mmul()\n+        if c.is_number and c < 0:\n+            expr = _keep_coeff(-c, m)\n+            sign = \"-\"\n+        else:\n+            sign = \"\"\n+\n+        return sign + '*'.join([self.parenthesize(arg, precedence(expr))\n             for arg in expr.args])\n \n     def _print_HadamardProduct(self, expr):\n@@ -312,8 +319,20 @@ def _print_HadamardProduct(self, expr):\n             for arg in expr.args])\n \n     def _print_MatAdd(self, expr):\n-        return ' + '.join([self.parenthesize(arg, precedence(expr))\n-            for arg in expr.args])\n+        terms = [self.parenthesize(arg, precedence(expr))\n+                 for arg in expr.args]\n+        l = []\n+        for t in terms:\n+            if t.startswith('-'):\n+                sign = \"-\"\n+                t = t[1:]\n+            else:\n+                sign = \"+\"\n+            l.extend([sign, t])\n+        sign = l.pop(0)\n+        if sign == '+':\n+            sign = \"\"\n+        return sign + ' '.join(l)\n \n     def _print_NaN(self, expr):\n         return 'nan'\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

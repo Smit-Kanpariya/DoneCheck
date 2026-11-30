@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-7889",
+ "repo": "sphinx-doc",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0233847,
+ "pull_seconds": 2.9,
+ "run_seconds": 17.3,
+ "grade_seconds": 38.2,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.3735892302628974,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/mock.py b/sphinx/ext/autodoc/mock.py\nindex 98a3a3a96..8f4970122 100644\n--- a/sphinx/ext/autodoc/mock.py\n+++ b/sphinx/ext/autodoc/mock.py\n@@ -52,7 +52,7 @@ class _MockObject:\n     def __mro_entries__(self, bases: Tuple) -> Tuple:\n         return (self.__class__,)\n \n-    def __getitem__(self, key: str) -> \"_MockObject\":\n+    def __getitem__(self, key: Any) -> \"_MockObject\":\n         return _make_subclass(key, self.__display_name__, self.__class__)()\n \n     def __getattr__(self, key: str) -> \"_MockObject\":\n@@ -68,8 +68,10 @@ class _MockObject:\n         return self.__display_name__\n \n \n-def _make_subclass(name: str, module: str, superclass: Any = _MockObject,\n+def _make_subclass(name: Any, module: str, superclass: Any = _MockObject,\n                    attributes: Any = None) -> Any:\n+    name = str(name)\n+    name = str(name)\n     attrs = {'__module__': module, '__display_name__': module + '.' + name}\n     attrs.update(attributes or {})\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

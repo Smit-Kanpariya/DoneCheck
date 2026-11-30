@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14559",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 18,
+ "cost": 0.076709,
+ "pull_seconds": 4.1,
+ "run_seconds": 59.3,
+ "grade_seconds": 45.0,
+ "submissions": [
+  {
+   "call": 18,
+   "score": 0.42357895398313533,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "4 replies held no runnable command"
+   ],
+   "patch": "diff --git a/django/db/models/query.py b/django/db/models/query.py\nindex 387deca527..bb9fa7ed26 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -527,6 +527,7 @@ class QuerySet:\n     def bulk_update(self, objs, fields, batch_size=None):\n         \"\"\"\n         Update the given fields in each of the given objects in the database.\n+        Return the number of rows matched.\n         \"\"\"\n         if batch_size is not None and batch_size < 0:\n             raise ValueError('Batch size must be a positive integer.')\n@@ -541,7 +542,7 @@ class QuerySet:\n         if any(f.primary_key for f in fields):\n             raise ValueError('bulk_update() cannot be used with primary key fields.')\n         if not objs:\n-            return\n+            return 0\n         # PK is used twice in the resulting update query, once in the filter\n         # and once in the WHEN. Each field will also have one CAST.\n         max_batch_size = connections[self.db].ops.bulk_batch_size(['pk', 'pk'] + fields, objs)\n@@ -563,9 +564,11 @@ class QuerySet:\n                     case_statement = Cast(case_statement, output_field=field)\n                 update_kwargs[field.attname] = case_statement\n             updates.append(([obj.pk for obj in batch_objs], update_kwargs))\n+        rows_updated = 0\n         with transaction.atomic(using=self.db, savepoint=False):\n             for pks, update_kwargs in updates:\n-                self.filter(pk__in=pks).update(**update_kwargs)\n+                rows_updated += self.filter(pk__in=pks).update(**update_kwargs)\n+        return rows_updated\n     bulk_update.alters_data = True\n \n     def get_or_create(self, defaults=None, **kwargs):\ndiff --git a/docs/ref/models/querysets.txt b/docs/ref/models/querysets.txt\nindex 5dc7a6b5bc..4f6d6d8f9e 100644\n--- a/docs/ref/models/querysets.txt\n+++ b/docs/ref/models/querysets.txt\n@@ -2230,6 +2230,9 @@ instances, generally with one query::\n     >>> objs[0].headline = 'This is entry 1'\n     >>> objs[1].headline = 'This is entry 2'\n     >>> Entry.objects.bulk_update(objs, ['headline'])\n+    2\n+\n+The method returns the number of rows matched.\n \n :meth:`.QuerySet.update` is used to save the changes, so this is more efficient\n than iterating through the list of models and calling ``save()`` on each of\ndiff --git a/docs/releases/4.0.txt b/docs/releases/4.0.txt\nindex 9b57a524aa..a9b29d7ce4 100644\n--- a/docs/releases/4.0.txt\n+++ b/docs/releases/4.0.txt\n@@ -263,6 +263,8 @@ Models\n * :class:`~django.db.models.DurationField` now supports multiplying and\n   dividing by scalar values on SQLite.\n \n+* :meth:`.QuerySet.bulk_update` now returns the number of objects updated.\n+\n Requests and Responses\n ~~~~~~~~~~~~~~~~~~~~~~\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

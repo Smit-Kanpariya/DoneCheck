@@ -1,0 +1,51 @@
+{
+ "instance_id": "astropy__astropy-14508",
+ "repo": "astropy",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.04532,
+ "pull_seconds": 3.5,
+ "run_seconds": 40.0,
+ "grade_seconds": 164.3,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.1851174889175748,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "3 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "2 replies held no runnable command"
+   ],
+   "patch": "diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py\nindex 118bfced8..7089ca20c 100644\n--- a/astropy/io/fits/card.py\n+++ b/astropy/io/fits/card.py\n@@ -1299,7 +1299,10 @@ def _format_value(value):\n \n def _format_float(value):\n     \"\"\"Format a floating number to make sure it gets the decimal point.\"\"\"\n-    value_str = f\"{value:.16G}\"\n+    # Try the shortest repr first; fall back to fixed precision if too long.\n+    value_str = str(value).upper()\n+    if len(value_str) > 20:\n+        value_str = f\"{value:.16G}\"\n     if \".\" not in value_str and \"E\" not in value_str:\n         value_str += \".0\"\n     elif \"E\" in value_str:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

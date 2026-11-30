@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-20438",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.0811387,
+ "pull_seconds": 3.2,
+ "run_seconds": 48.9,
+ "grade_seconds": 84.5,
+ "submissions": [
+  {
+   "call": 14,
+   "score": 0.5555033911457876,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/sets/handlers/comparison.py b/sympy/sets/handlers/comparison.py\nindex 6f7a19fccf..7d3739d2a5 100644\n--- a/sympy/sets/handlers/comparison.py\n+++ b/sympy/sets/handlers/comparison.py\n@@ -57,3 +57,13 @@ def _eval_is_eq(lhs, rhs): # noqa: F811\n @dispatch(Set, Set) # type:ignore\n def _eval_is_eq(lhs, rhs): # noqa: F811\n     return None\n+\n+\n+@dispatch(ProductSet, FiniteSet) # type:ignore\n+def _eval_is_eq(lhs, rhs): # noqa: F811\n+    return tfn[fuzzy_and([lhs.is_subset(rhs), rhs.is_subset(lhs)])]\n+\n+\n+@dispatch(FiniteSet, ProductSet) # type:ignore\n+def _eval_is_eq(lhs, rhs): # noqa: F811\n+    return tfn[fuzzy_and([lhs.is_subset(rhs), rhs.is_subset(lhs)])]\ndiff --git a/sympy/sets/handlers/issubset.py b/sympy/sets/handlers/issubset.py\nindex fdca06025a..1900f9b0c0 100644\n--- a/sympy/sets/handlers/issubset.py\n+++ b/sympy/sets/handlers/issubset.py\n@@ -1,7 +1,7 @@\n from sympy import S, Symbol\n from sympy.core.logic import fuzzy_and, fuzzy_bool, fuzzy_not, fuzzy_or\n from sympy.core.relational import Eq\n-from sympy.sets.sets import FiniteSet, Interval, Set, Union\n+from sympy.sets.sets import FiniteSet, Interval, Set, Union, ProductSet\n from sympy.sets.fancysets import Complexes, Reals, Range, Rationals\n from sympy.multipledispatch import dispatch\n \n@@ -133,3 +133,7 @@ def is_subset_sets(a, b): # noqa:F811\n @dispatch(Rationals, Range)  # type: ignore # noqa:F811\n def is_subset_sets(a, b): # noqa:F811\n     return False\n+\n+@dispatch(ProductSet, FiniteSet)  # type: ignore # noqa:F811\n+def is_subset_sets(a_ps, b_fs): # noqa:F811\n+    return fuzzy_and(b_fs.contains(x) for x in a_ps)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

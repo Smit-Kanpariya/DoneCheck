@@ -1,0 +1,51 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-10908",
+ "repo": "scikit-learn",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0333168,
+ "pull_seconds": 3.6,
+ "run_seconds": 23.7,
+ "grade_seconds": 40.3,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.15918157148729065,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/sklearn/feature_extraction/text.py b/sklearn/feature_extraction/text.py\nindex 9b1ebd632..9ed4c30ec 100644\n--- a/sklearn/feature_extraction/text.py\n+++ b/sklearn/feature_extraction/text.py\n@@ -300,6 +300,9 @@ class VectorizerMixin(object):\n \n     def _check_vocabulary(self):\n         \"\"\"Check if vocabulary is empty or missing (not fit-ed)\"\"\"\n+        if not hasattr(self, 'vocabulary_'):\n+            self._validate_vocabulary()\n+\n         msg = \"%(name)s - Vocabulary wasn't fitted.\"\n         check_is_fitted(self, 'vocabulary_', msg=msg),\n \n@@ -950,9 +953,6 @@ class CountVectorizer(BaseEstimator, VectorizerMixin):\n                 \"Iterable over raw text documents expected, \"\n                 \"string object received.\")\n \n-        if not hasattr(self, 'vocabulary_'):\n-            self._validate_vocabulary()\n-\n         self._check_vocabulary()\n \n         # use the same matrix-building strategy as fit_transform\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}
