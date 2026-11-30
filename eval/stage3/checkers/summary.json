@@ -1,0 +1,57 @@
+{
+ "seed": 20261129,
+ "folds": 5,
+ "false_alarm_target": 0.15,
+ "models": [
+  "deepseek-v3.2-reasoner",
+  "devstral-2512",
+  "glm-4.5",
+  "gpt-5-nano",
+  "gpt-oss-120b",
+  "kimi-k2-instruct"
+ ],
+ "fold_sizes": {
+  "0": 100,
+  "1": 100,
+  "2": 100,
+  "3": 100,
+  "4": 100
+ },
+ "checkers": [
+  {
+   "fold": 0,
+   "train_runs": 2331,
+   "threshold": 0.6253922694874838,
+   "cv_false_alarm": 0.14959202175883954,
+   "cv_catch": 0.40390879478827363
+  },
+  {
+   "fold": 1,
+   "train_runs": 2329,
+   "threshold": 0.6204996187583086,
+   "cv_false_alarm": 0.14939309056956115,
+   "cv_catch": 0.41414944356120825
+  },
+  {
+   "fold": 2,
+   "train_runs": 2335,
+   "threshold": 0.6370235297262621,
+   "cv_false_alarm": 0.14967860422405876,
+   "cv_catch": 0.398876404494382
+  },
+  {
+   "fold": 3,
+   "train_runs": 2331,
+   "threshold": 0.6301160460541481,
+   "cv_false_alarm": 0.14945652173913043,
+   "cv_catch": 0.42950285248573755
+  },
+  {
+   "fold": 4,
+   "train_runs": 2326,
+   "threshold": 0.639792534530595,
+   "cv_false_alarm": 0.14930875576036867,
+   "cv_catch": 0.3843674456083803
+  }
+ ]
+}
