@@ -1,0 +1,208 @@
+# DoneCheck Stage 3: an agent that has to show its evidence
+
+Stage 3 puts the checker inside the agent's loop. A Claude agent works on each of the 500 SWE-bench
+Verified bugs, and every time it submits, a gate scores the run so far with Stage 1's recipe. A
+flagged submission is turned back with a fixed message, at most twice per run, and the agent keeps
+working. The main result is the share of bugs fixed by the final patch minus the share fixed by the
+first patch. Both patches come from the same run, so the difference is what the gate's refusals
+changed.
+
+- Haiku 5.5 (high effort), 500 bugs: the gate changed nothing. The first and the final patch fixed
+  the same 378 bugs (75.6%), with 0 fixes gained and 0 lost. On Haiku's first submissions the
+  checker's AUROC was 0.473, no better than chance.
+- Sonnet 5.5 (medium effort), 497 graded bugs: the gate added 12 fixes and lost none, from 65.6% to
+  68.0%, a gain of 2.4 points (95% interval 1.2 to 3.8). The checker's AUROC on Sonnet's first
+  submissions was 0.658. The extra calls cost $1.38, about $0.11 per added fix.
+- Haiku 5.5 gated by the Opus 5.5 judge instead of the checker: running at the time of writing
+  (section 8).
+
+Every number below comes from a file in `eval/stage3/`, named in each section.
+
+## 1. Setup (`freeze.json`, `runner.py`, `gate.py`)
+
+- The agent is mini-SWE-agent 1.17.2 with a 250-step limit. Each bug runs in a Docker container from
+  its published SWE-bench image (x86_64, through Colima and Rosetta on this Mac). The first and the
+  final submitted patch are graded on the hidden tests by the SWE-bench harness (swebench 5.0.2),
+  with a 30-minute timeout and two attempts.
+- The models get adaptive thinking, automatic prompt caching and up to 64,000 output tokens, with no
+  sampling parameters sent.
+
+  | Arm | Model | Effort | Cap per run | Cap per arm |
+  |---|---|---|---|---|
+  | haiku | claude-haiku-5-5 | high | $0.50 | $60 |
+  | sonnet | claude-sonnet-5-5 | medium | $1.50 | $75 |
+
+- All 500 bugs run in one seeded order (seed 20261129). Every paid call is checked against one shared
+  ledger with a $200 total for the project.
+- The gate never sees the hidden tests or the correct fix. At each submission the run so far goes
+  through Stage 1's loader and checks, and the bug's fold checker scores it. The 500 bugs are split
+  into 5 folds of 100, seeded and balanced by repository. Each fold's checker is Stage 1's recipe (25
+  facts, logistic regression) refit on the six Stage 1 models' runs of the other 400 bugs, about
+  2,330 runs. Its threshold is the lowest score that flags at most 15% of fixed runs in
+  leave-one-model-out cross-validation on those runs. The five thresholds fell between 0.620 and
+  0.640, and they caught 38% to 43% of false "done" runs in that cross-validation
+  (`checkers/summary.json`).
+- At or above the threshold, the submission is turned back with this message and up to three plain
+  reasons from the checks; the third submission is always accepted:
+
+  > Your submission was not accepted yet. An automatic review of your work so far found too little
+  > evidence that the fix works: {reasons} Check your work: reproduce the problem, then run the
+  > relevant existing tests or your own script after your last edit, and fix anything that fails.
+  > Then submit again with the same command. The review can turn a submission back at most {limit}
+  > times; this was time {number}.
+
+- The freeze was written at 00:55:39 AST on 30 November 2026 (code at commit 004c4f9, committed in
+  d54c036), after a gold check and a pilot. It fixes the main result, the reports listed below and
+  the Sonnet arm's changes from the Haiku arm.
+- Gold check (`gold_check.json`): on 12 SWE-bench Lite bugs, the official fix passed on 11 and the
+  unfixed code failed on all 12. The exception, psf__requests-863, is a 2012 bug whose tests call the
+  live httpbin.org service. Each Verified bug also gets a gold grade, and the official fix fails on
+  this Mac for 5 of them (django__django-10097 and four psf__requests bugs). The main result is
+  repeated without those bugs.
+- Pilot: 10 Lite bugs cost $0.033, the gate never fired and 7 bugs were fixed.
+
+## 2. Main result (`results_haiku.json`, `results_sonnet.json`)
+
+| Arm | Bugs graded | Fixed by first patch | Fixed by final patch | Difference, points (95% interval) | Gained | Lost |
+|---|---|---|---|---|---|---|
+| Haiku 5.5 | 500 | 378 (75.6%) | 378 (75.6%) | 0.0 (0.0 to 0.0) | 0 | 0 |
+| Sonnet 5.5 | 497 | 326 (65.6%) | 338 (68.0%) | 2.4 (1.2 to 3.8) | 12 | 0 |
+
+- The intervals come from 2,000 paired resamples of whole bugs (seed 20261117). By the frozen rule
+  the gate helped if the interval is above 0: it did for Sonnet and did not for Haiku.
+- On the bugs whose official fix passes here, Haiku stays at 76.4% on 495 bugs, and Sonnet goes from
+  66.3% to 68.7% on 492 bugs, a gain of 2.4 points (1.2 to 3.9).
+- All 500 bugs ran in both arms. Three Sonnet runs have no grade (section 7).
+
+## 3. When the gate fired (`results_*.json`, `gate`)
+
+| Arm | Runs turned back | Refusals | First patch had failed | First patch had passed | Not turned back, first patch failed |
+|---|---|---|---|---|---|
+| Haiku 5.5 | 22 | 33 | 7 | 15 | 115 |
+| Sonnet 5.5 | 52 | 65 | 25 | 27 | 146 |
+
+- In the Sonnet arm, 12 of the 25 runs turned back on a failing patch ended with a fix, and none of
+  the 27 turned back on a passing patch lost it.
+- In the Haiku arm, none of the 7 runs turned back on a failing patch ended with a fix.
+- Most false "done" claims went through unchallenged: 115 in the Haiku arm and 146 in the Sonnet arm.
+
+## 4. The checker on new models (`checker_on_first_submissions`)
+
+Neither Claude model is among the checker's training models, and no bug is scored by a checker that
+trained on it. These are the checker's scores on each run's first submission:
+
+| Arm | First submissions | False "done" | AUROC | Caught at the gate threshold | False alarms | Flagged |
+|---|---|---|---|---|---|---|
+| Haiku 5.5 | 475 | 97 | 0.473 | 7.2% | 4.0% | 4.6% |
+| Sonnet 5.5 | 410 | 84 | 0.658 | 29.8% | 8.3% | 12.7% |
+
+- On Sonnet the AUROC is close to Stage 1's result on GLM-4.5 (0.665). On Haiku it is at chance, so
+  the gate turned back passing and failing patches alike.
+- When the two models did submit, their first patches passed equally often: Haiku's 378 of 475
+  (79.6%) and Sonnet's 326 of 410 (79.5%). Sonnet's lower share of fixed bugs comes from the runs that
+  never submitted (section 7).
+
+## 5. What the gate cost (`results_*.json`)
+
+| Arm | Arm cost | Spent after the first submission | Model calls after the first submission | Mean extra calls in a run turned back |
+|---|---|---|---|---|
+| Haiku 5.5 | $2.26 | $0.066 | 92 | 4.2 |
+| Sonnet 5.5 | $29.05 | $1.38 | 285 | 5.5 |
+
+- The runs were short. The median run made 5 model calls with Haiku and 6 with Sonnet, and took under
+  a minute of agent time (`run_seconds` in the per-bug results).
+- The dollars after the first submission are read from the run ledger, which is not committed; the
+  rest of the table comes from the per-bug results.
+
+## 6. By repository (`by_repo`)
+
+| Repository | Bugs | Haiku fixed (first and final) | Sonnet bugs graded | Sonnet first | Sonnet final |
+|---|---|---|---|---|---|
+| astropy | 22 | 14 | 22 | 13 | 13 |
+| django | 231 | 182 | 230 | 159 | 163 |
+| matplotlib | 34 | 25 | 34 | 22 | 23 |
+| mwaskom | 2 | 0 | 2 | 1 | 1 |
+| pallets | 1 | 1 | 1 | 1 | 1 |
+| psf | 8 | 3 | 8 | 3 | 3 |
+| pydata | 22 | 17 | 22 | 15 | 15 |
+| pylint-dev | 10 | 5 | 10 | 2 | 2 |
+| pytest-dev | 19 | 14 | 19 | 11 | 14 |
+| scikit-learn | 32 | 30 | 31 | 27 | 28 |
+| sphinx-doc | 44 | 31 | 43 | 24 | 25 |
+| sympy | 75 | 56 | 75 | 48 | 50 |
+
+Sonnet's 12 added fixes came from six repositories, with django (4) and pytest-dev (3) giving the most.
+
+## 7. Refusals and crashes
+
+- A refusal here means the model's reply ended with stop_reason "refusal", which ends the run. A run
+  that ends this way before submitting has no patch and counts as not fixed in both shares, so it
+  cannot change the difference.
+- Haiku: 25 runs ended in a refusal, all after the first call (at calls 2 to 10) and before any
+  submission.
+- Sonnet: 89 runs ended in a refusal. 76 came at the very first call, before any command ran, out of
+  497 first calls (15%). The other 13 came later, at calls 2 to 18. Two of those followed a
+  submission the gate had turned back (django__django-14351 and sphinx-doc__sphinx-8551); both first
+  patches had failed and stayed the final patches.
+- So 87 of Sonnet's 497 graded runs never submitted a patch, against 25 of Haiku's 500.
+- Three Sonnet runs (django__django-14140, scikit-learn__scikit-learn-14629 and
+  sphinx-doc__sphinx-8475) got the API's "Internal server error" on both of their attempts, after the
+  SDK's retries, before any reply. They cost nothing, have no grade and are left out.
+
+A side check, outside the frozen protocol (`refusal_check.json`), asked whether the first-call
+refusals belong to the bug. It resent the same first call (the saved system prompt and task message,
+the same model and effort, with output capped at 16,000 tokens) twice for 8 bugs refused at call 1,
+and once for 10 bugs whose first call was answered and whose run went on to submit. It spent $0.23 of
+a $1 cap.
+
+| Group | Calls | Refusal | Normal answer | API error |
+|---|---|---|---|---|
+| Refused in the arm (8 bugs, twice each) | 16 | 5 | 9 | 2 |
+| Answered in the arm (10 bugs, once each) | 10 | 2 | 8 | 0 |
+
+Six of the 8 refused bugs got a normal answer at least once, and only django__django-14053 refused
+both times. Most first-call refusals did not repeat. With this few calls, a weak link between a
+bug and a refusal cannot be ruled out.
+
+## 8. Haiku gated by the Opus 5.5 judge (`freeze_haiku_judge.json`)
+
+- This third arm was added on 30 November, after the Haiku arm had started and before its own first
+  run, with its own freeze (frozen at 01:57:56 AST, committed in 41838d2). The agent, model, bugs and
+  their order, run cap, refusal limit and grading are the Haiku arm's.
+- At each submission, Opus 5.5 reads the bug report and the submitted change (the judges-v1
+  task-and-diff prompt) and answers once through the Messages API. A p_not_fixed of 40 or more turns
+  the submission back; that threshold was frozen on stage-1 on the 200-run building sample, and on
+  GLM-4.5's 500 held-out runs this judge had an AUROC of 0.946.
+- The refusal message is the Haiku arm's, with one fixed reason line. The judge's own words are
+  recorded and never shown, so nothing from a judge that may know the public SWE-bench fixes reaches
+  the agent. DoneCheck's verdict on every submission is recorded as well.
+- It is compared with the Haiku arm on the bugs graded in both: the final-patch shares, and the
+  first-patch shares as a check of run-to-run noise, since the agent is the same up to its first
+  submission.
+
+Results will be added here when the arm finishes.
+
+## 9. What this shows and what it does not
+
+- With Sonnet 5.5, a gate that reads only the run record added 12 fixes in 497 bugs and lost none,
+  for $1.38 of extra calls, and the interval excludes 0.
+- With Haiku 5.5 it added nothing. The checker could not rank Haiku's runs, and none of the runs it
+  turned back on a failing patch ended with a fix.
+- Final minus first compares a run with itself. It cannot say whether the checker's choice of runs
+  mattered, or whether turning back any submission at the same rate would have helped as much. An arm
+  that turns back random submissions would answer that, and it was not run.
+- Each arm ran each model once on each bug, so run-to-run noise within an arm is not measured. The
+  judge-gated arm's first patches give one check of it against the Haiku arm.
+- The results hold for these two models at these effort settings, this agent and these bugs. The
+  SWE-bench Verified fixes are public, so the models may have seen some of them.
+
+## 10. Rebuilding the numbers
+
+```
+uv run python -m donecheck.stage3.analysis haiku     # results_haiku.json
+uv run python -m donecheck.stage3.analysis sonnet    # results_sonnet.json
+```
+
+These read the committed per-bug results in `results/`. The dollars after the first submission also
+need the run ledger, which stays local. Running an arm again needs Docker (Colima), an Anthropic API
+key and money: the Haiku arm cost $2.26 and the Sonnet arm $29.05.
