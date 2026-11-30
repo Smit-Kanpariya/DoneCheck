@@ -1,7 +1,7 @@
 """Run a Stage 3 arm: each bug in a seeded random order, gated, then graded (FINISH_PLAN.md section 7).
 
 python -m donecheck.stage3.runner gold             gold patches pass, unpatched code fails (12 Lite bugs)
-python -m donecheck.stage3.runner ARM [--limit N]  ARM is pilot (10 Lite bugs), haiku or sonnet
+python -m donecheck.stage3.runner ARM [--limit N]  ARM is pilot (10 Lite bugs), haiku, haiku-judge or sonnet
 
 Each bug: pull its image, run the gated agent in a container from it, save the run, grade the first and
 the final submission with the hidden tests, and write one result file. A finished bug is skipped on
@@ -172,6 +172,16 @@ def agent_config(run_cap: float) -> tuple[dict, dict]:
     return agent, env
 
 
+def arm_config(arm: str) -> dict:
+    """An arm's settings: ARMS, or the judge-gated arm added later under its own freeze (judge_gate.py)."""
+    if arm in ARMS:
+        return ARMS[arm]
+    from donecheck.stage3 import judge_gate
+    if arm == judge_gate.ARM_NAME:
+        return judge_gate.ARM
+    raise SystemExit(f"no arm called {arm}")
+
+
 def run_reservation(cfg: dict) -> float:
     """What one run reserves under the total cap: its run cap, plus the dearest call that can start under it."""
     return cfg["run_cap"] + claude_model.worst_call(cfg["model"], claude_model.ClaudeModelConfig.max_tokens)
@@ -195,7 +205,12 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
                                 pull_timeout=900)
         model = claude_model.ClaudeModel(model_name=cfg["model"], effort=cfg["effort"], arm=arm, instance_id=iid,
                                          reservation=reservation, reserved_usd=run_reservation(cfg))
-        agent = gate.GatedAgent(model, env, checker=checker, instance_id=iid, stop=gov.stop.is_set, **agent_cfg)
+        if cfg.get("gate") == "opus-task-diff":
+            from donecheck.stage3 import judge_gate
+            agent = judge_gate.JudgeGatedAgent(model, env, arm=arm, checker=checker, instance_id=iid,
+                                               stop=gov.stop.is_set, **agent_cfg)
+        else:
+            agent = gate.GatedAgent(model, env, checker=checker, instance_id=iid, stop=gov.stop.is_set, **agent_cfg)
         extra = None
         try:
             exit_status, result = agent.run(instance["problem_statement"])
@@ -209,12 +224,14 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
             env.cleanup()
         run_s = time.time() - started - pull_s
         subs = agent.submissions
+        judge_cost = {"judge_cost": agent.judge_cost} if hasattr(agent, "judge_cost") else {}
         if exit_status == "Stopped":
-            log(arm, event="stopped", instance_id=iid, reason=gov.stop_reason)
+            log(arm, event="stopped", instance_id=iid, reason=gov.stop_reason or result)
             return None
         crashed = exit_status not in ("Submitted", "LimitsExceeded", "ModelRefused", "BudgetSpent")
         if crashed and not subs:
-            return {"instance_id": iid, "crashed": True, "exit_status": exit_status, "cost": model.cost}
+            return {"instance_id": iid, "crashed": True, "exit_status": exit_status, "cost": model.cost,
+                    **judge_cost}
         first, final = (subs[0]["patch"], subs[-1]["patch"]) if subs else ("", "")
         grades = {}
         for which, patch in (("first", first), ("final", final)):
@@ -233,7 +250,7 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
                 break
         return {"instance_id": iid, "repo": repo(iid), "fold": fold, "arm": arm, "model": cfg["model"],
                 "effort": cfg["effort"], "exit_status": exit_status, "crashed": crashed,
-                "api_calls": model.n_calls, "cost": model.cost, "pull_seconds": round(pull_s, 1),
+                "api_calls": model.n_calls, "cost": model.cost, **judge_cost, "pull_seconds": round(pull_s, 1),
                 "run_seconds": round(run_s, 1), "grade_seconds": round(time.time() - started - pull_s - run_s, 1),
                 "submissions": [{k: v for k, v in s.items()} for s in subs],
                 "gate_fired": sum(s["refused"] for s in subs),
@@ -245,10 +262,13 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
 
 
 def run_arm(arm: str, limit: int | None = None, start_workers: int = 4, top_workers: int = 6) -> dict:
-    cfg = ARMS[arm]
+    cfg = arm_config(arm)
     if cfg["bugs"] == "verified":
         from donecheck.stage3 import freeze
         freeze.check_frozen()
+    if cfg.get("gate") == "opus-task-diff":
+        from donecheck.stage3 import judge_gate
+        judge_gate.check_frozen()
     verified, lite = datasets()
     if cfg["bugs"] == "pilot":
         by_id = {x["instance_id"]: x for x in lite}
@@ -375,8 +395,9 @@ def gold_check() -> dict:
 
 
 def main() -> None:
+    from donecheck.stage3 import judge_gate
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["gold", *ARMS])
+    p.add_argument("what", choices=["gold", *ARMS, judge_gate.ARM_NAME])
     p.add_argument("--limit", type=int)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--top-workers", type=int, default=6)

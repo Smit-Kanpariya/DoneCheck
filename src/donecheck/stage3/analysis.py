@@ -26,22 +26,69 @@ def load(arm: str, results: Path | None = None) -> list[dict]:
 
 
 def ledger_after_first_submission(arm: str, rows: list[dict], ledger: Path) -> dict[str, float]:
-    """Dollars each bug spent on calls after its first submission (0 when the gate never fired)."""
+    """Dollars each bug's agent spent on calls after its first submission (0 when the gate never fired).
+    The judge-gated arm's judge calls are counted apart, in judge_summary."""
     first_call = {r["instance_id"]: r["submissions"][0]["call"] for r in rows if r.get("submissions")}
     extra: dict[str, float] = defaultdict(float)
     if ledger.exists():
         for line in ledger.open():
             e = json.loads(line)
+            if e.get("role") == "judge":
+                continue
             if e["arm"] == arm and e["instance_id"] in first_call and e["call"] > first_call[e["instance_id"]]:
                 extra[e["instance_id"]] += e["cost_usd"]
     return extra
+
+
+def graded(rows: list[dict]) -> list[dict]:
+    return [r for r in rows if r.get("first_resolved") is not None and r.get("final_resolved") is not None]
+
+
+def judge_summary(rows: list[dict], known: list[dict]) -> dict | None:
+    """In the judge-gated arm: the Opus judge's calls and dollars, and DoneCheck's verdicts (recorded,
+    not used) on the same first submissions as the judge's."""
+    if not any("judge_cost" in r for r in rows):
+        return None
+    verdicts = [s["judge"] for r in rows for s in r.get("submissions", []) if "judge" in s]
+    scored = [r for r in known if r.get("submissions") and "donecheck" in r["submissions"][0]]
+    y = np.array([not r["first_resolved"] for r in scored])
+    s = np.array([r["submissions"][0]["donecheck"]["score"] for r in scored])
+    flags = np.array([r["submissions"][0]["donecheck"]["flag"] for r in scored], float)
+    return {"judge": {"cost_usd": float(sum(r.get("judge_cost") or 0 for r in rows)),
+                      "answered": sum(v["error"] is None for v in verdicts),
+                      "no_number": sum(v["error"] is None and v["p"] is None for v in verdicts),
+                      "failed_and_recorded": sum(v["error"] is not None for v in verdicts)},
+            "donecheck_on_first_submissions": {
+                "runs": len(scored), "false_done": int(y.sum()),
+                "auroc": auroc(y, s) if 0 < y.sum() < len(y) else None,
+                "at_gate_threshold": operating_point(y, flags, 0.5) if len(scored) else None}}
+
+
+def compare(arm: str, base: str = "haiku", results: Path | None = None) -> dict:
+    """This arm against `base` on the bugs graded in both: the final-patch fix shares (the comparison) and
+    the first-patch shares (the same agent up to its first submission, so a check of run-to-run noise),
+    each difference with a 95% interval from a paired bootstrap by bug."""
+    root = results or runner.OUT / "results"
+    a = {r["instance_id"]: r for r in graded(load(arm, root / arm))}
+    b = {r["instance_id"]: r for r in graded(load(base, root / base))}
+    both = np.array(sorted(set(a) & set(b)))
+    out = {"arms": [arm, base], "bugs_graded_in_both": len(both)}
+    if not len(both):
+        return out
+    for which in ("final", "first"):
+        x = np.array([bool(a[i][f"{which}_resolved"]) for i in both], float)
+        z = np.array([bool(b[i][f"{which}_resolved"]) for i in both], float)
+        lo, hi = bootstrap(both, lambda p, q: p.mean() - q.mean(), x, z)
+        out[which] = {f"{arm}_share": float(x.mean()), f"{base}_share": float(z.mean()),
+                      "difference": float(x.mean() - z.mean()), "difference_95": [lo, hi]}
+    return out
 
 
 def analyse(arm: str, results: Path | None = None, ledger: Path | None = None) -> dict:
     rows = load(arm, results)
     if not rows:
         raise SystemExit(f"no results for the {arm} arm")
-    known = [r for r in rows if r.get("first_resolved") is not None and r.get("final_resolved") is not None]
+    known = graded(rows)
     first = np.array([bool(r["first_resolved"]) for r in known])
     final = np.array([bool(r["final_resolved"]) for r in known])
     bugs = np.array([r["instance_id"] for r in known])
@@ -93,7 +140,7 @@ def analyse(arm: str, results: Path | None = None, ledger: Path | None = None) -
             "auroc": auroc(y, s) if 0 < y.sum() < len(y) else None,
             "at_gate_threshold": operating_point(y, np.array([r["submissions"][0]["flag"] for r in scored], float), 0.5)},
     }
-    return out
+    return out | (judge_summary(rows, known) or {})
 
 
 def claude_ledger() -> Path:
@@ -102,7 +149,10 @@ def claude_ledger() -> Path:
 
 
 if __name__ == "__main__":
+    from donecheck.stage3 import judge_gate
     arm = sys.argv[1]
     result = analyse(arm)
+    if arm == judge_gate.ARM_NAME:
+        result["against_the_haiku_arm"] = compare(arm, "haiku")
     (runner.OUT / f"results_{arm}.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result, indent=1))

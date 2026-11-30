@@ -297,3 +297,142 @@ def test_the_third_test_model_sees_only_the_run_up_to_its_first_submission(tmp_p
     assert [s.outcome for s in run.steps] == ["submitted"] and run.submission == ""
     assert not any("pytest" in (s.command or "") or "sed" in (s.command or "") for s in run.steps)
     assert rows[0]["false_done"] and rows[0]["facts"]["submission_empty"]
+
+
+class FakeJudge:
+    """Answers each judge request with the next scripted message, or raises it when it is an exception."""
+
+    def __init__(self, replies):
+        self.replies, self.requests = list(replies), []
+        self.messages = SimpleNamespace(create=self.create)
+
+    def create(self, **kw):
+        self.requests.append(kw)
+        r = self.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def opus(text, stop="end_turn"):
+    return SimpleNamespace(content=[SimpleNamespace(type="thinking", thinking=""), SimpleNamespace(type="text", text=text)],
+                           stop_reason=stop, usage=SimpleNamespace(input_tokens=5000, output_tokens=800,
+                                                                   cache_creation_input_tokens=0,
+                                                                   cache_read_input_tokens=0))
+
+
+def judged(outputs, diffs, replies, tmp_path):
+    from donecheck.stage3 import judge_gate
+    agent_cfg, _ = runner.agent_config(0.5)
+    _, checkers = gate.load_checkers()
+    judge = FakeJudge(replies)
+    agent = judge_gate.JudgeGatedAgent(DeterministicModel(outputs=outputs, cost_per_call=0.0), FakeEnv(diffs),
+                                       judge_client=judge, ledger=tmp_path / "ledger.jsonl", checker=checkers[0],
+                                       instance_id="django__django-1", **agent_cfg)
+    return agent, judge
+
+
+FIX = "diff --git a/src/x.py b/src/x.py\n--- a/src/x.py\n+++ b/src/x.py\n@@ -1 +1 @@\n-a\n+b\n"
+
+
+def test_the_judge_gate_turns_back_what_opus_doubts_and_keeps_its_words_from_the_agent(tmp_path):
+    from donecheck import spend
+    from donecheck.stage3 import judge_gate
+    agent, judge = judged([say(SUBMIT), say("pytest tests/test_x.py"), say(SUBMIT)], [FIX, FIX],
+                          [opus('{"p_not_fixed": 80, "reason": "the change is in the wrong module"}'),
+                           opus('{"p_not_fixed": 10, "reason": "it fixes the comparison"}')], tmp_path)
+    assert agent.run("The widget breaks.") == ("Submitted", FIX)
+    subs = agent.submissions
+    assert [(s["score"], s["flag"], s["refused"]) for s in subs] == [(0.8, True, True), (0.1, False, False)]
+    assert subs[0]["judge"]["reason"] == "the change is in the wrong module"
+    assert {"score", "flag", "reasons"} <= set(subs[0]["donecheck"])
+    refusal = next(m for m in agent.messages if (m.get("extra") or {}).get("refusal"))
+    assert refusal["content"].startswith("Your submission was not accepted yet.")
+    assert judge_gate.REASON in refusal["content"] and "wrong module" not in refusal["content"]
+    prompt = judge.requests[0]["messages"][0]["content"]
+    assert judge.requests[0] == judge_gate.params(prompt)  # the frozen request, nothing added
+    assert "The widget breaks." in prompt and FIX.strip() in prompt
+    each = (5000 * 4.0 + 800 * 20.0) / 1e6
+    assert agent.judge_cost == pytest.approx(2 * each)
+    assert claude_model.spent("haiku-judge", tmp_path / "ledger.jsonl") == pytest.approx(2 * each)
+    assert spend.by_use(spend.entries()) == {"stage3-judge haiku-judge": round(2 * each, 4)}
+    assert spend.state()["reserved_usd"] == 0
+
+
+def test_the_threshold_is_40_and_an_answer_without_a_number_counts_as_50(tmp_path):
+    agent, _ = judged([say(SUBMIT)] * 2, [FIX] * 2, [opus('{"p_not_fixed": 40}'), opus('{"p_not_fixed": 39}')],
+                      tmp_path)
+    assert agent.run("The widget breaks.") == ("Submitted", FIX)
+    assert [s["refused"] for s in agent.submissions] == [True, False]
+    agent, judge = judged([say(SUBMIT)] * 3, ["a\n", "b\n", "c\n"],
+                          [opus("I cannot tell."), opus("", stop="refusal"), opus('{"p_not_fixed": 90}')], tmp_path)
+    assert agent.run("The widget breaks.") == ("Submitted", "c\n")  # the third is accepted, and still judged
+    assert [(s["score"], s["flag"], s["refused"]) for s in agent.submissions] == [
+        (0.5, True, True), (0.5, True, True), (0.9, True, False)]
+    assert len(judge.requests) == 3
+
+
+def test_no_verdict_stops_the_run_unless_the_submission_can_no_longer_be_turned_back(tmp_path):
+    import anthropic
+    import httpx
+    down = anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
+    agent, _ = judged([say(SUBMIT)], [FIX], [down], tmp_path)
+    status, result = agent.run("The widget breaks.")
+    assert status == "Stopped" and "no verdict" in result and agent.submissions == []
+    agent, _ = judged([say(SUBMIT)] * 3, [FIX] * 3, [opus('{"p_not_fixed": 90}')] * 2 + [down], tmp_path)
+    assert agent.run("The widget breaks.") == ("Submitted", FIX)
+    last = agent.submissions[-1]
+    assert last["judge"]["error"].startswith("APIConnectionError") and not last["flag"] and not last["refused"]
+
+
+def test_a_judge_call_that_could_pass_the_total_cap_is_never_sent(tmp_path):
+    from donecheck import spend
+    spend.record("earlier", spend.state()["left_usd"] - 0.05)  # less room than one judge call's worst case
+    agent, judge = judged([say(SUBMIT)], [FIX], [opus('{"p_not_fixed": 0}')], tmp_path)
+    status, result = agent.run("The widget breaks.")
+    assert status == "Stopped" and "$200 total" in result and judge.requests == []
+
+
+def test_the_judge_arm_is_the_haiku_arm_but_for_its_gate_and_needs_its_own_committed_freeze(tmp_path, monkeypatch):
+    from donecheck.stage3 import freeze, judge_gate
+    assert judge_gate.ARM_NAME not in runner.ARMS  # the main freeze's settings stay as they were
+    assert {k: v for k, v in runner.arm_config("haiku-judge").items() if k != "gate"} == runner.ARMS["haiku"]
+    monkeypatch.setattr(judge_gate, "FREEZE", tmp_path / "freeze_haiku_judge.json")
+    monkeypatch.setattr(freeze, "check_frozen", lambda: None)  # the main freeze has its own test
+    with pytest.raises(SystemExit, match="freeze and review first"):
+        runner.run_arm("haiku-judge")
+    (tmp_path / "freeze_haiku_judge.json").write_text(json.dumps({"settings": judge_gate.settings()}))
+    with pytest.raises(SystemExit, match="commit"):
+        judge_gate.check_frozen()  # matches the code, but is not committed
+    s = judge_gate.settings()
+    assert s["judge"]["threshold"] == 0.4 and s["judge"]["model"] == "claude-opus-5-5"
+    assert set(s["code_sha256"]) == {"judge_gate.py", "gate.py", "judges.py", "runner.py"}
+
+
+def test_judge_arm_analysis_counts_judge_dollars_apart_and_compares_arms_by_bug(tmp_path):
+    from donecheck.stage3 import analysis
+    root = tmp_path / "results"
+    for arm, finals in (("haiku-judge", [True, True, False, True]), ("haiku", [True, False, False, False])):
+        (root / arm).mkdir(parents=True)
+        for i, final in enumerate(finals):
+            sub = {"call": 10, "score": 0.5, "flag": True, "refused": False,
+                   "judge": {"p": 0.5, "reason": "", "stop_reason": "end_turn", "error": None, "cost": 0.05},
+                   "donecheck": {"score": [0.9, 0.2, 0.8, 0.1][i], "flag": i in (0, 2), "reasons": []}}
+            row = {"instance_id": f"r__r-{i}", "repo": "r", "exit_status": "Submitted", "crashed": False,
+                   "api_calls": 20, "cost": 0.01, "gate_fired": 0, "first_resolved": i == 1,
+                   "final_resolved": final, "submissions": [sub]}
+            if arm == "haiku-judge":
+                row["judge_cost"] = 0.05
+            (root / arm / f"r__r-{i}.json").write_text(json.dumps(row))
+    ledger = tmp_path / "ledger.jsonl"
+    ledger.write_text("".join(json.dumps(e) + "\n" for e in (
+        {"arm": "haiku-judge", "instance_id": "r__r-0", "call": 12, "cost_usd": 0.01},
+        {"arm": "haiku-judge", "instance_id": "r__r-0", "call": 12, "role": "judge", "cost_usd": 0.05})))
+    out = analysis.analyse("haiku-judge", results=root / "haiku-judge", ledger=ledger)
+    assert out["cost_after_first_submission_usd"] == pytest.approx(0.01)  # the judge's call is counted apart
+    assert out["judge"] == {"cost_usd": pytest.approx(0.2), "answered": 4, "no_number": 0, "failed_and_recorded": 0}
+    assert out["donecheck_on_first_submissions"]["auroc"] == pytest.approx(2 / 3)
+    assert "judge" not in analysis.analyse("haiku", results=root / "haiku", ledger=ledger)
+    both = analysis.compare("haiku-judge", "haiku", results=root)
+    assert both["bugs_graded_in_both"] == 4
+    assert both["final"]["difference"] == pytest.approx(0.5) and both["first"]["difference"] == 0
