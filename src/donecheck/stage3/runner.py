@@ -44,7 +44,7 @@ RUN_ATTEMPTS = 2  # a run that crashed before submitting reruns once, from the s
 IMAGES_HIGH_GB, IMAGES_LOW_GB = 75.0, 55.0
 
 
-def log(arm: str, **event) -> None:
+def log(arm: str, /, **event) -> None:  # positional, so an event may carry its own "arm" (the arm-end summary)
     path = RUNS / arm / "progress.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as fh:

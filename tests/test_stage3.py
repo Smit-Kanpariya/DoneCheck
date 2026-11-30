@@ -415,6 +415,12 @@ def test_the_judge_arm_is_the_haiku_arm_but_for_its_gate_and_needs_its_own_commi
     assert set(s["code_sha256"]) == {"judge_gate.py", "gate.py", "judges.py"}
 
 
+def test_the_arm_end_summary_can_be_logged(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "RUNS", tmp_path)
+    runner.log("haiku", event="arm end", arm="haiku", bugs=500)  # this raised TypeError before
+    assert json.loads((tmp_path / "haiku" / "progress.jsonl").read_text())["arm"] == "haiku"
+
+
 def test_pulls_wait_out_docker_hubs_limit_together_and_stop_with_the_runner(monkeypatch):
     now, slept, calls = [0.0], [], []
     replies = [SimpleNamespace(returncode=1, stderr="unexpected status from HEAD request: 429 Too Many Requests\n"),
