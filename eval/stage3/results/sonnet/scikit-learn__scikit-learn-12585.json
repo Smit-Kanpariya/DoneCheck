@@ -1,0 +1,51 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-12585",
+ "repo": "scikit-learn",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0215378,
+ "pull_seconds": 22.2,
+ "run_seconds": 18.1,
+ "grade_seconds": 43.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.4159742734247357,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sklearn/base.py b/sklearn/base.py\nindex 56ffb18bf..a5d36ef2b 100644\n--- a/sklearn/base.py\n+++ b/sklearn/base.py\n@@ -48,7 +48,7 @@ def clone(estimator, safe=True):\n     # XXX: not handling dictionaries\n     if estimator_type in (list, tuple, set, frozenset):\n         return estimator_type([clone(e, safe=safe) for e in estimator])\n-    elif not hasattr(estimator, 'get_params'):\n+    elif not hasattr(estimator, 'get_params') or isinstance(estimator, type):\n         if not safe:\n             return copy.deepcopy(estimator)\n         else:\n@@ -180,7 +180,7 @@ class BaseEstimator(object):\n         out = dict()\n         for key in self._get_param_names():\n             value = getattr(self, key, None)\n-            if deep and hasattr(value, 'get_params'):\n+            if deep and hasattr(value, 'get_params') and not isinstance(value, type):\n                 deep_items = value.get_params().items()\n                 out.update((key + '__' + k, val) for k, val in deep_items)\n             out[key] = value\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

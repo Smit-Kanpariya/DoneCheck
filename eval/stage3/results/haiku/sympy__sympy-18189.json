@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-18189",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.0037685350000000004,
+ "pull_seconds": 3.3,
+ "run_seconds": 41.9,
+ "grade_seconds": 91.0,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.1712449199780609,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "2 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py\nindex 6092e35dab..b43f5c1dcf 100755\n--- a/sympy/solvers/diophantine.py\n+++ b/sympy/solvers/diophantine.py\n@@ -182,7 +182,7 @@ def diophantine(eq, param=symbols(\"t\", integer=True), syms=None,\n             if syms != var:\n                 dict_sym_index = dict(zip(syms, range(len(syms))))\n                 return {tuple([t[dict_sym_index[i]] for i in var])\n-                            for t in diophantine(eq, param)}\n+                            for t in diophantine(eq, param, permute=permute)}\n         n, d = eq.as_numer_denom()\n         if n.is_number:\n             return set()\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9230",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0015844449999999999,
+ "pull_seconds": 2.6,
+ "run_seconds": 16.3,
+ "grade_seconds": 41.2,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.5277832365737651,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sphinx/util/docfields.py b/sphinx/util/docfields.py\nindex 3a3367ebe..6d48e910c 100644\n--- a/sphinx/util/docfields.py\n+++ b/sphinx/util/docfields.py\n@@ -298,7 +298,7 @@ class DocFieldTransformer:\n             # also support syntax like ``:param type name:``\n             if typedesc.is_typed:\n                 try:\n-                    argtype, argname = fieldarg.split(None, 1)\n+                    argtype, argname = fieldarg.rsplit(None, 1)\n                 except ValueError:\n                     pass\n                 else:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

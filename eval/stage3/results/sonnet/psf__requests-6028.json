@@ -1,0 +1,51 @@
+{
+ "instance_id": "psf__requests-6028",
+ "repo": "psf",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.033547099999999996,
+ "pull_seconds": 10.6,
+ "run_seconds": 33.8,
+ "grade_seconds": 37.3,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.4548760359931622,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/requests/utils.py b/requests/utils.py\nindex 1c2ae4e0..153776c7 100644\n--- a/requests/utils.py\n+++ b/requests/utils.py\n@@ -974,6 +974,10 @@ def prepend_scheme_if_needed(url, new_scheme):\n     if not netloc:\n         netloc, path = path, netloc\n \n+    if auth:\n+        # parse_url doesn't provide the netloc with auth\n+        # so we'll add it ourselves.\n+        netloc = '@'.join([auth, netloc])\n     if scheme is None:\n         scheme = new_scheme\n     if path is None:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-8399",
+ "repo": "pytest-dev",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00135247,
+ "pull_seconds": 2.5,
+ "run_seconds": 11.5,
+ "grade_seconds": 49.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.13950793705818465,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs after the last code edit",
+    "1 claims backed by a passing check"
+   ],
+   "patch": "diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py\nindex 719eb4e88..3f88d7a9e 100644\n--- a/src/_pytest/unittest.py\n+++ b/src/_pytest/unittest.py\n@@ -144,7 +144,7 @@ def _make_xunit_fixture(\n         scope=scope,\n         autouse=True,\n         # Use a unique name to speed up lookup.\n-        name=f\"unittest_{setup_name}_fixture_{obj.__qualname__}\",\n+        name=f\"_unittest_{setup_name}_fixture_{obj.__qualname__}\",\n     )\n     def fixture(self, request: FixtureRequest) -> Generator[None, None, None]:\n         if _is_skipped(self):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

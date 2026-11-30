@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-6202",
+ "repo": "pytest-dev",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.001394365,
+ "pull_seconds": 10.0,
+ "run_seconds": 18.0,
+ "grade_seconds": 47.6,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.11647161830531466,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/src/_pytest/python.py b/src/_pytest/python.py\nindex b8b365ad3..5f2af31e2 100644\n--- a/src/_pytest/python.py\n+++ b/src/_pytest/python.py\n@@ -286,7 +286,7 @@ class PyobjMixin(PyobjContext):\n             parts.append(name)\n         parts.reverse()\n         s = \".\".join(parts)\n-        return s.replace(\".[\", \"[\")\n+        return s\n \n     def reportinfo(self):\n         # XXX caching?\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

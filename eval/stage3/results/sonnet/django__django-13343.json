@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13343",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0247321,
+ "pull_seconds": 5.8,
+ "run_seconds": 22.0,
+ "grade_seconds": 72.5,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.33644718618266994,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/db/models/fields/files.py b/django/db/models/fields/files.py\nindex e10a5bb6d9..db2450a738 100644\n--- a/django/db/models/fields/files.py\n+++ b/django/db/models/fields/files.py\n@@ -229,6 +229,8 @@ class FileField(Field):\n \n         self.storage = storage or default_storage\n         if callable(self.storage):\n+            # Hold a reference to the callable for deconstruct().\n+            self._storage_callable = self.storage\n             self.storage = self.storage()\n             if not isinstance(self.storage, Storage):\n                 raise TypeError(\n@@ -279,7 +281,7 @@ class FileField(Field):\n             del kwargs[\"max_length\"]\n         kwargs['upload_to'] = self.upload_to\n         if self.storage is not default_storage:\n-            kwargs['storage'] = self.storage\n+            kwargs['storage'] = getattr(self, '_storage_callable', self.storage)\n         return name, path, args, kwargs\n \n     def get_internal_type(self):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

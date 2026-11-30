@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-24970",
+ "repo": "matplotlib",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.00201476,
+ "pull_seconds": 55.0,
+ "run_seconds": 16.3,
+ "grade_seconds": 209.1,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.32643357442454907,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/lib/matplotlib/colors.py b/lib/matplotlib/colors.py\nindex 2d3072da04..9ff78fd932 100755\n--- a/lib/matplotlib/colors.py\n+++ b/lib/matplotlib/colors.py\n@@ -725,6 +725,10 @@ class Colormap:\n                 # Avoid converting large positive values to negative integers.\n                 np.clip(xa, -1, self.N, out=xa)\n                 xa = xa.astype(int)\n+        elif xa.dtype.kind in \"ui\" and np.iinfo(xa.dtype).max < self._i_over:\n+            # The special indices (over/under/bad) do not fit in the input\n+            # integer dtype, e.g. uint8 with N=256; upcast to avoid overflow.\n+            xa = xa.astype(int)\n         # Set the over-range indices before the under-range;\n         # otherwise the under-range values get converted to over-range.\n         xa[xa > self.N - 1] = self._i_over\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

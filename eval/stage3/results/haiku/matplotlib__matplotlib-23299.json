@@ -1,0 +1,63 @@
+{
+ "instance_id": "matplotlib__matplotlib-23299",
+ "repo": "matplotlib",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00577185,
+ "pull_seconds": 54.9,
+ "run_seconds": 61.5,
+ "grade_seconds": 58.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.741638655095288,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/lib/matplotlib/__init__.py b/lib/matplotlib/__init__.py\nindex c268a56724..87e3ef71f4 100755\n--- a/lib/matplotlib/__init__.py\n+++ b/lib/matplotlib/__init__.py\n@@ -1087,7 +1087,8 @@ def rc_context(rc=None, fname=None):\n              plt.plot(x, y)  # uses 'print.rc'\n \n     \"\"\"\n-    orig = rcParams.copy()\n+    orig = dict(rcParams.copy())\n+    del orig['backend']\n     try:\n         if fname:\n             rc_file(fname)\n"
+  },
+  {
+   "call": 10,
+   "score": 0.5513311536883463,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "4 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/lib/matplotlib/__init__.py b/lib/matplotlib/__init__.py\nindex c268a56724..87e3ef71f4 100755\n--- a/lib/matplotlib/__init__.py\n+++ b/lib/matplotlib/__init__.py\n@@ -1087,7 +1087,8 @@ def rc_context(rc=None, fname=None):\n              plt.plot(x, y)  # uses 'print.rc'\n \n     \"\"\"\n-    orig = rcParams.copy()\n+    orig = dict(rcParams.copy())\n+    del orig['backend']\n     try:\n         if fname:\n             rc_file(fname)\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

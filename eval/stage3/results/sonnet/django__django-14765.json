@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14765",
+ "repo": "django",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.019853,
+ "pull_seconds": 1551.1,
+ "run_seconds": 22.0,
+ "grade_seconds": 49.0,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.5400575799773946,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/db/migrations/state.py b/django/db/migrations/state.py\nindex 088f5c41f0..6e023415bd 100644\n--- a/django/db/migrations/state.py\n+++ b/django/db/migrations/state.py\n@@ -91,10 +91,11 @@ class ProjectState:\n     def __init__(self, models=None, real_apps=None):\n         self.models = models or {}\n         # Apps to include from main registry, usually unmigrated ones\n-        if real_apps:\n-            self.real_apps = real_apps if isinstance(real_apps, set) else set(real_apps)\n+        if real_apps is None:\n+            real_apps = set()\n         else:\n-            self.real_apps = set()\n+            assert isinstance(real_apps, set)\n+        self.real_apps = real_apps\n         self.is_delayed = False\n         # {remote_model_key: {model_key: [(field_name, field)]}}\n         self.relations = None\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

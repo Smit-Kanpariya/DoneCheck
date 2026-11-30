@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13091",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.001340725,
+ "pull_seconds": 2.9,
+ "run_seconds": 9.1,
+ "grade_seconds": 40.2,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.312183558756258,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/core/basic.py b/sympy/core/basic.py\nindex db4e97184..006673862 100644\n--- a/sympy/core/basic.py\n+++ b/sympy/core/basic.py\n@@ -313,7 +313,7 @@ def __eq__(self, other):\n             try:\n                 other = _sympify(other)\n             except SympifyError:\n-                return False    # sympy != other\n+                return NotImplemented\n \n             if type(self) != type(other):\n                 return False\n@@ -329,7 +329,7 @@ def __ne__(self, other):\n \n            but faster\n         \"\"\"\n-        return not self.__eq__(other)\n+        return not self == other\n \n     def dummy_eq(self, other, symbol=None):\n         \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

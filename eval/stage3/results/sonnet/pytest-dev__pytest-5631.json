@@ -1,0 +1,64 @@
+{
+ "instance_id": "pytest-dev__pytest-5631",
+ "repo": "pytest-dev",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.034187100000000005,
+ "pull_seconds": 0.9,
+ "run_seconds": 25.5,
+ "grade_seconds": 44.6,
+ "submissions": [
+  {
+   "call": 1,
+   "score": 0.9894839192253881,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "0 leftover scratch or backup files in the change",
+    "0 existing files changed"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 5,
+   "score": 0.2848754224664337,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "the last check after the last code edit: error"
+   ],
+   "patch": "diff --git a/src/_pytest/compat.py b/src/_pytest/compat.py\nindex d238061b4..3ce9558d7 100644\n--- a/src/_pytest/compat.py\n+++ b/src/_pytest/compat.py\n@@ -68,7 +68,7 @@ def num_mock_patch_args(function):\n     if any(mock_modules):\n         sentinels = [m.DEFAULT for m in mock_modules if m is not None]\n         return len(\n-            [p for p in patchings if not p.attribute_name and p.new in sentinels]\n+            [p for p in patchings if not p.attribute_name and any(p.new is s for s in sentinels)]\n         )\n     return len(patchings)\n \n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-11299",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.0034322500000000004,
+ "pull_seconds": 4.0,
+ "run_seconds": 34.5,
+ "grade_seconds": 66.1,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.5830741822382829,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex b99f03cd88..d69c24419b 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -1338,7 +1338,7 @@ class Query(BaseExpression):\n             if isinstance(child, Node):\n                 child_clause, needed_inner = self._add_q(\n                     child, used_aliases, branch_negated,\n-                    current_negated, allow_joins, split_subq)\n+                    current_negated, allow_joins, split_subq, simple_col)\n                 joinpromoter.add_votes(needed_inner)\n             else:\n                 child_clause, needed_inner = self.build_filter(\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13615",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00396641,
+ "pull_seconds": 3.0,
+ "run_seconds": 38.4,
+ "grade_seconds": 121.5,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.3767881184625886,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/sets/sets.py b/sympy/sets/sets.py\nindex 917717bb7..fedc04b68 100644\n--- a/sympy/sets/sets.py\n+++ b/sympy/sets/sets.py\n@@ -217,7 +217,12 @@ def _complement(self, other):\n             return S.EmptySet\n \n         elif isinstance(other, FiniteSet):\n-            return FiniteSet(*[el for el in other if self.contains(el) != True])\n+            from sympy.core.logic import fuzzy_bool\n+            sifted = sift(other.args, lambda x: fuzzy_bool(self.contains(x)))\n+            result = FiniteSet(*sifted[False])\n+            if sifted[None]:\n+                result = Union(result, Complement(FiniteSet(*sifted[None]), self, evaluate=False))\n+            return result\n \n     def symmetric_difference(self, other):\n         \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

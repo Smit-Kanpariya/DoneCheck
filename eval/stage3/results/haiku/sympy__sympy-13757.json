@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13757",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002208935,
+ "pull_seconds": 3.6,
+ "run_seconds": 17.1,
+ "grade_seconds": 46.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.28472654645815865,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py\nindex d5ac051f6..5a62cefcd 100644\n--- a/sympy/polys/polytools.py\n+++ b/sympy/polys/polytools.py\n@@ -103,6 +103,7 @@ class Poly(Expr):\n     \"\"\"\n \n     __slots__ = ['rep', 'gens']\n+    _op_priority = 10.001\n \n     is_commutative = True\n     is_Poly = True\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-7236",
+ "repo": "pytest-dev",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0030753900000000003,
+ "pull_seconds": 9.9,
+ "run_seconds": 21.6,
+ "grade_seconds": 45.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.14666370782930394,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "2 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py\nindex 773f545af..dd6b8d40b 100644\n--- a/src/_pytest/unittest.py\n+++ b/src/_pytest/unittest.py\n@@ -220,7 +220,7 @@ class TestCaseFunction(Function):\n             # arguably we could always postpone tearDown(), but this changes the moment where the\n             # TestCase instance interacts with the results object, so better to only do it\n             # when absolutely needed\n-            if self.config.getoption(\"usepdb\"):\n+            if self.config.getoption(\"usepdb\") and not _is_skipped(self.obj):\n                 self._explicit_tearDown = self._testcase.tearDown\n                 setattr(self._testcase, \"tearDown\", lambda *args: None)\n \n@@ -293,6 +293,12 @@ def pytest_runtest_protocol(item):\n         yield\n \n \n+def _is_skipped(obj) -> bool:\n+    \"\"\"Return True if the given unittest method (or the entire class) is marked\n+    with @unittest.skip\"\"\"\n+    return bool(getattr(obj, \"__unittest_skip__\", False))\n+\n+\n def check_testcase_implements_trial_reporter(done=[]):\n     if done:\n         return\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

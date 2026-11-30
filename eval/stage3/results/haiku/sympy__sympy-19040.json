@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-19040",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 19,
+ "cost": 0.065588165,
+ "pull_seconds": 12.2,
+ "run_seconds": 388.0,
+ "grade_seconds": 60.0,
+ "submissions": [
+  {
+   "call": 19,
+   "score": 0.2304423885512985,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "12 checks (tests or scripts) in all",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/polys/factortools.py b/sympy/polys/factortools.py\nindex c6a5f9f063..70abf6524f 100644\n--- a/sympy/polys/factortools.py\n+++ b/sympy/polys/factortools.py\n@@ -1135,6 +1135,28 @@ def dup_ext_factor(f, K):\n     return lc, factors\n \n \n+def _dmp_radical(f, u, K):\n+    \"\"\"\n+    Return the square-free part of a multivariate polynomial over ``K``.\n+\n+    Unlike :func:`dmp_sqf_part`, which only uses the derivative with\n+    respect to the main variable, the gcd is taken with the partial\n+    derivatives with respect to all variables. This way factors that\n+    do not involve the main variable are not discarded.\n+    \"\"\"\n+    from sympy.polys.densetools import dmp_diff_in\n+    from sympy.polys.euclidtools import dmp_gcd\n+    from sympy.polys.densearith import dmp_exquo\n+\n+    while True:\n+        d = f\n+        for j in range(u + 1):\n+            d = dmp_gcd(d, dmp_diff_in(f, 1, j, u, K), u, K)\n+        if all(deg == 0 for deg in dmp_degree_list(d, u)):\n+            return f\n+        f = dmp_exquo(f, d, u, K)\n+\n+\n def dmp_ext_factor(f, u, K):\n     \"\"\"Factor multivariate polynomials over algebraic number fields. \"\"\"\n     if not u:\n@@ -1146,7 +1168,7 @@ def dmp_ext_factor(f, u, K):\n     if all(d <= 0 for d in dmp_degree_list(f, u)):\n         return lc, []\n \n-    f, F = dmp_sqf_part(f, u, K), f\n+    f, F = _dmp_radical(f, u, K), f\n     s, g, r = dmp_sqf_norm(f, u, K)\n \n     factors = dmp_factor_list_include(r, u, K.dom)\n@@ -1158,7 +1180,7 @@ def dmp_ext_factor(f, u, K):\n \n         for i, (factor, _) in enumerate(factors):\n             h = dmp_convert(factor, u, K.dom, K)\n-            h, _, g = dmp_inner_gcd(h, g, u, K)\n+            h, _, _ = dmp_inner_gcd(h, g, u, K)\n             h = dmp_compose(h, H, u, K)\n             factors[i] = h\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

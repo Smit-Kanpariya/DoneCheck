@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13794",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00292341,
+ "pull_seconds": 4.3,
+ "run_seconds": 22.7,
+ "grade_seconds": 56.8,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3414105246400287,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last repository test run: none",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py\nindex 1c844580c6..ebba83cbd5 100644\n--- a/django/template/defaultfilters.py\n+++ b/django/template/defaultfilters.py\n@@ -10,6 +10,7 @@ from urllib.parse import quote\n \n from django.utils import formats\n from django.utils.dateformat import format, time_format\n+from django.utils.functional import Promise\n from django.utils.encoding import iri_to_uri\n from django.utils.html import (\n     avoid_wrapping, conditional_escape, escape, escapejs,\n@@ -678,6 +679,10 @@ def add(value, arg):\n         return int(value) + int(arg)\n     except (ValueError, TypeError):\n         try:\n+            if isinstance(value, Promise):\n+                value = str(value)\n+            if isinstance(arg, Promise):\n+                arg = str(arg)\n             return value + arg\n         except Exception:\n             return ''\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

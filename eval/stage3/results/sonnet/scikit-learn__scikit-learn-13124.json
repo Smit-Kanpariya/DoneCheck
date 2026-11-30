@@ -1,0 +1,51 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-13124",
+ "repo": "scikit-learn",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0448951,
+ "pull_seconds": 20.6,
+ "run_seconds": 24.4,
+ "grade_seconds": 43.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.136855091144964,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all",
+    "1 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/sklearn/model_selection/_split.py b/sklearn/model_selection/_split.py\nindex 24394f869..47d04d344 100644\n--- a/sklearn/model_selection/_split.py\n+++ b/sklearn/model_selection/_split.py\n@@ -620,7 +620,7 @@ class StratifiedKFold(_BaseKFold):\n         super().__init__(n_splits, shuffle, random_state)\n \n     def _make_test_folds(self, X, y=None):\n-        rng = self.random_state\n+        rng = check_random_state(self.random_state)\n         y = np.asarray(y)\n         type_of_target_y = type_of_target(y)\n         allowed_target_types = ('binary', 'multiclass')\n@@ -645,30 +645,20 @@ class StratifiedKFold(_BaseKFold):\n                            \" be less than n_splits=%d.\"\n                            % (min_groups, self.n_splits)), Warning)\n \n-        # pre-assign each sample to a test fold index using individual KFold\n-        # splitting strategies for each class so as to respect the balance of\n-        # classes\n-        # NOTE: Passing the data corresponding to ith class say X[y==class_i]\n-        # will break when the data is not 100% stratifiable for all classes.\n-        # So we pass np.zeroes(max(c, n_splits)) as data to the KFold\n-        per_cls_cvs = [\n-            KFold(self.n_splits, shuffle=self.shuffle,\n-                  random_state=rng).split(np.zeros(max(count, self.n_splits)))\n-            for count in y_counts]\n-\n-        test_folds = np.zeros(n_samples, dtype=np.int)\n-        for test_fold_indices, per_cls_splits in enumerate(zip(*per_cls_cvs)):\n-            for cls, (_, test_split) in zip(unique_y, per_cls_splits):\n-                cls_test_folds = test_folds[y == cls]\n-                # the test split can be too big because we used\n-                # KFold(...).split(X[:max(c, n_splits)]) when data is not 100%\n-                # stratifiable for all the classes\n-                # (we use a warning instead of raising an exception)\n-                # If this is the case, let's trim it:\n-                test_split = test_split[test_split < len(cls_test_folds)]\n-                cls_test_folds[test_split] = test_fold_indices\n-                test_folds[y == cls] = cls_test_folds\n-\n+        # Determine how many samples of each class go to each fold, then\n+        # (optionally) shuffle the fold assignment within each class.\n+        n_classes = len(unique_y)\n+        y_order = np.sort(y_inversed)\n+        allocation = np.asarray(\n+            [np.bincount(y_order[i::self.n_splits], minlength=n_classes)\n+             for i in range(self.n_splits)])\n+\n+        test_folds = np.empty(n_samples, dtype=int)\n+        for k in range(n_classes):\n+            folds_for_class = np.arange(self.n_splits).repeat(allocation[:, k])\n+            if self.shuffle:\n+                rng.shuffle(folds_for_class)\n+            test_folds[y_inversed == k] = folds_for_class\n         return test_folds\n \n     def _iter_test_masks(self, X, y=None, groups=None):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -21,6 +21,12 @@ requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+agent = [
+    "anthropic>=2.14.0",
+    "datasets>=5.2.0",
+    "mini-swe-agent==1.17.2",
+    "swebench>=5.0.2",
+]
 api = [
     "anthropic>=2.14.0",
 ]
@@ -31,3 +37,8 @@ train = [
     "torch>=2.15.0",
     "transformers>=5.24.1",
 ]
+
+[tool.pytest.ini_options]
+# Only the tests folder: the SWE-bench harness writes test_output.txt logs under eval/stage3/runs/,
+# which pytest would otherwise collect as doctest files.
+testpaths = ["tests"]

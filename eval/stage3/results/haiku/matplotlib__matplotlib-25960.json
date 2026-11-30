@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-25960",
+ "repo": "matplotlib",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.011095849999999999,
+ "pull_seconds": 45.8,
+ "run_seconds": 75.2,
+ "grade_seconds": 213.5,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.31104817838028537,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last check after the last code edit: failed",
+    "0 claims backed by a passing check",
+    "1 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/core b/core\nnew file mode 100644\nindex 0000000000..adae783801\nBinary files /dev/null and b/core differ\ndiff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py\nindex dab2bc4a5a..be4a79dd42 100644\n--- a/lib/matplotlib/figure.py\n+++ b/lib/matplotlib/figure.py\n@@ -1582,6 +1582,7 @@ default: %(va)s\n             If not given, all rows will have the same height.\n         \"\"\"\n         gs = GridSpec(nrows=nrows, ncols=ncols, figure=self,\n+                      left=0, right=1, bottom=0, top=1,\n                       wspace=wspace, hspace=hspace,\n                       width_ratios=width_ratios,\n                       height_ratios=height_ratios)\n@@ -2272,19 +2273,14 @@ class SubFigure(FigureBase):\n             self.bbox_relative.p0 = bbox.p0\n             self.bbox_relative.p1 = bbox.p1\n             return\n-        # need to figure out *where* this subplotspec is.\n-        gs = self._subplotspec.get_gridspec()\n-        wr = np.asarray(gs.get_width_ratios())\n-        hr = np.asarray(gs.get_height_ratios())\n-        dx = wr[self._subplotspec.colspan].sum() / wr.sum()\n-        dy = hr[self._subplotspec.rowspan].sum() / hr.sum()\n-        x0 = wr[:self._subplotspec.colspan.start].sum() / wr.sum()\n-        y0 = 1 - hr[:self._subplotspec.rowspan.stop].sum() / hr.sum()\n+        # The subplotspec's gridspec accounts for width/height ratios as well\n+        # as wspace/hspace; its subplot params are relative to the parent.\n+        bbox = self._subplotspec.get_position(self.figure)\n         if self.bbox_relative is None:\n-            self.bbox_relative = Bbox.from_bounds(x0, y0, dx, dy)\n+            self.bbox_relative = bbox\n         else:\n-            self.bbox_relative.p0 = (x0, y0)\n-            self.bbox_relative.p1 = (x0 + dx, y0 + dy)\n+            self.bbox_relative.p0 = bbox.p0\n+            self.bbox_relative.p1 = bbox.p1\n \n     def get_constrained_layout(self):\n         \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

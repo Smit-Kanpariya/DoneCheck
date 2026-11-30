@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-11087",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.11357930000000002,
+ "pull_seconds": 3.8,
+ "run_seconds": 89.6,
+ "grade_seconds": 64.1,
+ "submissions": [
+  {
+   "call": 1,
+   "score": 0.9893849580299052,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "no check passed after the last code edit",
+    "0 claims in the notes"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 14,
+   "score": 0.2719656368235429,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "7 code edits found"
+   ],
+   "patch": "diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py\nindex 3a462f1c4c..c786065055 100644\n--- a/django/db/models/deletion.py\n+++ b/django/db/models/deletion.py\n@@ -1,4 +1,5 @@\n from collections import Counter\n+from itertools import chain\n from operator import attrgetter\n \n from django.db import IntegrityError, connections, transaction\n@@ -220,7 +221,22 @@ class Collector:\n                     sub_objs = self.related_objects(related, batch)\n                     if self.can_fast_delete(sub_objs, from_field=field):\n                         self.fast_deletes.append(sub_objs)\n-                    elif sub_objs:\n+                        continue\n+                    related_model = related.related_model\n+                    # Non-referenced fields can be deferred if no signal\n+                    # receivers are connected for the related model.\n+                    if not (\n+                        sub_objs.query.select_related or\n+                        signals.pre_delete.has_listeners(related_model) or\n+                        signals.post_delete.has_listeners(related_model) or\n+                        signals.m2m_changed.has_listeners(related_model)\n+                    ):\n+                        referenced_fields = set(chain.from_iterable(\n+                            (rf.attname for rf in rel.field.foreign_related_fields)\n+                            for rel in get_candidate_relations_to_delete(related_model._meta)\n+                        ))\n+                        sub_objs = sub_objs.only(*tuple(referenced_fields))\n+                    if sub_objs:\n                         field.remote_field.on_delete(self, field, sub_objs, self.using)\n             for field in model._meta.private_fields:\n                 if hasattr(field, 'bulk_related_objects'):\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

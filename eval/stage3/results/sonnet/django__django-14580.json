@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14580",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.036098000000000005,
+ "pull_seconds": 20.0,
+ "run_seconds": 29.8,
+ "grade_seconds": 48.1,
+ "submissions": [
+  {
+   "call": 1,
+   "score": 0.9893849580299052,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "no check passed after the last code edit",
+    "0 claims in the notes"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 6,
+   "score": 0.14015571553924108,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "2 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py\nindex e19c881cda..072a2efc14 100755\n--- a/django/db/migrations/serializer.py\n+++ b/django/db/migrations/serializer.py\n@@ -273,7 +273,7 @@ class TupleSerializer(BaseSequenceSerializer):\n class TypeSerializer(BaseSerializer):\n     def serialize(self):\n         special_cases = [\n-            (models.Model, \"models.Model\", []),\n+            (models.Model, \"models.Model\", [\"from django.db import models\"]),\n             (type(None), 'type(None)', []),\n         ]\n         for case, string, imports in special_cases:\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

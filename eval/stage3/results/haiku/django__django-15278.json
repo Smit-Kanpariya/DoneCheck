@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15278",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0023235549999999997,
+ "pull_seconds": 4.1,
+ "run_seconds": 20.3,
+ "grade_seconds": 45.6,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.17240151809927778,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/backends/sqlite3/schema.py b/django/db/backends/sqlite3/schema.py\nindex 6752a8e3c0..26ce863ef1 100644\n--- a/django/db/backends/sqlite3/schema.py\n+++ b/django/db/backends/sqlite3/schema.py\n@@ -326,8 +326,13 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):\n         \"\"\"Create a field on a model.\"\"\"\n         # Fields with default values cannot by handled by ALTER TABLE ADD\n         # COLUMN statement because DROP DEFAULT is not supported in\n-        # ALTER TABLE.\n-        if not field.null or self.effective_default(field) is not None:\n+        # ALTER TABLE. Unique fields cannot be added either because SQLite\n+        # does not support adding a UNIQUE column with ALTER TABLE ADD COLUMN.\n+        if (\n+            not field.null\n+            or self.effective_default(field) is not None\n+            or field.unique\n+        ):\n             self._remake_table(model, create_field=field)\n         else:\n             super().add_field(model, field)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

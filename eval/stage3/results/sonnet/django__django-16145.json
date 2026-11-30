@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16145",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.022378199999999997,
+ "pull_seconds": 18.3,
+ "run_seconds": 16.5,
+ "grade_seconds": 196.9,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.5356353919157705,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py\nindex 3c39f57e4d..7579677e5e 100644\n--- a/django/core/management/commands/runserver.py\n+++ b/django/core/management/commands/runserver.py\n@@ -105,6 +105,8 @@ class Command(BaseCommand):\n                     self._raw_ipv6 = True\n                 elif self.use_ipv6 and not _fqdn:\n                     raise CommandError('\"%s\" is not a valid IPv6 address.' % self.addr)\n+                elif self.addr == \"0\":\n+                    self.addr = \"0.0.0.0\"\n         if not self.addr:\n             self.addr = self.default_addr_ipv6 if self.use_ipv6 else self.default_addr\n             self._raw_ipv6 = self.use_ipv6\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

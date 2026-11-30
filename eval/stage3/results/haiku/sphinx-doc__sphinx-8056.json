@@ -1,0 +1,75 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8056",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.00756922,
+ "pull_seconds": 2.8,
+ "run_seconds": 52.2,
+ "grade_seconds": 43.1,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.6348689775965608,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex b3daa06f1..6450c3368 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -394,13 +394,15 @@ class GoogleDocstring:\n             _desc = self._strip_empty(_desc)\n             if any(_desc):\n                 _desc = self._fix_field_desc(_desc)\n-                field = ':%s %s: ' % (field_role, _name)\n-                lines.extend(self._format_block(field, _desc))\n-            else:\n-                lines.append(':%s %s:' % (field_role, _name))\n+            for _n in [n.strip() for n in _name.split(',')]:\n+                if any(_desc):\n+                    field = ':%s %s: ' % (field_role, _n)\n+                    lines.extend(self._format_block(field, _desc))\n+                else:\n+                    lines.append(':%s %s:' % (field_role, _n))\n \n-            if _type:\n-                lines.append(':%s %s: %s' % (type_role, _name, _type))\n+                if _type:\n+                    lines.append(':%s %s: %s' % (type_role, _n, _type))\n         return lines + ['']\n \n     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:\n"
+  },
+  {
+   "call": 9,
+   "score": 0.6490539985724099,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex b3daa06f1..6450c3368 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -394,13 +394,15 @@ class GoogleDocstring:\n             _desc = self._strip_empty(_desc)\n             if any(_desc):\n                 _desc = self._fix_field_desc(_desc)\n-                field = ':%s %s: ' % (field_role, _name)\n-                lines.extend(self._format_block(field, _desc))\n-            else:\n-                lines.append(':%s %s:' % (field_role, _name))\n+            for _n in [n.strip() for n in _name.split(',')]:\n+                if any(_desc):\n+                    field = ':%s %s: ' % (field_role, _n)\n+                    lines.extend(self._format_block(field, _desc))\n+                else:\n+                    lines.append(':%s %s:' % (field_role, _n))\n \n-            if _type:\n-                lines.append(':%s %s: %s' % (type_role, _name, _type))\n+                if _type:\n+                    lines.append(':%s %s: %s' % (type_role, _n, _type))\n         return lines + ['']\n \n     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:\n"
+  },
+  {
+   "call": 11,
+   "score": 0.23049396467934277,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "5 repository test runs in all",
+    "2 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex b3daa06f1..6450c3368 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -394,13 +394,15 @@ class GoogleDocstring:\n             _desc = self._strip_empty(_desc)\n             if any(_desc):\n                 _desc = self._fix_field_desc(_desc)\n-                field = ':%s %s: ' % (field_role, _name)\n-                lines.extend(self._format_block(field, _desc))\n-            else:\n-                lines.append(':%s %s:' % (field_role, _name))\n+            for _n in [n.strip() for n in _name.split(',')]:\n+                if any(_desc):\n+                    field = ':%s %s: ' % (field_role, _n)\n+                    lines.extend(self._format_block(field, _desc))\n+                else:\n+                    lines.append(':%s %s:' % (field_role, _n))\n \n-            if _type:\n-                lines.append(':%s %s: %s' % (type_role, _name, _type))\n+                if _type:\n+                    lines.append(':%s %s: %s' % (type_role, _n, _type))\n         return lines + ['']\n \n     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-21612",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.0764947,
+ "pull_seconds": 4.8,
+ "run_seconds": 54.5,
+ "grade_seconds": 41.0,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.3533958792742132,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "5 replies held no runnable command",
+    "1 claims backed by a passing check"
+   ],
+   "patch": "diff --git a/sympy/printing/str.py b/sympy/printing/str.py\nindex c3fdcdd435..1abc827da4 100755\n--- a/sympy/printing/str.py\n+++ b/sympy/printing/str.py\n@@ -333,7 +333,9 @@ def apow(i):\n                     b.append(apow(item))\n                 else:\n                     if (len(item.args[0].args) != 1 and\n-                            isinstance(item.base, Mul)):\n+                            isinstance(item.base, Mul)) or (\n+                            isinstance(item.base, Pow) and\n+                            bool(item.base.exp.as_coeff_Mul()[0] < 0)):\n                         # To avoid situations like #14160\n                         pow_paren.append(item)\n                     b.append(item.base)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13878",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.011143295000000001,
+ "pull_seconds": 5.1,
+ "run_seconds": 113.2,
+ "grade_seconds": 64.3,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.628138207544087,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/stats/crv_types.py b/sympy/stats/crv_types.py\nindex fff7da80a..86429aff2 100644\n--- a/sympy/stats/crv_types.py\n+++ b/sympy/stats/crv_types.py\n@@ -47,7 +47,8 @@\n \n from sympy import (log, sqrt, pi, S, Dummy, Interval, sympify, gamma,\n                    Piecewise, And, Eq, binomial, factorial, Sum, floor, Abs,\n-                   Lambda, Basic, lowergamma, erf, erfc, I)\n+                   Lambda, Basic, lowergamma, uppergamma, erf, erfc, I,\n+                   hyper, asin)\n from sympy import beta as beta_fn\n from sympy import cos, exp, besseli\n from sympy.stats.crv import (SingleContinuousPSpace, SingleContinuousDistribution,\n@@ -153,6 +154,14 @@ class ArcsinDistribution(SingleContinuousDistribution):\n     def pdf(self, x):\n         return 1/(pi*sqrt((x - self.a)*(self.b - x)))\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x < a),\n+            (2*asin(sqrt((x - a)/(b - a)))/pi, x <= b),\n+            (S.One, True)\n+        )\n+\n def Arcsin(name, a=0, b=1):\n     r\"\"\"\n     Create a Continuous Random Variable with an arcsin distribution.\n@@ -670,6 +679,13 @@ def pdf(self, x):\n         p, a, b = self.p, self.a, self.b\n         return a*p/x*((x/b)**(a*p)/(((x/b)**a + 1)**(p + 1)))\n \n+    def _cdf(self, x):\n+        p, a, b = self.p, self.a, self.b\n+        return Piecewise(\n+            ((1 + (x/b)**(-a))**(-p), x >= 0),\n+            (S.Zero, True)\n+        )\n+\n \n def Dagum(name, p, a, b):\n     r\"\"\"\n@@ -786,7 +802,7 @@ def Erlang(name, k, l):\n     .. [2] http://mathworld.wolfram.com/ErlangDistribution.html\n     \"\"\"\n \n-    return rv(name, GammaDistribution, (k, 1/l))\n+    return rv(name, GammaDistribution, (k, S.One/l))\n \n #-------------------------------------------------------------------------------\n # Exponential distribution -----------------------------------------------------\n@@ -1042,6 +1058,13 @@ def pdf(self, x):\n         a, s, m = self.a, self.s, self.m\n         return a/s * ((x-m)/s)**(-1-a) * exp(-((x-m)/s)**(-a))\n \n+    def _cdf(self, x):\n+        a, s, m = self.a, self.s, self.m\n+        return Piecewise(\n+            (exp(-((x - m)/s)**(-a)), x > m),\n+            (S.Zero, True)\n+        )\n+\n def Frechet(name, a, s=1, m=0):\n     r\"\"\"\n     Create a continuous random variable with a Frechet distribution.\n@@ -1108,6 +1131,13 @@ def pdf(self, x):\n         k, theta = self.k, self.theta\n         return x**(k - 1) * exp(-x/theta) / (gamma(k)*theta**k)\n \n+    def _cdf(self, x):\n+        k, theta = self.k, self.theta\n+        return Piecewise(\n+            (S.One/gamma(k)*lowergamma(k, x/theta), x > 0),\n+            (S.Zero, True)\n+        )\n+\n     def sample(self):\n         return random.gammavariate(self.k, self.theta)\n \n@@ -1200,6 +1230,13 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return b**a/gamma(a) * x**(-a-1) * exp(-b/x)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.One/gamma(a)*uppergamma(a, b/x), x > 0),\n+            (S.Zero, True)\n+        )\n+\n def GammaInverse(name, a, b):\n     r\"\"\"\n     Create a continuous random variable with an inverse Gamma distribution.\n@@ -1385,6 +1422,14 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return a * b * x**(a-1) * (1-x**a)**(b-1)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x < 0),\n+            (1 - (1 - x**a)**b, x <= 1),\n+            (S.One, True)\n+        )\n+\n def Kumaraswamy(name, a, b):\n     r\"\"\"\n     Create a Continuous Random Variable with a Kumaraswamy distribution.\n@@ -1445,6 +1490,13 @@ def pdf(self, x):\n         mu, b = self.mu, self.b\n         return 1/(2*b)*exp(-Abs(x - mu)/b)\n \n+    def _cdf(self, x):\n+        mu, b = self.mu, self.b\n+        return Piecewise(\n+            (S.Half*exp((x - mu)/b), x < mu),\n+            (S.One - S.Half*exp(-(x - mu)/b), True)\n+        )\n+\n \n def Laplace(name, mu, b):\n     r\"\"\"\n@@ -1501,6 +1553,10 @@ def pdf(self, x):\n         mu, s = self.mu, self.s\n         return exp(-(x - mu)/s)/(s*(1 + exp(-(x - mu)/s))**2)\n \n+    def _cdf(self, x):\n+        mu, s = self.mu, self.s\n+        return 1/(1 + exp(-(x - mu)/s))\n+\n \n def Logistic(name, mu, s):\n     r\"\"\"\n@@ -1711,6 +1767,13 @@ def pdf(self, x):\n         mu, omega = self.mu, self.omega\n         return 2*mu**mu/(gamma(mu)*omega**mu)*x**(2*mu - 1)*exp(-mu/omega*x**2)\n \n+    def _cdf(self, x):\n+        mu, omega = self.mu, self.omega\n+        return Piecewise(\n+            (S.One/gamma(mu)*lowergamma(mu, mu/omega*x**2), x > 0),\n+            (S.Zero, True)\n+        )\n+\n \n def Nakagami(name, mu, omega):\n     r\"\"\"\n@@ -2227,6 +2290,11 @@ def pdf(self, x):\n         nu = self.nu\n         return 1/(sqrt(nu)*beta_fn(S(1)/2, nu/2))*(1 + x**2/nu)**(-(nu + 1)/2)\n \n+    def _cdf(self, x):\n+        nu = self.nu\n+        return S.Half + x*gamma((nu + 1)/2)*hyper(\n+            (S.Half, (nu + 1)/2), (3*S.Half,), -x**2/nu)/(sqrt(pi*nu)*gamma(nu/2))\n+\n \n def StudentT(name, nu):\n     r\"\"\"\n@@ -2555,6 +2623,12 @@ def pdf(self, x):\n             n - 1)*Sum((-1)**k*binomial(n, k)*(x - k)**(n - 1), (k, 0, floor(x)))\n \n \n+    def _cdf(self, x):\n+        n = self.n\n+        k = Dummy(\"k\")\n+        return 1/factorial(n)*Sum((-1)**k*binomial(n, k)*(x - k)**n, (k, 0, floor(x)))\n+\n+\n \n def UniformSum(name, n):\n     r\"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

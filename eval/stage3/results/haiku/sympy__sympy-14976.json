@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-14976",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0019658,
+ "pull_seconds": 1508.2,
+ "run_seconds": 19.2,
+ "grade_seconds": 42.4,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3328897167339137,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex d06901425..6f14aa5c7 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -353,6 +353,13 @@ def _print_log1p(self, e):\n         return '{0}({1}+1)'.format(\n             self._module_format('mpmath.log'), self._print(e.args[0]))\n \n+    def _print_Rational(self, e):\n+        return '{0}({1})/{0}({2})'.format(\n+            self._module_format('mpmath.mpf'),\n+            self._print(e.p),\n+            self._print(e.q),\n+        )\n+\n for k in MpmathPrinter._kf:\n     setattr(MpmathPrinter, '_print_%s' % k, _print_known_func)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

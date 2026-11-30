@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13158",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.003453765,
+ "pull_seconds": 4.5,
+ "run_seconds": 28.4,
+ "grade_seconds": 59.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.13525695160867063,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 existing files changed",
+    "1 checks after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex c913267476..ea8a86cb74 100755\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -300,6 +300,7 @@ class Query(BaseExpression):\n         obj.external_aliases = self.external_aliases.copy()\n         obj.table_map = self.table_map.copy()\n         obj.where = self.where.clone()\n+        obj.combined_queries = tuple(query.clone() for query in self.combined_queries)\n         obj.annotations = self.annotations.copy()\n         if self.annotation_select_mask is None:\n             obj.annotation_select_mask = None\n@@ -1777,6 +1778,8 @@ class Query(BaseExpression):\n \n     def set_empty(self):\n         self.where.add(NothingNode(), AND)\n+        for query in self.combined_queries:\n+            query.set_empty()\n \n     def is_empty(self):\n         return any(isinstance(c, NothingNode) for c in self.where.children)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

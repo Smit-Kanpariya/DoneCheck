@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13516",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.014584200000000002,
+ "pull_seconds": 3.8,
+ "run_seconds": 11.7,
+ "grade_seconds": 60.0,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.3456578410086275,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/core/management/base.py b/django/core/management/base.py\nindex e6cbf8c64f..46459020ac 100644\n--- a/django/core/management/base.py\n+++ b/django/core/management/base.py\n@@ -140,6 +140,10 @@ class OutputWrapper(TextIOBase):\n     def __getattr__(self, name):\n         return getattr(self._out, name)\n \n+    def flush(self):\n+        if hasattr(self._out, \"flush\"):\n+            self._out.flush()\n+\n     def isatty(self):\n         return hasattr(self._out, 'isatty') and self._out.isatty()\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,40 @@
+{
+ "instance_id": "sympy__sympy-13031",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002891535,
+ "pull_seconds": 2.8,
+ "run_seconds": 22.2,
+ "grade_seconds": 19.6,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

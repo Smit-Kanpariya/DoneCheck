@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16877",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.0354747,
+ "pull_seconds": 4.7,
+ "run_seconds": 34.1,
+ "grade_seconds": 46.9,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.622094164922526,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py\nindex 5289ef34a0..8994a7129a 100644\n--- a/django/template/defaultfilters.py\n+++ b/django/template/defaultfilters.py\n@@ -498,6 +498,15 @@ def safeseq(value):\n     return [mark_safe(obj) for obj in value]\n \n \n+@register.filter(is_safe=True)\n+def escapeseq(value):\n+    \"\"\"\n+    An \"escape\" filter for sequences. Mark each element in the sequence,\n+    individually, as a string and escape it. Return a list with the results.\n+    \"\"\"\n+    return [conditional_escape(obj) for obj in value]\n+\n+\n @register.filter(is_safe=True)\n @stringfilter\n def striptags(value):\ndiff --git a/docs/ref/templates/builtins.txt b/docs/ref/templates/builtins.txt\nindex 3aa20dfc71..f54f7289dc 100644\n--- a/docs/ref/templates/builtins.txt\n+++ b/docs/ref/templates/builtins.txt\n@@ -1831,6 +1831,21 @@ For example, you can apply ``escape`` to fields when :ttag:`autoescape` is off:\n         {{ title|escape }}\n     {% endautoescape %}\n \n+.. templatefilter:: escapeseq\n+\n+``escapeseq``\n+-------------\n+\n+Applies the :tfilter:`escape` filter to each element of a sequence. Useful in\n+conjunction with other filters that operate on sequences, such as\n+:tfilter:`join`. For example:\n+\n+.. code-block:: html+django\n+\n+    {% autoescape off %}\n+        {{ my_list|escapeseq|join:\", \" }}\n+    {% endautoescape %}\n+\n .. templatefilter:: escapejs\n \n ``escapejs``\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

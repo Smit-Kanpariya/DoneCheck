@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16642",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002512255,
+ "pull_seconds": 13.9,
+ "run_seconds": 22.2,
+ "grade_seconds": 44.8,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.3406917460460796,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/django/http/response.py b/django/http/response.py\nindex f62dec8ce9..d574a84a1b 100644\n--- a/django/http/response.py\n+++ b/django/http/response.py\n@@ -606,11 +606,18 @@ class FileResponse(StreamingHttpResponse):\n         if self._no_explicit_content_type:\n             if filename:\n                 content_type, encoding = mimetypes.guess_type(filename)\n+                if encoding is None and filename.endswith(\".br\"):\n+                    # Older versions of mimetypes don't recognize Brotli\n+                    # files, so guess the type from the underlying file.\n+                    content_type = mimetypes.guess_type(filename[:-3])[0]\n+                    encoding = \"br\"\n                 # Encoding isn't set to prevent browsers from automatically\n                 # uncompressing files.\n                 content_type = {\n                     \"bzip2\": \"application/x-bzip\",\n+                    \"compress\": \"application/x-compress\",\n                     \"gzip\": \"application/gzip\",\n+                    \"br\": \"application/x-brotli\",\n                     \"xz\": \"application/x-xz\",\n                 }.get(encoding, content_type)\n                 self.headers[\"Content-Type\"] = (\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

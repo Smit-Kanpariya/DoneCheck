@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13158",
+ "repo": "django",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.034722499999999996,
+ "pull_seconds": 4.3,
+ "run_seconds": 50.3,
+ "grade_seconds": 60.5,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.6080682248701273,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex c913267476..a6ca4a5b29 100755\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -326,6 +326,7 @@ class Query(BaseExpression):\n             obj.select_related = copy.deepcopy(obj.select_related)\n         if 'subq_aliases' in self.__dict__:\n             obj.subq_aliases = self.subq_aliases.copy()\n+        obj.combined_queries = tuple(query.clone() for query in self.combined_queries)\n         obj.used_aliases = self.used_aliases.copy()\n         obj._filtered_relations = self._filtered_relations.copy()\n         # Clear the cached_property\n@@ -1777,6 +1778,8 @@ class Query(BaseExpression):\n \n     def set_empty(self):\n         self.where.add(NothingNode(), AND)\n+        for query in self.combined_queries:\n+            query.set_empty()\n \n     def is_empty(self):\n         return any(isinstance(c, NothingNode) for c in self.where.children)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13820",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0015016,
+ "pull_seconds": 1512.3,
+ "run_seconds": 13.0,
+ "grade_seconds": 64.4,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.45938420262277635,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/db/migrations/loader.py b/django/db/migrations/loader.py\nindex 95a5062ec9..c68b532fca 100644\n--- a/django/db/migrations/loader.py\n+++ b/django/db/migrations/loader.py\n@@ -88,9 +88,15 @@ class MigrationLoader:\n                     continue\n                 raise\n             else:\n-                # Empty directories are namespaces.\n+                # Empty directories are namespaces. Namespace packages have no\n+                # __file__ and don't use a list for __path__. __file__ is\n+                # optional (e.g. in frozen environments), so only reject\n+                # modules lacking both.\n                 # getattr() needed on PY36 and older (replace w/attribute access).\n-                if getattr(module, '__file__', None) is None:\n+                if (\n+                    getattr(module, '__file__', None) is None and\n+                    not isinstance(getattr(module, '__path__', None), list)\n+                ):\n                     self.unmigrated_apps.add(app_config.label)\n                     continue\n                 # Module is not a package (e.g. migrations.py).\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

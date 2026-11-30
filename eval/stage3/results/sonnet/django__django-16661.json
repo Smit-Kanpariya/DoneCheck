@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16661",
+ "repo": "django",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.026146000000000003,
+ "pull_seconds": 5.0,
+ "run_seconds": 47.8,
+ "grade_seconds": 47.5,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.16472256442805552,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 replies held no runnable command",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py\nindex 5240b07cd6..7a16fcd4ba 100644\n--- a/django/contrib/admin/options.py\n+++ b/django/contrib/admin/options.py\n@@ -466,7 +466,12 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):\n             # then the id value would be found already from employee__department_id.\n             if not prev_field or (\n                 prev_field.is_relation\n-                and field not in prev_field.path_infos[-1].target_fields\n+                and field not in model._meta.parents.values()\n+                and field is not model._meta.auto_field\n+                and (\n+                    model._meta.auto_field is None\n+                    or part not in getattr(prev_field, \"to_fields\", [])\n+                )\n             ):\n                 relation_parts.append(part)\n             if not getattr(field, \"path_infos\", None):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

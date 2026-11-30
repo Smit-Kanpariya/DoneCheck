@@ -1,0 +1,40 @@
+{
+ "instance_id": "astropy__astropy-7671",
+ "repo": "astropy",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 1,
+ "cost": 0.008043,
+ "pull_seconds": 20.8,
+ "run_seconds": 8.9,
+ "grade_seconds": 21.6,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

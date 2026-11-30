@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14792",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.11560830000000001,
+ "pull_seconds": 16.4,
+ "run_seconds": 71.7,
+ "grade_seconds": 47.0,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.40635077323460367,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 changed files were never opened before being edited",
+    "the change touches 4 files"
+   ],
+   "patch": "diff --git a/django/db/backends/mysql/operations.py b/django/db/backends/mysql/operations.py\nindex 89730cee29..acf98a247c 100644\n--- a/django/db/backends/mysql/operations.py\n+++ b/django/db/backends/mysql/operations.py\n@@ -4,6 +4,7 @@ from django.conf import settings\n from django.db.backends.base.operations import BaseDatabaseOperations\n from django.utils import timezone\n from django.utils.encoding import force_str\n+from django.utils.timezone import split_tzname_delta\n \n \n class DatabaseOperations(BaseDatabaseOperations):\n@@ -76,11 +77,8 @@ class DatabaseOperations(BaseDatabaseOperations):\n             return \"DATE(%s)\" % (field_name)\n \n     def _prepare_tzname_delta(self, tzname):\n-        if '+' in tzname:\n-            return tzname[tzname.find('+'):]\n-        elif '-' in tzname:\n-            return tzname[tzname.find('-'):]\n-        return tzname\n+        tzname, sign, offset = split_tzname_delta(tzname)\n+        return f'{sign}{offset}' if offset else tzname\n \n     def _convert_field_to_tz(self, field_name, tzname):\n         if tzname and settings.USE_TZ and self.connection.timezone_name != tzname:\ndiff --git a/django/db/backends/oracle/operations.py b/django/db/backends/oracle/operations.py\nindex 4cfc7da070..d53ddfc91c 100644\n--- a/django/db/backends/oracle/operations.py\n+++ b/django/db/backends/oracle/operations.py\n@@ -13,6 +13,7 @@ from django.utils import timezone\n from django.utils.encoding import force_bytes, force_str\n from django.utils.functional import cached_property\n from django.utils.regex_helper import _lazy_re_compile\n+from django.utils.timezone import split_tzname_delta\n \n from .base import Database\n from .utils import BulkInsertMapper, InsertVar, Oracle_datetime\n@@ -108,11 +109,8 @@ END;\n     _tzname_re = _lazy_re_compile(r'^[\\w/:+-]+$')\n \n     def _prepare_tzname_delta(self, tzname):\n-        if '+' in tzname:\n-            return tzname[tzname.find('+'):]\n-        elif '-' in tzname:\n-            return tzname[tzname.find('-'):]\n-        return tzname\n+        tzname, sign, offset = split_tzname_delta(tzname)\n+        return f'{sign}{offset}' if offset else tzname\n \n     def _convert_field_to_tz(self, field_name, tzname):\n         if not (settings.USE_TZ and tzname):\ndiff --git a/django/db/backends/postgresql/operations.py b/django/db/backends/postgresql/operations.py\nindex 8d19872bea..dae154e721 100644\n--- a/django/db/backends/postgresql/operations.py\n+++ b/django/db/backends/postgresql/operations.py\n@@ -2,6 +2,7 @@ from psycopg2.extras import Inet\n \n from django.conf import settings\n from django.db.backends.base.operations import BaseDatabaseOperations\n+from django.utils.timezone import split_tzname_delta\n \n \n class DatabaseOperations(BaseDatabaseOperations):\n@@ -44,10 +45,10 @@ class DatabaseOperations(BaseDatabaseOperations):\n         return \"DATE_TRUNC('%s', %s)\" % (lookup_type, field_name)\n \n     def _prepare_tzname_delta(self, tzname):\n-        if '+' in tzname:\n-            return tzname.replace('+', '-')\n-        elif '-' in tzname:\n-            return tzname.replace('-', '+')\n+        tzname, sign, offset = split_tzname_delta(tzname)\n+        if offset:\n+            sign = '-' if sign == '+' else '+'\n+            return f'{tzname}{sign}{offset}'\n         return tzname\n \n     def _convert_field_to_tz(self, field_name, tzname):\ndiff --git a/django/utils/timezone.py b/django/utils/timezone.py\nindex bb2b6b9594..48b93d838a 100644\n--- a/django/utils/timezone.py\n+++ b/django/utils/timezone.py\n@@ -267,3 +267,19 @@ def _datetime_ambiguous_or_imaginary(dt, tz):\n             return False\n \n     return tz.utcoffset(dt.replace(fold=not dt.fold)) != tz.utcoffset(dt)\n+\n+\n+def split_tzname_delta(tzname):\n+    \"\"\"\n+    Split a time zone name into a 3-tuple of (name, sign, offset).\n+    \"\"\"\n+    from django.utils.dateparse import parse_time\n+    for sign in ['+', '-']:\n+        if sign in tzname:\n+            name, offset = tzname.rsplit(sign, 1)\n+            # Names like \"Etc/GMT-10\" are IANA zone names, not offsets.\n+            if '/' in name:\n+                continue\n+            if offset and parse_time(offset):\n+                return name, sign, offset\n+    return tzname, None, None\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

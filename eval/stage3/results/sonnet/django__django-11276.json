@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-11276",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.07023740000000002,
+ "pull_seconds": 5.4,
+ "run_seconds": 48.9,
+ "grade_seconds": 71.2,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.541231360776298,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/utils/html.py b/django/utils/html.py\nindex 9c519978f5..b4a546df46 100644\n--- a/django/utils/html.py\n+++ b/django/utils/html.py\n@@ -1,5 +1,6 @@\n \"\"\"HTML utilities suitable for global use.\"\"\"\n \n+import html\n import json\n import re\n from html.parser import HTMLParser\n@@ -24,14 +25,6 @@ word_split_re = re.compile(r'''([\\s<>\"']+)''')\n simple_url_re = re.compile(r'^https?://\\[?\\w', re.IGNORECASE)\n simple_url_2_re = re.compile(r'^www\\.|^(?!http)\\w[^@]+\\.(com|edu|gov|int|mil|net|org)($|/.*)$', re.IGNORECASE)\n \n-_html_escapes = {\n-    ord('&'): '&amp;',\n-    ord('<'): '&lt;',\n-    ord('>'): '&gt;',\n-    ord('\"'): '&quot;',\n-    ord(\"'\"): '&#39;',\n-}\n-\n \n @keep_lazy(str, SafeString)\n def escape(text):\n@@ -43,7 +36,7 @@ def escape(text):\n     This may result in double-escaping. If this is a concern, use\n     conditional_escape() instead.\n     \"\"\"\n-    return mark_safe(str(text).translate(_html_escapes))\n+    return mark_safe(html.escape(str(text)))\n \n \n _js_escapes = {\ndiff --git a/docs/intro/tutorial05.txt b/docs/intro/tutorial05.txt\nindex 42891a6ecd..c59a0db155 100644\n--- a/docs/intro/tutorial05.txt\n+++ b/docs/intro/tutorial05.txt\n@@ -387,7 +387,7 @@ With that ready, we can ask the client to do some work for us::\n     >>> response.status_code\n     200\n     >>> response.content\n-    b'\\n    <ul>\\n    \\n        <li><a href=\"/polls/1/\">What&#39;s up?</a></li>\\n    \\n    </ul>\\n\\n'\n+    b'\\n    <ul>\\n    \\n        <li><a href=\"/polls/1/\">What&#x27;s up?</a></li>\\n    \\n    </ul>\\n\\n'\n     >>> response.context['latest_question_list']\n     <QuerySet [<Question: What's up?>]>\n \ndiff --git a/docs/ref/templates/builtins.txt b/docs/ref/templates/builtins.txt\nindex 9509377a24..cd5476fd6f 100644\n--- a/docs/ref/templates/builtins.txt\n+++ b/docs/ref/templates/builtins.txt\n@@ -1603,7 +1603,7 @@ Escapes a string's HTML. Specifically, it makes these replacements:\n \n * ``<`` is converted to ``&lt;``\n * ``>`` is converted to ``&gt;``\n-* ``'`` (single quote) is converted to ``&#39;``\n+* ``'`` (single quote) is converted to ``&#x27;``\n * ``\"`` (double quote) is converted to ``&quot;``\n * ``&`` is converted to ``&amp;``\n \ndiff --git a/docs/ref/templates/language.txt b/docs/ref/templates/language.txt\nindex 1287f012c2..33687fc49d 100644\n--- a/docs/ref/templates/language.txt\n+++ b/docs/ref/templates/language.txt\n@@ -492,7 +492,7 @@ escaped:\n \n * ``<`` is converted to ``&lt;``\n * ``>`` is converted to ``&gt;``\n-* ``'`` (single quote) is converted to ``&#39;``\n+* ``'`` (single quote) is converted to ``&#x27;``\n * ``\"`` (double quote) is converted to ``&quot;``\n * ``&`` is converted to ``&amp;``\n \ndiff --git a/docs/releases/3.0.txt b/docs/releases/3.0.txt\nindex b279f9a451..1a33f58312 100644\n--- a/docs/releases/3.0.txt\n+++ b/docs/releases/3.0.txt\n@@ -348,6 +348,10 @@ Miscellaneous\n   the session and :func:`django.contrib.auth.logout` no longer preserves the\n   session's language after logout.\n \n+* :func:`django.utils.html.escape` now uses :func:`html.escape` from the\n+  standard library, so single quotes are escaped as ``&#x27;`` rather than\n+  ``&#39;``.\n+\n .. _deprecated-features-3.0:\n \n Features deprecated in 3.0\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

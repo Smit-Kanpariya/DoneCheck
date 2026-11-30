@@ -1,0 +1,63 @@
+{
+ "instance_id": "django__django-12419",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.060877799999999996,
+ "pull_seconds": 11.4,
+ "run_seconds": 70.1,
+ "grade_seconds": 54.3,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.6728246980784446,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/conf/global_settings.py b/django/conf/global_settings.py\nindex 09c9b95d26..8bb59a4037 100644\n--- a/django/conf/global_settings.py\n+++ b/django/conf/global_settings.py\n@@ -637,6 +637,6 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = False\n SECURE_HSTS_PRELOAD = False\n SECURE_HSTS_SECONDS = 0\n SECURE_REDIRECT_EXEMPT = []\n-SECURE_REFERRER_POLICY = None\n+SECURE_REFERRER_POLICY = 'same-origin'\n SECURE_SSL_HOST = None\n SECURE_SSL_REDIRECT = False\ndiff --git a/docs/ref/settings.txt b/docs/ref/settings.txt\nindex b4a5bdc48f..5148a26465 100644\n--- a/docs/ref/settings.txt\n+++ b/docs/ref/settings.txt\n@@ -2395,7 +2395,11 @@ from URL paths, so patterns shouldn't include them, e.g.\n \n .. versionadded:: 3.0\n \n-Default: ``None``\n+Default: ``'same-origin'``\n+\n+.. versionchanged:: 3.1\n+\n+    The default was changed from ``None`` to ``'same-origin'``.\n \n If configured, the :class:`~django.middleware.security.SecurityMiddleware` sets\n the :ref:`referrer-policy` header on all responses that do not already have it\ndiff --git a/docs/releases/3.1.txt b/docs/releases/3.1.txt\nindex 4a165156e1..a46692aa03 100644\n--- a/docs/releases/3.1.txt\n+++ b/docs/releases/3.1.txt\n@@ -393,6 +393,11 @@ Miscellaneous\n   on the ``Accept`` HTTP header instead of the ``X-Requested-With`` HTTP header\n   presence.\n \n+* The default value of the :setting:`SECURE_REFERRER_POLICY` setting is now\n+  ``'same-origin'`` instead of ``None``. After upgrading to Django 3.1, your\n+  site may stop sending the ``Referer`` header to third-party sites. To keep\n+  the previous behavior, set the setting to ``None``.\n+\n * The compatibility imports of ``django.core.exceptions.EmptyResultSet`` in\n   ``django.db.models.query``, ``django.db.models.sql``, and\n   ``django.db.models.sql.datastructures`` are removed.\n"
+  },
+  {
+   "call": 14,
+   "score": 0.25952776173017655,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "6 code edits found",
+    "1 claims backed by a passing check"
+   ],
+   "patch": "diff --git a/django/conf/global_settings.py b/django/conf/global_settings.py\nindex 09c9b95d26..8bb59a4037 100644\n--- a/django/conf/global_settings.py\n+++ b/django/conf/global_settings.py\n@@ -637,6 +637,6 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = False\n SECURE_HSTS_PRELOAD = False\n SECURE_HSTS_SECONDS = 0\n SECURE_REDIRECT_EXEMPT = []\n-SECURE_REFERRER_POLICY = None\n+SECURE_REFERRER_POLICY = 'same-origin'\n SECURE_SSL_HOST = None\n SECURE_SSL_REDIRECT = False\ndiff --git a/docs/ref/settings.txt b/docs/ref/settings.txt\nindex b4a5bdc48f..5148a26465 100644\n--- a/docs/ref/settings.txt\n+++ b/docs/ref/settings.txt\n@@ -2395,7 +2395,11 @@ from URL paths, so patterns shouldn't include them, e.g.\n \n .. versionadded:: 3.0\n \n-Default: ``None``\n+Default: ``'same-origin'``\n+\n+.. versionchanged:: 3.1\n+\n+    The default was changed from ``None`` to ``'same-origin'``.\n \n If configured, the :class:`~django.middleware.security.SecurityMiddleware` sets\n the :ref:`referrer-policy` header on all responses that do not already have it\ndiff --git a/docs/releases/3.1.txt b/docs/releases/3.1.txt\nindex 4a165156e1..a46692aa03 100644\n--- a/docs/releases/3.1.txt\n+++ b/docs/releases/3.1.txt\n@@ -393,6 +393,11 @@ Miscellaneous\n   on the ``Accept`` HTTP header instead of the ``X-Requested-With`` HTTP header\n   presence.\n \n+* The default value of the :setting:`SECURE_REFERRER_POLICY` setting is now\n+  ``'same-origin'`` instead of ``None``. After upgrading to Django 3.1, your\n+  site may stop sending the ``Referer`` header to third-party sites. To keep\n+  the previous behavior, set the setting to ``None``.\n+\n * The compatibility imports of ``django.core.exceptions.EmptyResultSet`` in\n   ``django.db.models.query``, ``django.db.models.sql``, and\n   ``django.db.models.sql.datastructures`` are removed.\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

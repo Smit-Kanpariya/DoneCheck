@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-17318",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.040565000000000004,
+ "pull_seconds": 4.4,
+ "run_seconds": 28.2,
+ "grade_seconds": 60.5,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.3973540672455094,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/simplify/sqrtdenest.py b/sympy/simplify/sqrtdenest.py\nindex f0b7653ea8..5c2757d903 100644\n--- a/sympy/simplify/sqrtdenest.py\n+++ b/sympy/simplify/sqrtdenest.py\n@@ -157,7 +157,11 @@ def _sqrt_match(p):\n     elif p.is_Add:\n         pargs = sorted(p.args, key=default_sort_key)\n         if all((x**2).is_Rational for x in pargs):\n-            r, b, a = split_surds(p)\n+            try:\n+                r, b, a = split_surds(p)\n+            except IndexError:\n+                # no surds to split; cannot be denested\n+                return []\n             res = a, b, r\n             return list(res)\n         # to make the process canonical, the argument is included in the tuple\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

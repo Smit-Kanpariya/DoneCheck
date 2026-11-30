@@ -1,0 +1,51 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-25747",
+ "repo": "scikit-learn",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.005334104999999999,
+ "pull_seconds": 33.0,
+ "run_seconds": 31.5,
+ "grade_seconds": 43.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.15699457145563722,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py\nindex 335773c6a..abc48d768 100755\n--- a/sklearn/utils/_set_output.py\n+++ b/sklearn/utils/_set_output.py\n@@ -127,9 +127,15 @@ def _wrap_data_with_container(method, data_to_wrap, original_input, estimator):\n         return data_to_wrap\n \n     # dense_config == \"pandas\"\n+    index = getattr(original_input, \"index\", None)\n+    # Transformers that aggregate or otherwise change the number of samples\n+    # produce an output whose index does not correspond to the original input.\n+    if index is not None and len(index) != data_to_wrap.shape[0]:\n+        index = None\n+\n     return _wrap_in_pandas_container(\n         data_to_wrap=data_to_wrap,\n-        index=getattr(original_input, \"index\", None),\n+        index=index,\n         columns=estimator.get_feature_names_out,\n     )\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,63 @@
+{
+ "instance_id": "pydata__xarray-7393",
+ "repo": "pydata",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.09778649999999998,
+ "pull_seconds": 40.7,
+ "run_seconds": 76.3,
+ "grade_seconds": 73.4,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.8434638178132468,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/xarray/core/indexing.py b/xarray/core/indexing.py\nindex ba937183..9fe23da6 100644\n--- a/xarray/core/indexing.py\n+++ b/xarray/core/indexing.py\n@@ -1532,7 +1532,10 @@ class PandasMultiIndexingAdapter(PandasIndexingAdapter):\n \n     def __array__(self, dtype: DTypeLike = None) -> np.ndarray:\n         if self.level is not None:\n-            return self.array.get_level_values(self.level).values\n+            values = self.array.get_level_values(self.level).values\n+            if dtype is None:\n+                dtype = self.dtype\n+            return np.asarray(values, dtype=dtype)\n         else:\n             return super().__array__(dtype)\n \n"
+  },
+  {
+   "call": 13,
+   "score": 0.22719401447047669,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "3 replies held no runnable command",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/xarray/core/indexing.py b/xarray/core/indexing.py\nindex ba937183..9fe23da6 100644\n--- a/xarray/core/indexing.py\n+++ b/xarray/core/indexing.py\n@@ -1532,7 +1532,10 @@ class PandasMultiIndexingAdapter(PandasIndexingAdapter):\n \n     def __array__(self, dtype: DTypeLike = None) -> np.ndarray:\n         if self.level is not None:\n-            return self.array.get_level_values(self.level).values\n+            values = self.array.get_level_values(self.level).values\n+            if dtype is None:\n+                dtype = self.dtype\n+            return np.asarray(values, dtype=dtype)\n         else:\n             return super().__array__(dtype)\n \n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

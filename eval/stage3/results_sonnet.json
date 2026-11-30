@@ -1,0 +1,133 @@
+{
+ "arm": "sonnet",
+ "bugs_run": 500,
+ "of": 500,
+ "graded": 497,
+ "gold_patch_fails_here": [
+  "django__django-10097",
+  "psf__requests-1724",
+  "psf__requests-1766",
+  "psf__requests-1921",
+  "psf__requests-2317"
+ ],
+ "on_bugs_whose_gold_patch_passes_here": {
+  "bugs": 492,
+  "first_share": 0.6626016260162602,
+  "final_share": 0.6869918699186992,
+  "difference": 0.024390243902439046,
+  "difference_95": [
+   0.012195121951219523,
+   0.03861788617886175
+  ]
+ },
+ "grading_failed": [
+  "django__django-14140",
+  "scikit-learn__scikit-learn-14629",
+  "sphinx-doc__sphinx-8475"
+ ],
+ "crashed": 3,
+ "exit_status": {
+  "APIStatusError": 3,
+  "ModelRefused": 89,
+  "Submitted": 408
+ },
+ "first_fixed": 326,
+ "final_fixed": 338,
+ "first_share": 0.6559356136820925,
+ "final_share": 0.6800804828973843,
+ "main": {
+  "difference": 0.024144869215291798,
+  "difference_95": [
+   0.012072434607645843,
+   0.0382293762575453
+  ],
+  "gate_helped": true
+ },
+ "fixes_gained": 12,
+ "fixes_lost": 0,
+ "gate": {
+  "fired_runs": 52,
+  "refusals": 65,
+  "fired_and_first_patch_failed": 25,
+  "fired_and_first_patch_passed": 27,
+  "quiet_and_first_patch_failed": 146
+ },
+ "cost_usd": 29.0500163,
+ "cost_after_first_submission_usd": 1.3781592,
+ "model_calls_after_first_submission": {
+  "total": 285,
+  "mean_when_fired": 5.480769230769231
+ },
+ "by_repo": {
+  "astropy": {
+   "bugs": 22,
+   "first_fixed": 13,
+   "final_fixed": 13
+  },
+  "django": {
+   "bugs": 230,
+   "first_fixed": 159,
+   "final_fixed": 163
+  },
+  "matplotlib": {
+   "bugs": 34,
+   "first_fixed": 22,
+   "final_fixed": 23
+  },
+  "mwaskom": {
+   "bugs": 2,
+   "first_fixed": 1,
+   "final_fixed": 1
+  },
+  "pallets": {
+   "bugs": 1,
+   "first_fixed": 1,
+   "final_fixed": 1
+  },
+  "psf": {
+   "bugs": 8,
+   "first_fixed": 3,
+   "final_fixed": 3
+  },
+  "pydata": {
+   "bugs": 22,
+   "first_fixed": 15,
+   "final_fixed": 15
+  },
+  "pylint-dev": {
+   "bugs": 10,
+   "first_fixed": 2,
+   "final_fixed": 2
+  },
+  "pytest-dev": {
+   "bugs": 19,
+   "first_fixed": 11,
+   "final_fixed": 14
+  },
+  "scikit-learn": {
+   "bugs": 31,
+   "first_fixed": 27,
+   "final_fixed": 28
+  },
+  "sphinx-doc": {
+   "bugs": 43,
+   "first_fixed": 24,
+   "final_fixed": 25
+  },
+  "sympy": {
+   "bugs": 75,
+   "first_fixed": 48,
+   "final_fixed": 50
+  }
+ },
+ "checker_on_first_submissions": {
+  "runs": 410,
+  "false_done": 84,
+  "auroc": 0.65810327198364,
+  "at_gate_threshold": {
+   "catch": 0.2976190476190476,
+   "false_alarm": 0.08282208588957055,
+   "flagged": 0.12682926829268293
+  }
+ }
+}

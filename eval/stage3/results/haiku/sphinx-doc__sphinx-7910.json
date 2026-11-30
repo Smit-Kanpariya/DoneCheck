@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-7910",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.002759045,
+ "pull_seconds": 2.8,
+ "run_seconds": 17.8,
+ "grade_seconds": 40.0,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.4897709296677296,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/sphinx/ext/napoleon/__init__.py b/sphinx/ext/napoleon/__init__.py\nindex 10b1ff3a3..2e4618cf5 100644\n--- a/sphinx/ext/napoleon/__init__.py\n+++ b/sphinx/ext/napoleon/__init__.py\n@@ -430,15 +430,15 @@ def _skip_member(app: Sphinx, what: str, name: str, obj: Any,\n             cls_path, _, _ = qualname.rpartition('.')\n             if cls_path:\n                 try:\n-                    if '.' in cls_path:\n-                        import importlib\n-                        import functools\n-\n-                        mod = importlib.import_module(obj.__module__)\n-                        mod_path = cls_path.split('.')\n-                        cls = functools.reduce(getattr, mod_path, mod)\n-                    else:\n-                        cls = obj.__globals__[cls_path]\n+                    import importlib\n+                    import functools\n+\n+                    # Resolve the owner class via the object's module rather\n+                    # than ``obj.__globals__``: a decorated method (e.g. one\n+                    # wrapped with functools.wraps) has the decorator's globals.\n+                    mod = importlib.import_module(obj.__module__)\n+                    mod_path = cls_path.split('.')\n+                    cls = functools.reduce(getattr, mod_path, mod)\n                 except Exception:\n                     cls_is_owner = False\n                 else:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-15599",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.060759099999999996,
+ "pull_seconds": 3.5,
+ "run_seconds": 35.9,
+ "grade_seconds": 55.0,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.3141351641647735,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/core/mod.py b/sympy/core/mod.py\nindex eae25630c..d3a462d3a 100644\n--- a/sympy/core/mod.py\n+++ b/sympy/core/mod.py\n@@ -123,9 +123,13 @@ def doit(p, q):\n             for arg in p.args:\n                 both_l[isinstance(arg, cls)].append(arg)\n \n-            if mod_l and all(inner.args[1] == q for inner in mod_l):\n+            was = non_mod_l[:]\n+            non_mod_l = [cls(x, q) for x in non_mod_l]\n+            changed = (p.is_integer and q.is_integer and\n+                any(not isinstance(j, cls) and j != w\n+                    for j, w in zip(non_mod_l, was)))\n+            if changed or mod_l and all(inner.args[1] == q for inner in mod_l):\n                 # finding distributive term\n-                non_mod_l = [cls(x, q) for x in non_mod_l]\n                 mod = []\n                 non_mod = []\n                 for j in non_mod_l:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

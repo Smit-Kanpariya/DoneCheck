@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-6197",
+ "repo": "pytest-dev",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.038522520000000005,
+ "pull_seconds": 2052.8,
+ "run_seconds": 1328.5,
+ "grade_seconds": 48.9,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.14980676883772823,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/src/_pytest/main.py b/src/_pytest/main.py\nindex 3c205027d..fbd219254 100644\n--- a/src/_pytest/main.py\n+++ b/src/_pytest/main.py\n@@ -527,6 +527,11 @@ class Session(nodes.FSCollector):\n             for path in argpath.visit(\n                 fil=self._visit_filter, rec=self._recurse, bf=True, sort=True\n             ):\n+                # A bare __init__.py must not by itself cause its package to be\n+                # collected/imported; packages are collected when they contain\n+                # other visited files.\n+                if path.basename == \"__init__.py\":\n+                    continue\n                 dirpath = path.dirpath()\n                 if dirpath not in seen_dirs:\n                     # Collect packages first.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

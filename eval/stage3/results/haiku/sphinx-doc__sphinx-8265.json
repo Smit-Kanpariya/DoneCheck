@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8265",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.005511340000000001,
+ "pull_seconds": 3.0,
+ "run_seconds": 45.7,
+ "grade_seconds": 42.3,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.5871192388752291,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py\nindex 9bafff11c..dfb7392d3 100644\n--- a/sphinx/pycode/ast.py\n+++ b/sphinx/pycode/ast.py\n@@ -166,14 +166,28 @@ class _UnparseVisitor(ast.NodeVisitor):\n         return \"{\" + \", \".join(self.visit(e) for e in node.elts) + \"}\"\n \n     def visit_Subscript(self, node: ast.Subscript) -> str:\n-        return \"%s[%s]\" % (self.visit(node.value), self.visit(node.slice))\n+        def is_simple_tuple(value: ast.AST) -> bool:\n+            return (\n+                isinstance(value, ast.Tuple) and\n+                bool(value.elts) and\n+                not any(isinstance(elt, ast.Starred) for elt in value.elts)\n+            )\n+\n+        slice_node = node.slice\n+        if sys.version_info < (3, 9) and isinstance(slice_node, ast.Index):\n+            slice_node = slice_node.value  # type: ignore\n+\n+        if is_simple_tuple(slice_node):\n+            elts = \", \".join(self.visit(e) for e in slice_node.elts)  # type: ignore\n+            return \"%s[%s]\" % (self.visit(node.value), elts)\n+        return \"%s[%s]\" % (self.visit(node.value), self.visit(slice_node))\n \n     def visit_UnaryOp(self, node: ast.UnaryOp) -> str:\n         return \"%s %s\" % (self.visit(node.op), self.visit(node.operand))\n \n     def visit_Tuple(self, node: ast.Tuple) -> str:\n         if node.elts:\n-            return \", \".join(self.visit(e) for e in node.elts)\n+            return \"(\" + \", \".join(self.visit(e) for e in node.elts) + \")\"\n         else:\n             return \"()\"\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-11163",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.00102171,
+ "pull_seconds": 4.0,
+ "run_seconds": 11.8,
+ "grade_seconds": 59.2,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.47874076173987834,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/forms/models.py b/django/forms/models.py\nindex d157c291ef..fadac848d0 100644\n--- a/django/forms/models.py\n+++ b/django/forms/models.py\n@@ -83,7 +83,7 @@ def model_to_dict(instance, fields=None, exclude=None):\n     for f in chain(opts.concrete_fields, opts.private_fields, opts.many_to_many):\n         if not getattr(f, 'editable', False):\n             continue\n-        if fields and f.name not in fields:\n+        if fields is not None and f.name not in fields:\n             continue\n         if exclude and f.name in exclude:\n             continue\n@@ -431,7 +431,7 @@ class BaseModelForm(BaseForm):\n         for f in chain(opts.many_to_many, opts.private_fields):\n             if not hasattr(f, 'save_form_data'):\n                 continue\n-            if fields and f.name not in fields:\n+            if fields is not None and f.name not in fields:\n                 continue\n             if exclude and f.name in exclude:\n                 continue\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

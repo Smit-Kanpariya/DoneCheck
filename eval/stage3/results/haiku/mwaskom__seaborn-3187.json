@@ -1,0 +1,51 @@
+{
+ "instance_id": "mwaskom__seaborn-3187",
+ "repo": "mwaskom",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0025092400000000003,
+ "pull_seconds": 1528.7,
+ "run_seconds": 23.9,
+ "grade_seconds": 132.3,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.13364654763971945,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/seaborn/_core/scales.py b/seaborn/_core/scales.py\nindex 55874bf2..c91f6fdc 100644\n--- a/seaborn/_core/scales.py\n+++ b/seaborn/_core/scales.py\n@@ -378,6 +378,14 @@ class ContinuousBase(Scale):\n             axis.set_view_interval(vmin, vmax)\n             locs = axis.major.locator()\n             locs = locs[(vmin <= locs) & (locs <= vmax)]\n+            # Avoid having an offset / scientific notation in a legend\n+            # as we don't represent that anywhere so it ends up incorrect.\n+            # This could become an option (e.g. Continuous.label(offset=True))\n+            # in which case we would need to figure out how to show it.\n+            if hasattr(axis.major.formatter, \"set_useOffset\"):\n+                axis.major.formatter.set_useOffset(False)\n+            if hasattr(axis.major.formatter, \"set_scientific\"):\n+                axis.major.formatter.set_scientific(False)\n             labels = axis.major.formatter.format_ticks(locs)\n             new._legend = list(locs), list(labels)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

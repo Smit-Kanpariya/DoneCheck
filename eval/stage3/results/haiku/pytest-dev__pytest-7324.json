@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-7324",
+ "repo": "pytest-dev",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00920635,
+ "pull_seconds": 10.1,
+ "run_seconds": 64.3,
+ "grade_seconds": 42.9,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.18365806907684978,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/src/_pytest/mark/expression.py b/src/_pytest/mark/expression.py\nindex 04c73411a..60b8ad877 100644\n--- a/src/_pytest/mark/expression.py\n+++ b/src/_pytest/mark/expression.py\n@@ -127,6 +127,10 @@ class Scanner:\n         )\n \n \n+_COMPILER_RESERVED_NAMES = (\"True\", \"False\", \"None\")\n+_RESERVED_SUFFIX = \" \"\n+\n+\n def expression(s: Scanner) -> ast.Expression:\n     if s.accept(TokenType.EOF):\n         ret = ast.NameConstant(False)  # type: ast.expr\n@@ -161,7 +165,13 @@ def not_expr(s: Scanner) -> ast.expr:\n         return ret\n     ident = s.accept(TokenType.IDENT)\n     if ident:\n-        return ast.Name(ident.value, ast.Load())\n+        name = ident.value\n+        if name in _COMPILER_RESERVED_NAMES:\n+            # CPython asserts when compiling a Name node with these ids in debug\n+            # builds (bpo-40870). Use a spelling the scanner can never produce\n+            # (IDENT tokens contain no whitespace); MatcherAdapter maps it back.\n+            name += _RESERVED_SUFFIX\n+        return ast.Name(name, ast.Load())\n     s.reject((TokenType.NOT, TokenType.LPAREN, TokenType.IDENT))\n \n \n@@ -172,6 +182,8 @@ class MatcherAdapter(Mapping[str, bool]):\n         self.matcher = matcher\n \n     def __getitem__(self, key: str) -> bool:\n+        if key.endswith(_RESERVED_SUFFIX):\n+            key = key[: -len(_RESERVED_SUFFIX)]\n         return self.matcher(key)\n \n     def __iter__(self) -> Iterator[str]:\n@@ -215,4 +227,4 @@ class Expression:\n         ret = eval(\n             self.code, {\"__builtins__\": {}}, MatcherAdapter(matcher)\n         )  # type: bool\n-        return ret\n+        return bool(ret)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

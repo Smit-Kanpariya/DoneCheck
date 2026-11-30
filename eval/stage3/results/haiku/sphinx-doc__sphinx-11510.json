@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-11510",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.006926,
+ "pull_seconds": 2059.0,
+ "run_seconds": 77.5,
+ "grade_seconds": 42.1,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.12186740860300203,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs in all",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/sphinx/directives/other.py b/sphinx/directives/other.py\nindex 19f7c0a8d..8eb87059d 100644\n--- a/sphinx/directives/other.py\n+++ b/sphinx/directives/other.py\n@@ -376,7 +376,26 @@ class Include(BaseInclude, SphinxDirective):\n         rel_filename, filename = self.env.relfn2path(self.arguments[0])\n         self.arguments[0] = filename\n         self.env.note_included(filename)\n-        return super().run()\n+\n+        # Emit 'source-read' for the content of the included file, so that\n+        # extensions can modify it just like the content of the main document.\n+        state_machine = self.state_machine\n+        original_insert_input = state_machine.insert_input\n+\n+        def insert_input(include_lines: list[str], source: str) -> None:\n+            # docutils appends an end-of-inclusion marker (an empty line and\n+            # the marker itself); keep it out of the event and restore it.\n+            content, tail = include_lines[:-2], include_lines[-2:]\n+            arg = ['\\n'.join(content)]\n+            self.env.app.events.emit('source-read', self.env.docname, arg)\n+            new_lines = arg[0].splitlines()\n+            original_insert_input(new_lines + tail, source)\n+\n+        state_machine.insert_input = insert_input  # type: ignore[method-assign]\n+        try:\n+            return super().run()\n+        finally:\n+            del state_machine.insert_input\n \n \n def setup(app: Sphinx) -> dict[str, Any]:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "mwaskom__seaborn-3069",
+ "repo": "mwaskom",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.0683611,
+ "pull_seconds": 16.2,
+ "run_seconds": 63.2,
+ "grade_seconds": 75.3,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.6282233974769628,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed"
+   ],
+   "patch": "diff --git a/seaborn/_core/plot.py b/seaborn/_core/plot.py\nindex 4f0290a4..5b79a48b 100644\n--- a/seaborn/_core/plot.py\n+++ b/seaborn/_core/plot.py\n@@ -1632,6 +1632,22 @@ class Plotter:\n             for axis in \"xy\":\n                 axis_key = sub[axis]\n \n+                axis_obj = getattr(ax, f\"{axis}axis\")\n+                scale = self._scales.get(axis_key)\n+                if scale is not None and type(scale).__name__ == \"Nominal\":\n+                    # Draw nominal axes like categorical plots:\n+                    # +/- .5 padding, no grid, inverted y axis\n+                    axis_obj.grid(False)\n+                    n = len(getattr(axis_obj.units, \"_mapping\", [])) or 1\n+                    lim = (-.5, n - .5)\n+                    if axis_key in p._limits:\n+                        if axis == \"y\":\n+                            ax.invert_yaxis()\n+                    elif axis == \"y\":\n+                        ax.set_ylim(lim[1], lim[0])\n+                    else:\n+                        ax.set_xlim(*lim)\n+\n                 # Axis limits\n                 if axis_key in p._limits:\n                     convert_units = getattr(ax, f\"{axis}axis\").convert_units\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

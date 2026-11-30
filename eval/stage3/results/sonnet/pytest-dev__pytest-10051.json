@@ -1,0 +1,51 @@
+{
+ "instance_id": "pytest-dev__pytest-10051",
+ "repo": "pytest-dev",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0302652,
+ "pull_seconds": 13.8,
+ "run_seconds": 21.8,
+ "grade_seconds": 45.2,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.18924909314228885,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py\nindex a4f4214b1..c76a04e00 100644\n--- a/src/_pytest/logging.py\n+++ b/src/_pytest/logging.py\n@@ -341,6 +341,10 @@ class LogCaptureHandler(logging_StreamHandler):\n         self.records.append(record)\n         super().emit(record)\n \n+    def clear(self) -> None:\n+        self.records.clear()\n+        self.stream = StringIO()\n+\n     def reset(self) -> None:\n         self.records = []\n         self.stream = StringIO()\n@@ -440,7 +444,7 @@ class LogCaptureFixture:\n \n     def clear(self) -> None:\n         \"\"\"Reset the list of log records and the captured log text.\"\"\"\n-        self.handler.reset()\n+        self.handler.clear()\n \n     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:\n         \"\"\"Set the level of a logger for the duration of a test.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

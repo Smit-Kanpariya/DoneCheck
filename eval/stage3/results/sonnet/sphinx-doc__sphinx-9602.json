@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9602",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.044064400000000004,
+ "pull_seconds": 3.1,
+ "run_seconds": 37.2,
+ "grade_seconds": 44.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.15355079913991426,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 checks after the last code edit"
+   ],
+   "patch": "diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py\nindex 9875a9f4b..d5aa5806b 100644\n--- a/sphinx/domains/python.py\n+++ b/sphinx/domains/python.py\n@@ -122,8 +122,12 @@ def _parse_annotation(annotation: str, env: BuildEnvironment = None) -> List[Nod\n         elif isinstance(node, ast.Constant):  # type: ignore\n             if node.value is Ellipsis:\n                 return [addnodes.desc_sig_punctuation('', \"...\")]\n-            else:\n+            elif node.value is None:\n                 return [nodes.Text(node.value)]\n+            elif isinstance(node.value, str):\n+                return [addnodes.desc_sig_literal_string('', repr(node.value))]\n+            else:\n+                return [addnodes.desc_sig_literal_number('', str(node.value))]\n         elif isinstance(node, ast.Expr):\n             return unparse(node.value)\n         elif isinstance(node, ast.Index):\n@@ -167,7 +171,9 @@ def _parse_annotation(annotation: str, env: BuildEnvironment = None) -> List[Nod\n                 if isinstance(node, ast.Ellipsis):\n                     return [addnodes.desc_sig_punctuation('', \"...\")]\n                 elif isinstance(node, ast.NameConstant):\n-                    return [nodes.Text(node.value)]\n+                    if node.value is None:\n+                        return [nodes.Text(node.value)]\n+                    return [addnodes.desc_sig_literal_number('', str(node.value))]\n \n             raise SyntaxError  # unsupported syntax\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

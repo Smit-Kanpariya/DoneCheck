@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13974",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0566489,
+ "pull_seconds": 11.0,
+ "run_seconds": 31.5,
+ "grade_seconds": 40.2,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.40933713491697626,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/physics/quantum/tensorproduct.py b/sympy/physics/quantum/tensorproduct.py\nindex 9dd10d219..3bfa77034 100644\n--- a/sympy/physics/quantum/tensorproduct.py\n+++ b/sympy/physics/quantum/tensorproduct.py\n@@ -268,6 +268,22 @@ def _eval_trace(self, **kwargs):\n                          for idx, value in enumerate(exp.args)])\n \n \n+def tensor_product_simp_Pow(e):\n+    \"\"\"Evaluate an integer power of a TensorProduct factor-wise.\"\"\"\n+    if (isinstance(e, Pow) and isinstance(e.base, TensorProduct)\n+            and e.exp.is_integer):\n+        return TensorProduct(*[arg**e.exp for arg in e.base.args])\n+    return e\n+\n+\n+def tensor_product_simp_Pow(e):\n+    \"\"\"Evaluate an integer power of a TensorProduct factor-wise.\"\"\"\n+    if (isinstance(e, Pow) and isinstance(e.base, TensorProduct)\n+            and e.exp.is_integer):\n+        return TensorProduct(*[arg**e.exp for arg in e.base.args])\n+    return e\n+\n+\n def tensor_product_simp_Mul(e):\n     \"\"\"Simplify a Mul with TensorProducts.\n \n@@ -315,9 +331,12 @@ def tensor_product_simp_Mul(e):\n     if not isinstance(e, Mul):\n         return e\n     c_part, nc_part = e.args_cnc()\n+    nc_part = [tensor_product_simp_Pow(a) for a in nc_part]\n     n_nc = len(nc_part)\n-    if n_nc == 0 or n_nc == 1:\n+    if n_nc == 0:\n         return e\n+    elif n_nc == 1:\n+        return Mul(*c_part) * nc_part[0]\n     elif e.has(TensorProduct):\n         current = nc_part[0]\n         if not isinstance(current, TensorProduct):\n@@ -382,7 +401,7 @@ def tensor_product_simp(e, **hints):\n     if isinstance(e, Add):\n         return Add(*[tensor_product_simp(arg) for arg in e.args])\n     elif isinstance(e, Pow):\n-        return tensor_product_simp(e.base) ** e.exp\n+        return tensor_product_simp_Pow(tensor_product_simp(e.base) ** e.exp)\n     elif isinstance(e, Mul):\n         return tensor_product_simp_Mul(e)\n     elif isinstance(e, Commutator):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

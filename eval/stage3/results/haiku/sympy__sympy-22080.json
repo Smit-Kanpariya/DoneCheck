@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-22080",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.01278922,
+ "pull_seconds": 5.1,
+ "run_seconds": 92.6,
+ "grade_seconds": 46.9,
+ "submissions": [
+  {
+   "call": 14,
+   "score": 0.20873217817109502,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all",
+    "7 checks (tests or scripts) in all"
+   ],
+   "patch": "diff --git a/sympy/printing/codeprinter.py b/sympy/printing/codeprinter.py\nindex ba0e746f5d..dbf88296bc 100644\n--- a/sympy/printing/codeprinter.py\n+++ b/sympy/printing/codeprinter.py\n@@ -9,7 +9,7 @@\n from sympy.core.mul import _keep_coeff\n from sympy.core.symbol import Symbol\n from sympy.printing.str import StrPrinter\n-from sympy.printing.precedence import precedence\n+from sympy.printing.precedence import precedence, PRECEDENCE\n \n \n class requires:\n@@ -459,6 +459,9 @@ def _print_Mul(self, expr):\n         if c < 0:\n             expr = _keep_coeff(-c, e)\n             sign = \"-\"\n+            # The sign binds tighter than e.g. ``%``, so the operand must be\n+            # parenthesized according to its own precedence.\n+            prec = min(precedence(expr), PRECEDENCE[\"Mul\"])\n         else:\n             sign = \"\"\n \ndiff --git a/sympy/printing/precedence.py b/sympy/printing/precedence.py\nindex 47ff463faf..9a2c9c21d9 100644\n--- a/sympy/printing/precedence.py\n+++ b/sympy/printing/precedence.py\n@@ -48,6 +48,7 @@\n     \"KroneckerProduct\": PRECEDENCE[\"Mul\"],\n     \"Equality\": PRECEDENCE[\"Mul\"],\n     \"Unequality\": PRECEDENCE[\"Mul\"],\n+    \"Mod\": PRECEDENCE[\"Mul\"],\n }\n \n # Sometimes it's not enough to assign a fixed precedence value to a\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

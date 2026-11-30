@@ -1,0 +1,51 @@
+{
+ "instance_id": "pydata__xarray-4075",
+ "repo": "pydata",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00174702,
+ "pull_seconds": 41.1,
+ "run_seconds": 16.4,
+ "grade_seconds": 50.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3108507158657116,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last repository test run: none",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/xarray/core/weighted.py b/xarray/core/weighted.py\nindex 996d2e4c..072dd3ad 100644\n--- a/xarray/core/weighted.py\n+++ b/xarray/core/weighted.py\n@@ -106,6 +106,9 @@ class Weighted:\n                 \"Missing values can be replaced by `weights.fillna(0)`.\"\n             )\n \n+        if weights.dtype == bool:\n+            weights = weights.astype(int)\n+\n         self.obj = obj\n         self.weights = weights\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

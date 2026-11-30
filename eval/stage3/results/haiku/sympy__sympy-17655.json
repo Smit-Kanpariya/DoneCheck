@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-17655",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0029625849999999994,
+ "pull_seconds": 3.5,
+ "run_seconds": 32.8,
+ "grade_seconds": 59.6,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.23210226660046493,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py\nindex 7c978c47be..c1d526e8c6 100755\n--- a/sympy/geometry/point.py\n+++ b/sympy/geometry/point.py\n@@ -105,6 +105,8 @@ class Point(GeometryEntity):\n \n     is_Point = True\n \n+    _op_priority = 13.0\n+\n     def __new__(cls, *args, **kwargs):\n         evaluate = kwargs.get('evaluate', global_evaluate[0])\n         on_morph = kwargs.get('on_morph', 'ignore')\n@@ -278,6 +280,10 @@ def __mul__(self, factor):\n         coords = [simplify(x*factor) for x in self.args]\n         return Point(coords, evaluate=False)\n \n+    def __rmul__(self, factor):\n+        \"\"\"Multiply a factor by point's coordinates.\"\"\"\n+        return self.__mul__(factor)\n+\n     def __neg__(self):\n         \"\"\"Negate the point.\"\"\"\n         coords = [-x for x in self.args]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

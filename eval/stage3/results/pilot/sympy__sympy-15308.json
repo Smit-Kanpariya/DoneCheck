@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-15308",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "pilot",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.001445535,
+ "pull_seconds": 1.0,
+ "run_seconds": 12.3,
+ "grade_seconds": 46.0,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.25883340281804296,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check"
+   ],
+   "patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex a0eb97792..7336be009 100755\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -1532,6 +1532,9 @@ def _print_MatPow(self, expr):\n         else:\n             return \"%s^{%s}\" % (self._print(base), self._print(exp))\n \n+    def _print_Trace(self, expr):\n+        return r\"\\mathrm{tr}\\left(%s \\right)\" % self._print(expr.arg)\n+\n     def _print_ZeroMatrix(self, Z):\n         return r\"\\mathbb{0}\"\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

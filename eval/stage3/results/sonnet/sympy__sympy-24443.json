@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-24443",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.04894060000000001,
+ "pull_seconds": 3.5,
+ "run_seconds": 35.2,
+ "grade_seconds": 40.0,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.28247034881622474,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 repository test runs after the last code edit",
+    "2 replies held no runnable command"
+   ],
+   "patch": "diff --git a/sympy/combinatorics/homomorphisms.py b/sympy/combinatorics/homomorphisms.py\nindex bb7bdf32ba..8fac050bf3 100644\n--- a/sympy/combinatorics/homomorphisms.py\n+++ b/sympy/combinatorics/homomorphisms.py\n@@ -313,6 +313,7 @@ def _check_homomorphism(domain, codomain, images):\n     else:\n         gens = domain.presentation().generators\n         rels = domain.presentation().relators\n+        symbols = [g.array_form[0][0] for g in gens]\n     identity = codomain.identity\n \n     def _image(r):\n@@ -320,29 +321,15 @@ def _image(r):\n             return identity\n         else:\n             w = identity\n-            r_arr = r.array_form\n-            i = 0\n-            j = 0\n-            # i is the index for r and j is for\n-            # r_arr. r_arr[j] is the tuple (sym, p)\n-            # where sym is the generator symbol\n-            # and p is the power to which it is\n-            # raised while r[i] is a generator\n-            # (not just its symbol) or the inverse of\n-            # a generator - hence the need for\n-            # both indices\n-            while i < len(r):\n-                power = r_arr[j][1]\n-                if isinstance(domain, PermutationGroup) and r[i] in gens:\n-                    s = domain.generators[gens.index(r[i])]\n+            for sym, power in r.array_form:\n+                if isinstance(domain, PermutationGroup):\n+                    s = domain.generators[symbols.index(sym)]\n                 else:\n-                    s = r[i]\n+                    s = r.group.dtype(((sym, 1),))\n                 if s in images:\n                     w = w*images[s]**power\n                 elif s**-1 in images:\n-                    w = w*images[s**-1]**power\n-                i += abs(power)\n-                j += 1\n+                    w = w*images[s**-1]**-power\n             return w\n \n     for r in rels:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

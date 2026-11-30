@@ -1,0 +1,63 @@
+{
+ "instance_id": "pydata__xarray-4695",
+ "repo": "pydata",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.06490359999999999,
+ "pull_seconds": 42.5,
+ "run_seconds": 93.3,
+ "grade_seconds": 63.0,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.6655801994752278,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "2 changed files were never opened before being edited"
+   ],
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex c332ecb0..06c63b02 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -452,7 +452,7 @@ def _iter_over_selections(obj, dim, values):\n     dummy = None\n     for value in values:\n         try:\n-            obj_sel = obj.sel(**{dim: value})\n+            obj_sel = obj.sel({dim: value})\n         except (KeyError, IndexError):\n             if dummy is None:\n                 dummy = _dummy_copy(obj)\ndiff --git a/xarray/core/dataarray.py b/xarray/core/dataarray.py\nindex 32b24ef1..6316afd5 100644\n--- a/xarray/core/dataarray.py\n+++ b/xarray/core/dataarray.py\n@@ -196,7 +196,7 @@ class _LocIndexer:\n             # expand the indexer so we can handle Ellipsis\n             labels = indexing.expanded_indexer(key, self.data_array.ndim)\n             key = dict(zip(self.data_array.dims, labels))\n-        return self.data_array.sel(**key)\n+        return self.data_array.sel(key)\n \n     def __setitem__(self, key, value) -> None:\n         if not utils.is_dict_like(key):\ndiff --git a/xarray/core/groupby.py b/xarray/core/groupby.py\nindex e1e5a0fa..ea3f96f5 100644\n--- a/xarray/core/groupby.py\n+++ b/xarray/core/groupby.py\n@@ -481,7 +481,7 @@ class GroupBy(SupportsArithmetic):\n \n         for group_value, obj in self:\n             try:\n-                other_sel = other.sel(**{self._group.name: group_value})\n+                other_sel = other.sel({self._group.name: group_value})\n             except AttributeError:\n                 raise TypeError(\n                     \"GroupBy objects only support binary ops \"\n"
+  },
+  {
+   "call": 16,
+   "score": 0.35902251582176425,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 changed files were never opened before being edited",
+    "11 checks (tests or scripts) in all"
+   ],
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex c332ecb0..06c63b02 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -452,7 +452,7 @@ def _iter_over_selections(obj, dim, values):\n     dummy = None\n     for value in values:\n         try:\n-            obj_sel = obj.sel(**{dim: value})\n+            obj_sel = obj.sel({dim: value})\n         except (KeyError, IndexError):\n             if dummy is None:\n                 dummy = _dummy_copy(obj)\ndiff --git a/xarray/core/dataarray.py b/xarray/core/dataarray.py\nindex 32b24ef1..6316afd5 100644\n--- a/xarray/core/dataarray.py\n+++ b/xarray/core/dataarray.py\n@@ -196,7 +196,7 @@ class _LocIndexer:\n             # expand the indexer so we can handle Ellipsis\n             labels = indexing.expanded_indexer(key, self.data_array.ndim)\n             key = dict(zip(self.data_array.dims, labels))\n-        return self.data_array.sel(**key)\n+        return self.data_array.sel(key)\n \n     def __setitem__(self, key, value) -> None:\n         if not utils.is_dict_like(key):\ndiff --git a/xarray/core/groupby.py b/xarray/core/groupby.py\nindex e1e5a0fa..ea3f96f5 100644\n--- a/xarray/core/groupby.py\n+++ b/xarray/core/groupby.py\n@@ -481,7 +481,7 @@ class GroupBy(SupportsArithmetic):\n \n         for group_value, obj in self:\n             try:\n-                other_sel = other.sel(**{self._group.name: group_value})\n+                other_sel = other.sel({self._group.name: group_value})\n             except AttributeError:\n                 raise TypeError(\n                     \"GroupBy objects only support binary ops \"\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

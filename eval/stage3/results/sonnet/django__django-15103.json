@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15103",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.0407442,
+ "pull_seconds": 4.7,
+ "run_seconds": 32.0,
+ "grade_seconds": 50.5,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.42888328213045435,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last repository test run: none",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py\nindex 5ccef38048..12f0d4caaa 100644\n--- a/django/template/defaultfilters.py\n+++ b/django/template/defaultfilters.py\n@@ -83,7 +83,7 @@ def escapejs_filter(value):\n \n \n @register.filter(is_safe=True)\n-def json_script(value, element_id):\n+def json_script(value, element_id=None):\n     \"\"\"\n     Output value JSON-encoded, wrapped in a <script type=\"application/json\">\n     tag.\ndiff --git a/django/utils/html.py b/django/utils/html.py\nindex da1b5675ec..be9f22312e 100644\n--- a/django/utils/html.py\n+++ b/django/utils/html.py\n@@ -61,7 +61,7 @@ _json_script_escapes = {\n }\n \n \n-def json_script(value, element_id):\n+def json_script(value, element_id=None):\n     \"\"\"\n     Escape all the HTML/XML special characters with their unicode escapes, so\n     value is safe to be output anywhere except for inside a tag attribute. Wrap\n@@ -69,10 +69,13 @@ def json_script(value, element_id):\n     \"\"\"\n     from django.core.serializers.json import DjangoJSONEncoder\n     json_str = json.dumps(value, cls=DjangoJSONEncoder).translate(_json_script_escapes)\n-    return format_html(\n-        '<script id=\"{}\" type=\"application/json\">{}</script>',\n-        element_id, mark_safe(json_str)\n-    )\n+    if element_id:\n+        template = '<script id=\"{}\" type=\"application/json\">{}</script>'\n+        args = (element_id, mark_safe(json_str))\n+    else:\n+        template = '<script type=\"application/json\">{}</script>'\n+        args = (mark_safe(json_str),)\n+    return format_html(template, *args)\n \n \n def conditional_escape(text):\ndiff --git a/docs/ref/templates/builtins.txt b/docs/ref/templates/builtins.txt\nindex 2edfd65c7b..45a4335b3e 100644\n--- a/docs/ref/templates/builtins.txt\n+++ b/docs/ref/templates/builtins.txt\n@@ -1832,7 +1832,7 @@ If ``value`` is the list ``['a', 'b', 'c']``, the output will be the string\n Safely outputs a Python object as JSON, wrapped in a ``<script>`` tag, ready\n for use with JavaScript.\n \n-**Argument:** HTML \"id\" of the ``<script>`` tag.\n+**Argument:** optional HTML \"id\" of the ``<script>`` tag.\n \n For example::\n \n@@ -1850,6 +1850,8 @@ The resulting data can be accessed in JavaScript like this:\n \n     const value = JSON.parse(document.getElementById('hello-data').textContent);\n \n+If no id is given, the ``id`` attribute is omitted from the ``<script>`` tag.\n+\n XSS attacks are mitigated by escaping the characters \"<\", \">\" and \"&\". For\n example if ``value`` is ``{'hello': 'world</script>&amp;'}``, the output is:\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

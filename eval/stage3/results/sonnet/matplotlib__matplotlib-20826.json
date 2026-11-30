@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-20826",
+ "repo": "matplotlib",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.16034479999999998,
+ "pull_seconds": 26.5,
+ "run_seconds": 89.2,
+ "grade_seconds": 134.6,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.45144055462101795,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/lib/matplotlib/axis.py b/lib/matplotlib/axis.py\nindex 887cf97ef1..04b6df295a 100644\n--- a/lib/matplotlib/axis.py\n+++ b/lib/matplotlib/axis.py\n@@ -773,14 +773,22 @@ class Axis(martist.Artist):\n         return [self.label, self.offsetText,\n                 *self.get_major_ticks(), *self.get_minor_ticks()]\n \n-    def _reset_major_tick_kw(self):\n+    def _reset_major_tick_kw(self, keep_tick_and_label_visibility=False):\n+        backup = {name: value for name, value in self._major_tick_kw.items()\n+                  if name in ['tick1On', 'tick2On', 'label1On', 'label2On']}\n         self._major_tick_kw.clear()\n+        if keep_tick_and_label_visibility:\n+            self._major_tick_kw.update(backup)\n         self._major_tick_kw['gridOn'] = (\n                 mpl.rcParams['axes.grid'] and\n                 mpl.rcParams['axes.grid.which'] in ('both', 'major'))\n \n-    def _reset_minor_tick_kw(self):\n+    def _reset_minor_tick_kw(self, keep_tick_and_label_visibility=False):\n+        backup = {name: value for name, value in self._minor_tick_kw.items()\n+                  if name in ['tick1On', 'tick2On', 'label1On', 'label2On']}\n         self._minor_tick_kw.clear()\n+        if keep_tick_and_label_visibility:\n+            self._minor_tick_kw.update(backup)\n         self._minor_tick_kw['gridOn'] = (\n                 mpl.rcParams['axes.grid'] and\n                 mpl.rcParams['axes.grid.which'] in ('both', 'minor'))\n@@ -806,8 +814,8 @@ class Axis(martist.Artist):\n         # Clear the callback registry for this axis, or it may \"leak\"\n         self.callbacks = cbook.CallbackRegistry()\n \n-        self._reset_major_tick_kw()\n-        self._reset_minor_tick_kw()\n+        self._reset_major_tick_kw(keep_tick_and_label_visibility=True)\n+        self._reset_minor_tick_kw(keep_tick_and_label_visibility=True)\n         self.reset_ticks()\n \n         self.converter = None\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

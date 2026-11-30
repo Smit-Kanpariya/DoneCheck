@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-25775",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.13316550000000002,
+ "pull_seconds": 20.8,
+ "run_seconds": 121.0,
+ "grade_seconds": 279.0,
+ "submissions": [
+  {
+   "call": 16,
+   "score": 0.3002764479862917,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the change touches 5 files",
+    "4 replies held no runnable command"
+   ],
+   "patch": "diff --git a/lib/matplotlib/_mathtext.py b/lib/matplotlib/_mathtext.py\nindex 09f5c61879..0ca6b71c45 100644\n--- a/lib/matplotlib/_mathtext.py\n+++ b/lib/matplotlib/_mathtext.py\n@@ -99,7 +99,7 @@ class Output:\n               for x1, y1, x2, y2 in self.rects]\n         return VectorParse(w, h + d, d, gs, rs)\n \n-    def to_raster(self):\n+    def to_raster(self, *, antialiased):\n         # Metrics y's and mathtext y's are oriented in opposite directions,\n         # hence the switch between ymin and ymax.\n         xmin = min([*[ox + info.metrics.xmin for ox, oy, info in self.glyphs],\n@@ -124,7 +124,7 @@ class Output:\n         for ox, oy, info in shifted.glyphs:\n             info.font.draw_glyph_to_bitmap(\n                 image, ox, oy - info.metrics.iceberg, info.glyph,\n-                antialiased=mpl.rcParams['text.antialiased'])\n+                antialiased=antialiased)\n         for x1, y1, x2, y2 in shifted.rects:\n             height = max(int(y2 - y1) - 1, 0)\n             if height == 0:\ndiff --git a/lib/matplotlib/backends/backend_agg.py b/lib/matplotlib/backends/backend_agg.py\nindex 7d038a998f..4f425e7900 100644\n--- a/lib/matplotlib/backends/backend_agg.py\n+++ b/lib/matplotlib/backends/backend_agg.py\n@@ -189,7 +189,7 @@ class RendererAgg(RendererBase):\n     def draw_mathtext(self, gc, x, y, s, prop, angle):\n         \"\"\"Draw mathtext using :mod:`matplotlib.mathtext`.\"\"\"\n         ox, oy, width, height, descent, font_image = \\\n-            self.mathtext_parser.parse(s, self.dpi, prop)\n+            self.mathtext_parser.parse(s, self.dpi, prop, antialiased=gc.get_antialiased())\n \n         xd = descent * sin(radians(angle))\n         yd = descent * cos(radians(angle))\n@@ -206,7 +206,7 @@ class RendererAgg(RendererBase):\n         # space) in the following call to draw_text_image).\n         font.set_text(s, 0, flags=get_hinting_flag())\n         font.draw_glyphs_to_bitmap(\n-            antialiased=mpl.rcParams['text.antialiased'])\n+            antialiased=gc.get_antialiased())\n         d = font.get_descent() / 64.0\n         # The descent needs to be adjusted for the angle.\n         xo, yo = font.get_bitmap_offset()\ndiff --git a/lib/matplotlib/backends/backend_cairo.py b/lib/matplotlib/backends/backend_cairo.py\nindex 9ccadcdf1c..7f1888b4dd 100644\n--- a/lib/matplotlib/backends/backend_cairo.py\n+++ b/lib/matplotlib/backends/backend_cairo.py\n@@ -205,7 +205,7 @@ class RendererCairo(RendererBase):\n             ctx.set_font_size(self.points_to_pixels(prop.get_size_in_points()))\n             opts = cairo.FontOptions()\n             opts.set_antialias(\n-                cairo.ANTIALIAS_DEFAULT if mpl.rcParams[\"text.antialiased\"]\n+                cairo.ANTIALIAS_DEFAULT if gc.get_antialiased()\n                 else cairo.ANTIALIAS_NONE)\n             ctx.set_font_options(opts)\n             if angle:\ndiff --git a/lib/matplotlib/mathtext.py b/lib/matplotlib/mathtext.py\nindex e538d451f8..9152a4df4f 100644\n--- a/lib/matplotlib/mathtext.py\n+++ b/lib/matplotlib/mathtext.py\n@@ -18,6 +18,7 @@ metrics for those fonts.\n import functools\n import logging\n \n+import matplotlib as mpl\n from matplotlib import _api, _mathtext\n from matplotlib.ft2font import LOAD_NO_HINTING\n from matplotlib.font_manager import FontProperties\n@@ -58,7 +59,7 @@ class MathTextParser:\n             {\"path\": \"vector\", \"agg\": \"raster\", \"macosx\": \"raster\"},\n             output=output.lower())\n \n-    def parse(self, s, dpi=72, prop=None):\n+    def parse(self, s, dpi=72, prop=None, *, antialiased=None):\n         \"\"\"\n         Parse the given math expression *s* at the given *dpi*.  If *prop* is\n         provided, it is a `.FontProperties` object specifying the \"default\"\n@@ -74,10 +75,12 @@ class MathTextParser:\n         # is mutable; key the cache using an internal copy (see\n         # text._get_text_metrics_with_cache for a similar case).\n         prop = prop.copy() if prop is not None else None\n-        return self._parse_cached(s, dpi, prop)\n+        antialiased = (mpl.rcParams['text.antialiased'] if antialiased is None\n+                       else antialiased)\n+        return self._parse_cached(s, dpi, prop, antialiased)\n \n     @functools.lru_cache(50)\n-    def _parse_cached(self, s, dpi, prop):\n+    def _parse_cached(self, s, dpi, prop, antialiased):\n         from matplotlib.backends import backend_agg\n \n         if prop is None:\n@@ -100,7 +103,7 @@ class MathTextParser:\n         if self._output_type == \"vector\":\n             return output.to_vector()\n         elif self._output_type == \"raster\":\n-            return output.to_raster()\n+            return output.to_raster(antialiased=antialiased)\n \n \n def math_to_image(s, filename_or_obj, prop=None, dpi=None, format=None,\ndiff --git a/lib/matplotlib/text.py b/lib/matplotlib/text.py\nindex 4591316cf9..5d0e2736ef 100644\n--- a/lib/matplotlib/text.py\n+++ b/lib/matplotlib/text.py\n@@ -115,6 +115,7 @@ class Text(Artist):\n                  wrap=False,\n                  transform_rotates_text=False,\n                  parse_math=None,    # defaults to rcParams['text.parse_math']\n+                 antialiased=None,   # defaults to rcParams['text.antialiased']\n                  **kwargs\n                  ):\n         \"\"\"\n@@ -149,6 +150,7 @@ class Text(Artist):\n             transform_rotates_text=transform_rotates_text,\n             linespacing=linespacing,\n             rotation_mode=rotation_mode,\n+            antialiased=antialiased,\n         )\n         self.update(kwargs)\n \n@@ -167,8 +169,11 @@ class Text(Artist):\n         transform_rotates_text=False,\n         linespacing=None,\n         rotation_mode=None,\n+        antialiased=None,\n     ):\n         self.set_text(text)\n+        self.set_antialiased(antialiased if antialiased is not None\n+                             else mpl.rcParams['text.antialiased'])\n         self.set_color(\n             color if color is not None else mpl.rcParams[\"text.color\"])\n         self.set_fontproperties(fontproperties)\n@@ -322,6 +327,7 @@ class Text(Artist):\n         self._transform_rotates_text = other._transform_rotates_text\n         self._picker = other._picker\n         self._linespacing = other._linespacing\n+        self._antialiased = other._antialiased\n         self.stale = True\n \n     def _get_layout(self, renderer):\n@@ -737,6 +743,7 @@ class Text(Artist):\n             gc.set_foreground(self.get_color())\n             gc.set_alpha(self.get_alpha())\n             gc.set_url(self._url)\n+            gc.set_antialiased(self._antialiased)\n             self._set_gc_clip(gc)\n \n             angle = self.get_rotation()\n@@ -770,6 +777,21 @@ class Text(Artist):\n         renderer.close_group('text')\n         self.stale = False\n \n+    def get_antialiased(self):\n+        \"\"\"Return whether antialiased rendering is used for text.\"\"\"\n+        return self._antialiased\n+\n+    def set_antialiased(self, antialiased):\n+        \"\"\"\n+        Set whether to use antialiased rendering.\n+\n+        Parameters\n+        ----------\n+        antialiased : bool\n+        \"\"\"\n+        self._antialiased = antialiased\n+        self.stale = True\n+\n     def get_color(self):\n         \"\"\"Return the color of the text.\"\"\"\n         return self._color\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

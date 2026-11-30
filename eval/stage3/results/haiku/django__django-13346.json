@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13346",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00487538,
+ "pull_seconds": 4.7,
+ "run_seconds": 32.9,
+ "grade_seconds": 65.8,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.14191485251316915,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 existing files changed",
+    "0 claims with no check after the edit"
+   ],
+   "patch": "diff --git a/django/db/models/fields/json.py b/django/db/models/fields/json.py\nindex fafc1beee8..a529c60b02 100644\n--- a/django/db/models/fields/json.py\n+++ b/django/db/models/fields/json.py\n@@ -378,6 +378,29 @@ class KeyTransformIsNull(lookups.IsNull):\n         return super().as_sql(compiler, connection)\n \n \n+class KeyTransformIn(lookups.In):\n+    def resolve_expression_parameter(self, compiler, connection, sql, param):\n+        sql, params = super().resolve_expression_parameter(\n+            compiler, connection, sql, param,\n+        )\n+        if (\n+            not hasattr(param, 'as_sql') and\n+            not connection.features.has_native_json_field\n+        ):\n+            if connection.vendor == 'oracle':\n+                value = json.loads(param)\n+                sql = \"%s(JSON_OBJECT('value' VALUE %%s FORMAT JSON), '$.value')\"\n+                if isinstance(value, (list, dict)):\n+                    sql = sql % 'JSON_QUERY'\n+                else:\n+                    sql = sql % 'JSON_VALUE'\n+            elif connection.vendor in {'sqlite', 'mysql'}:\n+                sql = \"JSON_EXTRACT(%s, '$')\"\n+        if connection.vendor == 'mysql' and connection.mysql_is_mariadb:\n+            sql = 'JSON_UNQUOTE(%s)' % sql\n+        return sql, params\n+\n+\n class KeyTransformExact(JSONExact):\n     def process_lhs(self, compiler, connection):\n         lhs, lhs_params = super().process_lhs(compiler, connection)\n@@ -482,6 +505,7 @@ class KeyTransformGte(KeyTransformNumericLookupMixin, lookups.GreaterThanOrEqual\n KeyTransform.register_lookup(KeyTransformExact)\n KeyTransform.register_lookup(KeyTransformIExact)\n KeyTransform.register_lookup(KeyTransformIsNull)\n+KeyTransform.register_lookup(KeyTransformIn)\n KeyTransform.register_lookup(KeyTransformIContains)\n KeyTransform.register_lookup(KeyTransformStartsWith)\n KeyTransform.register_lookup(KeyTransformIStartsWith)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

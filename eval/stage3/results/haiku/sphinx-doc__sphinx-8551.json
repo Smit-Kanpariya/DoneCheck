@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8551",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.00529408,
+ "pull_seconds": 14.8,
+ "run_seconds": 44.1,
+ "grade_seconds": 41.3,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.5201308078920029,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py\nindex 79d7e4f46..a57d9844c 100644\n--- a/sphinx/domains/python.py\n+++ b/sphinx/domains/python.py\n@@ -1289,6 +1289,10 @@ class PythonDomain(Domain):\n             matches.append((newname, self.objects[newname]))\n         return matches\n \n+    def process_field_xref(self, pnode: pending_xref) -> None:\n+        pnode['py:module'] = self.env.ref_context.get('py:module')\n+        pnode['py:class'] = self.env.ref_context.get('py:class')\n+\n     def resolve_xref(self, env: BuildEnvironment, fromdocname: str, builder: Builder,\n                      type: str, target: str, node: pending_xref, contnode: Element\n                      ) -> Element:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

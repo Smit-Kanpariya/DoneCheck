@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-10435",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.0649825,
+ "pull_seconds": 12.7,
+ "run_seconds": 60.0,
+ "grade_seconds": 56.9,
+ "submissions": [
+  {
+   "call": 14,
+   "score": 0.3637755067217611,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 test files in the change",
+    "4 repository test runs in all"
+   ],
+   "patch": "diff --git a/sphinx/writers/latex.py b/sphinx/writers/latex.py\nindex e0c7d56f8..3608dc993 100644\n--- a/sphinx/writers/latex.py\n+++ b/sphinx/writers/latex.py\n@@ -1710,11 +1710,11 @@ class LaTeXTranslator(SphinxTranslator):\n         # TODO: Use nowrap option once LaTeX formatter supports it\n         # https://github.com/pygments/pygments/pull/1343\n         hlcode = hlcode.replace(r'\\begin{Verbatim}[commandchars=\\\\\\{\\}]',\n-                                r'\\sphinxcode{\\sphinxupquote{')\n+                                r'\\sphinxcode{\\sphinxupquote{%')\n         # get consistent trailer\n-        hlcode = hlcode.rstrip()[:-14]  # strip \\end{Verbatim}\n+        hlcode = hlcode.rstrip()[:-14].rstrip()  # strip \\end{Verbatim}\n         self.body.append(hlcode)\n-        self.body.append('}}')\n+        self.body.append('%' + CR + '}}')\n         raise nodes.SkipNode\n \n     def depart_literal(self, node: Element) -> None:\ndiff --git a/tests/test_build_latex.py b/tests/test_build_latex.py\nindex dd0db8aef..709dce05d 100644\n--- a/tests/test_build_latex.py\n+++ b/tests/test_build_latex.py\n@@ -1623,7 +1623,7 @@ def test_latex_code_role(app):\n         r'\\PYG{p}{)}'\n         r'\\PYG{p}{:} '\n         r'\\PYG{k}{pass}')\n-    assert (r'Inline \\sphinxcode{\\sphinxupquote{' + '\\n' +\n-            common_content + '\\n}} code block') in content\n+    assert (r'Inline \\sphinxcode{\\sphinxupquote{%' + '\\n' +\n+            common_content + '%\\n}} code block') in content\n     assert (r'\\begin{sphinxVerbatim}[commandchars=\\\\\\{\\}]' +\n             '\\n' + common_content + '\\n' + r'\\end{sphinxVerbatim}') in content\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

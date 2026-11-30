@@ -1,0 +1,51 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-10908",
+ "repo": "scikit-learn",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0036067549999999997,
+ "pull_seconds": 3.8,
+ "run_seconds": 24.1,
+ "grade_seconds": 39.9,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.15929638514031158,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "2 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/sklearn/feature_extraction/text.py b/sklearn/feature_extraction/text.py\nindex 9b1ebd632..6cd890461 100644\n--- a/sklearn/feature_extraction/text.py\n+++ b/sklearn/feature_extraction/text.py\n@@ -29,6 +29,7 @@ from ..externals.six.moves import xrange\n from ..preprocessing import normalize\n from .hashing import FeatureHasher\n from .stop_words import ENGLISH_STOP_WORDS\n+from ..exceptions import NotFittedError\n from ..utils.validation import check_is_fitted\n from ..utils.fixes import sp_version\n \n@@ -300,8 +301,10 @@ class VectorizerMixin(object):\n \n     def _check_vocabulary(self):\n         \"\"\"Check if vocabulary is empty or missing (not fit-ed)\"\"\"\n-        msg = \"%(name)s - Vocabulary wasn't fitted.\"\n-        check_is_fitted(self, 'vocabulary_', msg=msg),\n+        if not hasattr(self, 'vocabulary_'):\n+            self._validate_vocabulary()\n+            if not self.fixed_vocabulary_:\n+                raise NotFittedError(\"Vocabulary not fitted or provided\")\n \n         if len(self.vocabulary_) == 0:\n             raise ValueError(\"Vocabulary is empty\")\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

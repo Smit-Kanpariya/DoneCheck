@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8035",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.0047567749999999995,
+ "pull_seconds": 13.1,
+ "run_seconds": 45.2,
+ "grade_seconds": 41.5,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.5645966552894783,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "0 checks after the last code edit"
+   ],
+   "patch": "diff --git a/doc/usage/extensions/autodoc.rst b/doc/usage/extensions/autodoc.rst\nindex 150b62c4d..8be5b7a96 100644\n--- a/doc/usage/extensions/autodoc.rst\n+++ b/doc/usage/extensions/autodoc.rst\n@@ -136,10 +136,19 @@ inserting them into the page source under a suitable :rst:dir:`py:module`,\n            :undoc-members:\n \n    * \"Private\" members (that is, those named like ``_private`` or ``__private``)\n-     will be included if the ``private-members`` flag option is given.\n+     will be included if the ``private-members`` flag option is given::\n+\n+        .. autoclass:: my.Class\n+           :members:\n+           :private-members:\n+\n+     would document both public and \"private\" members of the class.\n \n      .. versionadded:: 1.1\n \n+     .. versionchanged:: 3.2\n+        The option can now take arguments, i.e. the private members to document.\n+\n    * autodoc considers a member private if its docstring contains\n      ``:meta private:`` in its :ref:`info-field-lists`.\n      For example:\ndiff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 8c3509c3b..bbb9d652b 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -649,7 +649,9 @@ class Documenter:\n             elif (namespace, membername) in attr_docs:\n                 if want_all and isprivate:\n                     # ignore members whose name starts with _ by default\n-                    keep = self.options.private_members\n+                    keep = self.options.private_members and \\\n+                        (self.options.private_members is ALL or\n+                         membername in self.options.private_members)\n                 else:\n                     # keep documented attributes\n                     keep = True\n@@ -657,6 +659,8 @@ class Documenter:\n             elif want_all and isprivate:\n                 # ignore members whose name starts with _ by default\n                 keep = self.options.private_members and \\\n+                    (self.options.private_members is ALL or\n+                     membername in self.options.private_members) and \\\n                     (has_doc or self.options.undoc_members)\n             else:\n                 if self.options.members is ALL and is_filtered_inherited_member(membername):\n@@ -859,7 +863,7 @@ class ModuleDocumenter(Documenter):\n         'show-inheritance': bool_option, 'synopsis': identity,\n         'platform': identity, 'deprecated': bool_option,\n         'member-order': member_order_option, 'exclude-members': members_set_option,\n-        'private-members': bool_option, 'special-members': members_option,\n+        'private-members': members_option, 'special-members': members_option,\n         'imported-members': bool_option, 'ignore-module-all': bool_option\n     }  # type: Dict[str, Callable]\n \n@@ -1279,7 +1283,7 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n         'noindex': bool_option, 'inherited-members': inherited_members_option,\n         'show-inheritance': bool_option, 'member-order': member_order_option,\n         'exclude-members': members_set_option,\n-        'private-members': bool_option, 'special-members': members_option,\n+        'private-members': members_option, 'special-members': members_option,\n     }  # type: Dict[str, Callable]\n \n     _signature_class = None  # type: Any\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

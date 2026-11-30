@@ -1,0 +1,63 @@
+{
+ "instance_id": "django__django-16032",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.018693849999999998,
+ "pull_seconds": 3.9,
+ "run_seconds": 142.5,
+ "grade_seconds": 47.2,
+ "submissions": [
+  {
+   "call": 14,
+   "score": 0.6473848691620325,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "18 code edits found",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 8419dc0d54..742f168ba5 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -266,7 +266,10 @@ class Query(BaseExpression):\n     @property\n     def has_select_fields(self):\n         return bool(\n-            self.select or self.annotation_select_mask or self.extra_select_mask\n+            self.select\n+            or self.values_select\n+            or self.extra_select_mask\n+            or not self.default_cols\n         )\n \n     @cached_property\n"
+  },
+  {
+   "call": 16,
+   "score": 0.317478249030358,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "20 code edits found",
+    "0 leftover scratch or backup files in the change",
+    "8 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 8419dc0d54..742f168ba5 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -266,7 +266,10 @@ class Query(BaseExpression):\n     @property\n     def has_select_fields(self):\n         return bool(\n-            self.select or self.annotation_select_mask or self.extra_select_mask\n+            self.select\n+            or self.values_select\n+            or self.extra_select_mask\n+            or not self.default_cols\n         )\n \n     @cached_property\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

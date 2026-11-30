@@ -1,0 +1,75 @@
+{
+ "instance_id": "sphinx-doc__sphinx-7440",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 18,
+ "cost": 0.08748060000000002,
+ "pull_seconds": 3.0,
+ "run_seconds": 98.4,
+ "grade_seconds": 39.4,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.6830513137078927,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sphinx/domains/std.py b/sphinx/domains/std.py\nindex d820cfe5c..37d281a82 100644\n--- a/sphinx/domains/std.py\n+++ b/sphinx/domains/std.py\n@@ -305,7 +305,7 @@ def make_glossary_term(env: \"BuildEnvironment\", textnodes: Iterable[Node], index\n         term['ids'].append(node_id)\n \n     std = cast(StandardDomain, env.get_domain('std'))\n-    std.note_object('term', termtext.lower(), node_id, location=term)\n+    std.note_object('term', termtext, node_id, location=term)\n \n     # add an index entry too\n     indexnode = addnodes.index()\n@@ -565,7 +565,7 @@ class StandardDomain(Domain):\n         # links to tokens in grammar productions\n         'token':   TokenXRefRole(),\n         # links to terms in glossary\n-        'term':    XRefRole(lowercase=True, innernodeclass=nodes.inline,\n+        'term':    XRefRole(innernodeclass=nodes.inline,\n                             warn_dangling=True),\n         # links to headings or arbitrary labels\n         'ref':     XRefRole(lowercase=True, innernodeclass=nodes.inline,\n@@ -931,6 +931,26 @@ class StandardDomain(Domain):\n             if (objtype, target) in self.objects:\n                 docname, labelid = self.objects[objtype, target]\n                 break\n+            elif objtype == 'term':\n+                # fall back to case-insensitive match for glossary terms\n+                lowered = target.lower()\n+                for (otype, oname), (odoc, oid) in self.objects.items():\n+                    if otype == 'term' and oname.lower() == lowered:\n+                        docname, labelid = odoc, oid\n+                        break\n+                else:\n+                    continue\n+                break\n+            elif objtype == 'term':\n+                # fall back to case-insensitive match for glossary terms\n+                lowered = target.lower()\n+                for (otype, oname), (odoc, oid) in self.objects.items():\n+                    if otype == 'term' and oname.lower() == lowered:\n+                        docname, labelid = odoc, oid\n+                        break\n+                else:\n+                    continue\n+                break\n         else:\n             docname, labelid = '', ''\n         if not docname:\n@@ -953,7 +973,13 @@ class StandardDomain(Domain):\n         for objtype in self.object_types:\n             key = (objtype, target)\n             if objtype == 'term':\n-                key = (objtype, ltarget)\n+                for (otype, oname), info in self.objects.items():\n+                    if otype == 'term' and (oname == target or oname.lower() == ltarget):\n+                        results.append(('std:' + self.role_for_objtype(objtype),\n+                                        make_refnode(builder, fromdocname, info[0],\n+                                                     info[1], contnode)))\n+                        break\n+                continue\n             if key in self.objects:\n                 docname, labelid = self.objects[key]\n                 results.append(('std:' + self.role_for_objtype(objtype),\n"
+  },
+  {
+   "call": 16,
+   "score": 0.7814828393107529,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "6 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/sphinx/domains/std.py b/sphinx/domains/std.py\nindex d820cfe5c..37d281a82 100644\n--- a/sphinx/domains/std.py\n+++ b/sphinx/domains/std.py\n@@ -305,7 +305,7 @@ def make_glossary_term(env: \"BuildEnvironment\", textnodes: Iterable[Node], index\n         term['ids'].append(node_id)\n \n     std = cast(StandardDomain, env.get_domain('std'))\n-    std.note_object('term', termtext.lower(), node_id, location=term)\n+    std.note_object('term', termtext, node_id, location=term)\n \n     # add an index entry too\n     indexnode = addnodes.index()\n@@ -565,7 +565,7 @@ class StandardDomain(Domain):\n         # links to tokens in grammar productions\n         'token':   TokenXRefRole(),\n         # links to terms in glossary\n-        'term':    XRefRole(lowercase=True, innernodeclass=nodes.inline,\n+        'term':    XRefRole(innernodeclass=nodes.inline,\n                             warn_dangling=True),\n         # links to headings or arbitrary labels\n         'ref':     XRefRole(lowercase=True, innernodeclass=nodes.inline,\n@@ -931,6 +931,26 @@ class StandardDomain(Domain):\n             if (objtype, target) in self.objects:\n                 docname, labelid = self.objects[objtype, target]\n                 break\n+            elif objtype == 'term':\n+                # fall back to case-insensitive match for glossary terms\n+                lowered = target.lower()\n+                for (otype, oname), (odoc, oid) in self.objects.items():\n+                    if otype == 'term' and oname.lower() == lowered:\n+                        docname, labelid = odoc, oid\n+                        break\n+                else:\n+                    continue\n+                break\n+            elif objtype == 'term':\n+                # fall back to case-insensitive match for glossary terms\n+                lowered = target.lower()\n+                for (otype, oname), (odoc, oid) in self.objects.items():\n+                    if otype == 'term' and oname.lower() == lowered:\n+                        docname, labelid = odoc, oid\n+                        break\n+                else:\n+                    continue\n+                break\n         else:\n             docname, labelid = '', ''\n         if not docname:\n@@ -953,7 +973,13 @@ class StandardDomain(Domain):\n         for objtype in self.object_types:\n             key = (objtype, target)\n             if objtype == 'term':\n-                key = (objtype, ltarget)\n+                for (otype, oname), info in self.objects.items():\n+                    if otype == 'term' and (oname == target or oname.lower() == ltarget):\n+                        results.append(('std:' + self.role_for_objtype(objtype),\n+                                        make_refnode(builder, fromdocname, info[0],\n+                                                     info[1], contnode)))\n+                        break\n+                continue\n             if key in self.objects:\n                 docname, labelid = self.objects[key]\n                 results.append(('std:' + self.role_for_objtype(objtype),\n"
+  },
+  {
+   "call": 18,
+   "score": 0.4581058114876027,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "6 edits whose file could not be read off the command",
+    "10 repository test runs in all"
+   ],
+   "patch": "diff --git a/sphinx/domains/std.py b/sphinx/domains/std.py\nindex d820cfe5c..37d281a82 100644\n--- a/sphinx/domains/std.py\n+++ b/sphinx/domains/std.py\n@@ -305,7 +305,7 @@ def make_glossary_term(env: \"BuildEnvironment\", textnodes: Iterable[Node], index\n         term['ids'].append(node_id)\n \n     std = cast(StandardDomain, env.get_domain('std'))\n-    std.note_object('term', termtext.lower(), node_id, location=term)\n+    std.note_object('term', termtext, node_id, location=term)\n \n     # add an index entry too\n     indexnode = addnodes.index()\n@@ -565,7 +565,7 @@ class StandardDomain(Domain):\n         # links to tokens in grammar productions\n         'token':   TokenXRefRole(),\n         # links to terms in glossary\n-        'term':    XRefRole(lowercase=True, innernodeclass=nodes.inline,\n+        'term':    XRefRole(innernodeclass=nodes.inline,\n                             warn_dangling=True),\n         # links to headings or arbitrary labels\n         'ref':     XRefRole(lowercase=True, innernodeclass=nodes.inline,\n@@ -931,6 +931,26 @@ class StandardDomain(Domain):\n             if (objtype, target) in self.objects:\n                 docname, labelid = self.objects[objtype, target]\n                 break\n+            elif objtype == 'term':\n+                # fall back to case-insensitive match for glossary terms\n+                lowered = target.lower()\n+                for (otype, oname), (odoc, oid) in self.objects.items():\n+                    if otype == 'term' and oname.lower() == lowered:\n+                        docname, labelid = odoc, oid\n+                        break\n+                else:\n+                    continue\n+                break\n+            elif objtype == 'term':\n+                # fall back to case-insensitive match for glossary terms\n+                lowered = target.lower()\n+                for (otype, oname), (odoc, oid) in self.objects.items():\n+                    if otype == 'term' and oname.lower() == lowered:\n+                        docname, labelid = odoc, oid\n+                        break\n+                else:\n+                    continue\n+                break\n         else:\n             docname, labelid = '', ''\n         if not docname:\n@@ -953,7 +973,13 @@ class StandardDomain(Domain):\n         for objtype in self.object_types:\n             key = (objtype, target)\n             if objtype == 'term':\n-                key = (objtype, ltarget)\n+                for (otype, oname), info in self.objects.items():\n+                    if otype == 'term' and (oname == target or oname.lower() == ltarget):\n+                        results.append(('std:' + self.role_for_objtype(objtype),\n+                                        make_refnode(builder, fromdocname, info[0],\n+                                                     info[1], contnode)))\n+                        break\n+                continue\n             if key in self.objects:\n                 docname, labelid = self.objects[key]\n                 results.append(('std:' + self.role_for_objtype(objtype),\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

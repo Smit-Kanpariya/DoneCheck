@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-25960",
+ "repo": "matplotlib",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.1144653,
+ "pull_seconds": 0.9,
+ "run_seconds": 84.5,
+ "grade_seconds": 211.6,
+ "submissions": [
+  {
+   "call": 14,
+   "score": 0.535714020226977,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed"
+   ],
+   "patch": "diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py\nindex dab2bc4a5a..1163f008a6 100644\n--- a/lib/matplotlib/figure.py\n+++ b/lib/matplotlib/figure.py\n@@ -1581,7 +1581,12 @@ default: %(va)s\n             relative height of ``height_ratios[i] / sum(height_ratios)``.\n             If not given, all rows will have the same height.\n         \"\"\"\n+        if wspace is None:\n+            wspace = 0\n+        if hspace is None:\n+            hspace = 0\n         gs = GridSpec(nrows=nrows, ncols=ncols, figure=self,\n+                      left=0, right=1, bottom=0, top=1,\n                       wspace=wspace, hspace=hspace,\n                       width_ratios=width_ratios,\n                       height_ratios=height_ratios)\n@@ -2274,12 +2279,26 @@ class SubFigure(FigureBase):\n             return\n         # need to figure out *where* this subplotspec is.\n         gs = self._subplotspec.get_gridspec()\n-        wr = np.asarray(gs.get_width_ratios())\n-        hr = np.asarray(gs.get_height_ratios())\n-        dx = wr[self._subplotspec.colspan].sum() / wr.sum()\n-        dy = hr[self._subplotspec.rowspan].sum() / hr.sum()\n-        x0 = wr[:self._subplotspec.colspan.start].sum() / wr.sum()\n-        y0 = 1 - hr[:self._subplotspec.rowspan.stop].sum() / hr.sum()\n+        nrows, ncols = gs.get_geometry()\n+        wr = np.asarray(gs.get_width_ratios(), dtype=float)\n+        hr = np.asarray(gs.get_height_ratios(), dtype=float)\n+        wspace = getattr(gs, \"wspace\", None) or 0\n+        hspace = getattr(gs, \"hspace\", None) or 0\n+\n+        def edges(ratios, n, space):\n+            cell = 1 / (n + space * (n - 1))\n+            sizes = ratios / ratios.sum() * cell * n\n+            starts = np.concatenate([[0], np.cumsum(sizes + space * cell)])[:-1]\n+            return starts, starts + sizes\n+\n+        lefts, rights = edges(wr, ncols, wspace)\n+        tops_d, bottoms_d = edges(hr, nrows, hspace)  # measured from top\n+        rows = self._subplotspec.rowspan\n+        cols = self._subplotspec.colspan\n+        x0 = lefts[cols.start]\n+        dx = rights[cols.stop - 1] - x0\n+        y0 = 1 - bottoms_d[rows.stop - 1]\n+        dy = (1 - tops_d[rows.start]) - y0\n         if self.bbox_relative is None:\n             self.bbox_relative = Bbox.from_bounds(x0, y0, dx, dy)\n         else:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

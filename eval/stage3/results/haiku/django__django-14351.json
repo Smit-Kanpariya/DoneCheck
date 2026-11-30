@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14351",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0037510399999999998,
+ "pull_seconds": 4.4,
+ "run_seconds": 26.2,
+ "grade_seconds": 46.8,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.17396456745558106,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/django/db/models/fields/related_lookups.py b/django/db/models/fields/related_lookups.py\nindex d745ecd5f9..e470b8aee2 100644\n--- a/django/db/models/fields/related_lookups.py\n+++ b/django/db/models/fields/related_lookups.py\n@@ -86,8 +86,7 @@ class RelatedIn(In):\n                     AND)\n             return root_constraint.as_sql(compiler, connection)\n         else:\n-            if (not getattr(self.rhs, 'has_select_fields', True) and\n-                    not getattr(self.lhs.field.target_field, 'primary_key', False)):\n+            if not getattr(self.rhs, 'has_select_fields', True):\n                 self.rhs.clear_select_clause()\n                 if (getattr(self.lhs.output_field, 'primary_key', False) and\n                         self.lhs.output_field.model == self.rhs.model):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

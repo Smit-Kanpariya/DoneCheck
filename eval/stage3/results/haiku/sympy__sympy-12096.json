@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-12096",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0025633799999999997,
+ "pull_seconds": 3.0,
+ "run_seconds": 17.6,
+ "grade_seconds": 39.5,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.31811203101580754,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/core/function.py b/sympy/core/function.py\nindex 1b8005e1d..7843295b1 100644\n--- a/sympy/core/function.py\n+++ b/sympy/core/function.py\n@@ -507,7 +507,9 @@ def _eval_evalf(self, prec):\n             func = getattr(mpmath, fname)\n         except (AttributeError, KeyError):\n             try:\n-                return Float(self._imp_(*self.args), prec)\n+                from sympy.core.evalf import prec_to_dps\n+                res = sympify(self._imp_(*self.args)).evalf(prec_to_dps(prec))\n+                return Float(res, prec)\n             except (AttributeError, TypeError, ValueError):\n                 return\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

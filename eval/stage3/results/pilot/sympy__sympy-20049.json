@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-20049",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "pilot",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.005914230000000001,
+ "pull_seconds": 1.0,
+ "run_seconds": 38.9,
+ "grade_seconds": 42.9,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.1365997850493388,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/physics/vector/point.py b/sympy/physics/vector/point.py\nindex d4e3cfcc90..54c3c2d870 100755\n--- a/sympy/physics/vector/point.py\n+++ b/sympy/physics/vector/point.py\n@@ -519,6 +519,19 @@ def vel(self, frame):\n \n         _check_frame(frame)\n         if not (frame in self._vel_dict):\n+            visited = [self]\n+            queue = [self]\n+            while queue:\n+                node = queue.pop(0)\n+                for neighbor in node._pos_dict:\n+                    if neighbor in visited:\n+                        continue\n+                    visited.append(neighbor)\n+                    if frame in neighbor._vel_dict:\n+                        self.set_vel(frame, neighbor._vel_dict[frame] +\n+                                     self.pos_from(neighbor).dt(frame))\n+                        return self._vel_dict[frame]\n+                    queue.append(neighbor)\n             raise ValueError('Velocity of point ' + self.name + ' has not been'\n                              ' defined in ReferenceFrame ' + frame.name)\n         return self._vel_dict[frame]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

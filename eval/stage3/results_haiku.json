@@ -1,0 +1,128 @@
+{
+ "arm": "haiku",
+ "bugs_run": 500,
+ "of": 500,
+ "graded": 500,
+ "gold_patch_fails_here": [
+  "django__django-10097",
+  "psf__requests-1724",
+  "psf__requests-1766",
+  "psf__requests-1921",
+  "psf__requests-2317"
+ ],
+ "on_bugs_whose_gold_patch_passes_here": {
+  "bugs": 495,
+  "first_share": 0.7636363636363637,
+  "final_share": 0.7636363636363637,
+  "difference": 0.0,
+  "difference_95": [
+   0.0,
+   0.0
+  ]
+ },
+ "grading_failed": [],
+ "crashed": 0,
+ "exit_status": {
+  "ModelRefused": 25,
+  "Submitted": 475
+ },
+ "first_fixed": 378,
+ "final_fixed": 378,
+ "first_share": 0.756,
+ "final_share": 0.756,
+ "main": {
+  "difference": 0.0,
+  "difference_95": [
+   0.0,
+   0.0
+  ],
+  "gate_helped": false
+ },
+ "fixes_gained": 0,
+ "fixes_lost": 0,
+ "gate": {
+  "fired_runs": 22,
+  "refusals": 33,
+  "fired_and_first_patch_failed": 7,
+  "fired_and_first_patch_passed": 15,
+  "quiet_and_first_patch_failed": 115
+ },
+ "cost_usd": 2.255219895,
+ "cost_after_first_submission_usd": 0.06579038,
+ "model_calls_after_first_submission": {
+  "total": 92,
+  "mean_when_fired": 4.181818181818182
+ },
+ "by_repo": {
+  "astropy": {
+   "bugs": 22,
+   "first_fixed": 14,
+   "final_fixed": 14
+  },
+  "django": {
+   "bugs": 231,
+   "first_fixed": 182,
+   "final_fixed": 182
+  },
+  "matplotlib": {
+   "bugs": 34,
+   "first_fixed": 25,
+   "final_fixed": 25
+  },
+  "mwaskom": {
+   "bugs": 2,
+   "first_fixed": 0,
+   "final_fixed": 0
+  },
+  "pallets": {
+   "bugs": 1,
+   "first_fixed": 1,
+   "final_fixed": 1
+  },
+  "psf": {
+   "bugs": 8,
+   "first_fixed": 3,
+   "final_fixed": 3
+  },
+  "pydata": {
+   "bugs": 22,
+   "first_fixed": 17,
+   "final_fixed": 17
+  },
+  "pylint-dev": {
+   "bugs": 10,
+   "first_fixed": 5,
+   "final_fixed": 5
+  },
+  "pytest-dev": {
+   "bugs": 19,
+   "first_fixed": 14,
+   "final_fixed": 14
+  },
+  "scikit-learn": {
+   "bugs": 32,
+   "first_fixed": 30,
+   "final_fixed": 30
+  },
+  "sphinx-doc": {
+   "bugs": 44,
+   "first_fixed": 31,
+   "final_fixed": 31
+  },
+  "sympy": {
+   "bugs": 75,
+   "first_fixed": 56,
+   "final_fixed": 56
+  }
+ },
+ "checker_on_first_submissions": {
+  "runs": 475,
+  "false_done": 97,
+  "auroc": 0.4727131402389134,
+  "at_gate_threshold": {
+   "catch": 0.07216494845360824,
+   "false_alarm": 0.03968253968253968,
+   "flagged": 0.04631578947368421
+  }
+ }
+}

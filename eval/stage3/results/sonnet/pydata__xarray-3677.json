@@ -1,0 +1,51 @@
+{
+ "instance_id": "pydata__xarray-3677",
+ "repo": "pydata",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.0323925,
+ "pull_seconds": 38.4,
+ "run_seconds": 38.2,
+ "grade_seconds": 48.0,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.2460561105186337,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change",
+    "1 checks after the last code edit"
+   ],
+   "patch": "diff --git a/xarray/core/merge.py b/xarray/core/merge.py\nindex 10c7804d..e006909b 100644\n--- a/xarray/core/merge.py\n+++ b/xarray/core/merge.py\n@@ -805,6 +805,11 @@ def dataset_merge_method(\n ) -> _MergeResult:\n     \"\"\"Guts of the Dataset.merge method.\n     \"\"\"\n+    from .dataarray import DataArray\n+\n+    if isinstance(other, DataArray):\n+        other = other.to_dataset()\n+\n     # we are locked into supporting overwrite_vars for the Dataset.merge\n     # method due for backwards compatibility\n     # TODO: consider deprecating it?\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

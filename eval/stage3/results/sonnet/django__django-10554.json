@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-10554",
+ "repo": "django",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.8151907,
+ "pull_seconds": 4.0,
+ "run_seconds": 313.5,
+ "grade_seconds": 56.1,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.5370250009434874,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 08d7faf194..c4ffe68888 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -305,6 +305,8 @@ class Query(BaseExpression):\n         obj.table_map = self.table_map.copy()\n         obj.where = self.where.clone()\n         obj.annotations = self.annotations.copy()\n+        if self.combined_queries:\n+            obj.combined_queries = tuple(query.clone() for query in self.combined_queries)\n         if self.annotation_select_mask is None:\n             obj.annotation_select_mask = None\n         else:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

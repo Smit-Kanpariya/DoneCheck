@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-16766",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002055225,
+ "pull_seconds": 3.2,
+ "run_seconds": 18.0,
+ "grade_seconds": 38.5,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.15276300900444406,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex a3f031073..b8ab31df6 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -357,6 +357,13 @@ def _print_Not(self, expr):\n         PREC = precedence(expr)\n         return self._operators['not'] + self.parenthesize(expr.args[0], PREC)\n \n+    def _print_Indexed(self, expr):\n+        inds = [self._print(i) for i in expr.indices]\n+        return \"%s[%s]\" % (self._print(expr.base.label), \", \".join(inds))\n+\n+    def _print_Idx(self, expr):\n+        return self._print(expr.label)\n+\n \n for k in PythonCodePrinter._kf:\n     setattr(PythonCodePrinter, '_print_%s' % k, _print_known_func)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

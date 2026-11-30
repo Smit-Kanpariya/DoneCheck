@@ -1,0 +1,63 @@
+{
+ "instance_id": "sympy__sympy-13551",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00421018,
+ "pull_seconds": 4.0,
+ "run_seconds": 99.4,
+ "grade_seconds": 55.7,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.6771118734163494,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/concrete/products.py b/sympy/concrete/products.py\nindex 66aafde2d..454be0d41 100644\n--- a/sympy/concrete/products.py\n+++ b/sympy/concrete/products.py\n@@ -278,14 +278,14 @@ def _eval_product(self, term, limits):\n             p, q = term.as_numer_denom()\n             q = self._eval_product(q, (k, a, n))\n             if q.is_Number:\n-\n-                # There is expression, which couldn't change by\n-                # as_numer_denom(). E.g. n**(2/3) + 1 --> (n**(2/3) + 1, 1).\n-                # We have to catch this case.\n-\n-                p = sum([self._eval_product(i, (k, a, n)) for i in p.as_coeff_Add()])\n+                # The product of a sum is not the sum of products, so\n+                # the term cannot be split here. E.g. Product(n + 1/2**k).\n+                # Leave the product unevaluated.\n+                return None\n             else:\n                 p = self._eval_product(p, (k, a, n))\n+                if p is None:\n+                    return None\n             return p / q\n \n         elif term.is_Mul:\n"
+  },
+  {
+   "call": 8,
+   "score": 0.5735978574249818,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/concrete/products.py b/sympy/concrete/products.py\nindex 66aafde2d..454be0d41 100644\n--- a/sympy/concrete/products.py\n+++ b/sympy/concrete/products.py\n@@ -278,14 +278,14 @@ def _eval_product(self, term, limits):\n             p, q = term.as_numer_denom()\n             q = self._eval_product(q, (k, a, n))\n             if q.is_Number:\n-\n-                # There is expression, which couldn't change by\n-                # as_numer_denom(). E.g. n**(2/3) + 1 --> (n**(2/3) + 1, 1).\n-                # We have to catch this case.\n-\n-                p = sum([self._eval_product(i, (k, a, n)) for i in p.as_coeff_Add()])\n+                # The product of a sum is not the sum of products, so\n+                # the term cannot be split here. E.g. Product(n + 1/2**k).\n+                # Leave the product unevaluated.\n+                return None\n             else:\n                 p = self._eval_product(p, (k, a, n))\n+                if p is None:\n+                    return None\n             return p / q\n \n         elif term.is_Mul:\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

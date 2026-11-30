@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-11292",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.040651799999999995,
+ "pull_seconds": 3.1,
+ "run_seconds": 33.7,
+ "grade_seconds": 60.1,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.5830910245962894,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/core/management/base.py b/django/core/management/base.py\nindex 0c3a981290..c2e9bb522f 100644\n--- a/django/core/management/base.py\n+++ b/django/core/management/base.py\n@@ -223,7 +223,7 @@ class BaseCommand:\n     requires_system_checks = True\n     # Arguments, common to all commands, which aren't defined by the argument\n     # parser.\n-    base_stealth_options = ('skip_checks', 'stderr', 'stdout')\n+    base_stealth_options = ('stderr', 'stdout')\n     # Command-specific options not defined by the argument parser.\n     stealth_options = ()\n \n@@ -286,6 +286,11 @@ class BaseCommand:\n             '--force-color', action='store_true',\n             help='Force colorization of the command output.',\n         )\n+        if self.requires_system_checks:\n+            parser.add_argument(\n+                '--skip-checks', action='store_true',\n+                help='Skip system checks.',\n+            )\n         self.add_arguments(parser)\n         return parser\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

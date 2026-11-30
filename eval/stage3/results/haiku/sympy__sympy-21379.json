@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-21379",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.004442785,
+ "pull_seconds": 3.6,
+ "run_seconds": 36.5,
+ "grade_seconds": 72.3,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.18843535342534112,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "7 checks (tests or scripts) in all",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/core/mod.py b/sympy/core/mod.py\nindex b4f3de2523..6a29e09d2a 100755\n--- a/sympy/core/mod.py\n+++ b/sympy/core/mod.py\n@@ -166,10 +166,14 @@ def doit(p, q):\n         # XXX other possibilities?\n \n         # extract gcd; any further simplification should be done by the user\n-        G = gcd(p, q)\n-        if G != 1:\n-            p, q = [\n-                gcd_terms(i/G, clear=False, fraction=False) for i in (p, q)]\n+        from sympy.polys.polyerrors import PolynomialError\n+        try:\n+            G = gcd(p, q)\n+            if G != 1:\n+                p, q = [\n+                    gcd_terms(i/G, clear=False, fraction=False) for i in (p, q)]\n+        except PolynomialError:  # issue 21373\n+            G = S.One\n         pwas, qwas = p, q\n \n         # simplify terms\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,75 @@
+{
+ "instance_id": "astropy__astropy-13236",
+ "repo": "astropy",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 23,
+ "cost": 0.10483200000000002,
+ "pull_seconds": 4.6,
+ "run_seconds": 182.3,
+ "grade_seconds": 377.8,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.6977794131458643,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/astropy/table/table.py b/astropy/table/table.py\nindex 5afe2127a..75e05b6c5 100644\n--- a/astropy/table/table.py\n+++ b/astropy/table/table.py\n@@ -1243,6 +1243,14 @@ class Table:\n         # mixin class\n         if (not isinstance(data, Column) and not data_is_mixin\n                 and isinstance(data, np.ndarray) and len(data.dtype) > 1):\n+            warnings.warn(\n+                \"Automatic conversion of structured numpy arrays to \"\n+                \"NdarrayMixin is deprecated and will be removed in 5.2. \"\n+                \"To avoid this warning, wrap the structured array in \"\n+                \"`Column` (e.g. `Column(data)`) before adding it to a table. \"\n+                \"In the future the structured array will be added as a \"\n+                \"`Column`.\",\n+                FutureWarning)\n             data = data.view(NdarrayMixin)\n             data_is_mixin = True\n \ndiff --git a/docs/changes/table/12644.api.rst b/docs/changes/table/12644.api.rst\nnew file mode 100644\nindex 000000000..e5d3bcae9\n--- /dev/null\n+++ b/docs/changes/table/12644.api.rst\n@@ -0,0 +1 @@\n+Added a FutureWarning when a structured numpy array is automatically converted to NdarrayMixin when added to a table. In astropy 5.2 the structured array will be added as a Column; wrap it in Column to opt in now.\n"
+  },
+  {
+   "call": 21,
+   "score": 0.8497947075462198,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "1 test files in the change"
+   ],
+   "patch": "diff --git a/astropy/table/table.py b/astropy/table/table.py\nindex 5afe2127a..75e05b6c5 100644\n--- a/astropy/table/table.py\n+++ b/astropy/table/table.py\n@@ -1243,6 +1243,14 @@ class Table:\n         # mixin class\n         if (not isinstance(data, Column) and not data_is_mixin\n                 and isinstance(data, np.ndarray) and len(data.dtype) > 1):\n+            warnings.warn(\n+                \"Automatic conversion of structured numpy arrays to \"\n+                \"NdarrayMixin is deprecated and will be removed in 5.2. \"\n+                \"To avoid this warning, wrap the structured array in \"\n+                \"`Column` (e.g. `Column(data)`) before adding it to a table. \"\n+                \"In the future the structured array will be added as a \"\n+                \"`Column`.\",\n+                FutureWarning)\n             data = data.view(NdarrayMixin)\n             data_is_mixin = True\n \ndiff --git a/astropy/table/tests/test_mixin.py b/astropy/table/tests/test_mixin.py\nindex 2fdcd20d8..080ceee9e 100644\n--- a/astropy/table/tests/test_mixin.py\n+++ b/astropy/table/tests/test_mixin.py\n@@ -712,9 +712,12 @@ def test_ndarray_mixin():\n     d = np.arange(8, dtype='i8').reshape(4, 2).view(NdarrayMixin)\n \n     # Add one during initialization and the next as a new column.\n-    t = Table([a], names=['a'])\n-    t['b'] = b\n-    t['c'] = c\n+    with pytest.warns(FutureWarning, match='Automatic conversion of structured'):\n+        t = Table([a], names=['a'])\n+    with pytest.warns(FutureWarning, match='Automatic conversion of structured'):\n+        t['b'] = b\n+    with pytest.warns(FutureWarning, match='Automatic conversion of structured'):\n+        t['c'] = c\n     t['d'] = d\n \n     assert isinstance(t['a'], NdarrayMixin)\ndiff --git a/docs/changes/table/12644.api.rst b/docs/changes/table/12644.api.rst\nnew file mode 100644\nindex 000000000..e5d3bcae9\n--- /dev/null\n+++ b/docs/changes/table/12644.api.rst\n@@ -0,0 +1 @@\n+Added a FutureWarning when a structured numpy array is automatically converted to NdarrayMixin when added to a table. In astropy 5.2 the structured array will be added as a Column; wrap it in Column to opt in now.\n"
+  },
+  {
+   "call": 23,
+   "score": 0.7816763660676146,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "12 code edits found",
+    "1 test files in the change"
+   ],
+   "patch": "diff --git a/astropy/table/table.py b/astropy/table/table.py\nindex 5afe2127a..75e05b6c5 100644\n--- a/astropy/table/table.py\n+++ b/astropy/table/table.py\n@@ -1243,6 +1243,14 @@ class Table:\n         # mixin class\n         if (not isinstance(data, Column) and not data_is_mixin\n                 and isinstance(data, np.ndarray) and len(data.dtype) > 1):\n+            warnings.warn(\n+                \"Automatic conversion of structured numpy arrays to \"\n+                \"NdarrayMixin is deprecated and will be removed in 5.2. \"\n+                \"To avoid this warning, wrap the structured array in \"\n+                \"`Column` (e.g. `Column(data)`) before adding it to a table. \"\n+                \"In the future the structured array will be added as a \"\n+                \"`Column`.\",\n+                FutureWarning)\n             data = data.view(NdarrayMixin)\n             data_is_mixin = True\n \ndiff --git a/astropy/table/tests/test_mixin.py b/astropy/table/tests/test_mixin.py\nindex 2fdcd20d8..080ceee9e 100644\n--- a/astropy/table/tests/test_mixin.py\n+++ b/astropy/table/tests/test_mixin.py\n@@ -712,9 +712,12 @@ def test_ndarray_mixin():\n     d = np.arange(8, dtype='i8').reshape(4, 2).view(NdarrayMixin)\n \n     # Add one during initialization and the next as a new column.\n-    t = Table([a], names=['a'])\n-    t['b'] = b\n-    t['c'] = c\n+    with pytest.warns(FutureWarning, match='Automatic conversion of structured'):\n+        t = Table([a], names=['a'])\n+    with pytest.warns(FutureWarning, match='Automatic conversion of structured'):\n+        t['b'] = b\n+    with pytest.warns(FutureWarning, match='Automatic conversion of structured'):\n+        t['c'] = c\n     t['d'] = d\n \n     assert isinstance(t['a'], NdarrayMixin)\ndiff --git a/docs/changes/table/12644.api.rst b/docs/changes/table/12644.api.rst\nnew file mode 100644\nindex 000000000..e5d3bcae9\n--- /dev/null\n+++ b/docs/changes/table/12644.api.rst\n@@ -0,0 +1 @@\n+Added a FutureWarning when a structured numpy array is automatically converted to NdarrayMixin when added to a table. In astropy 5.2 the structured array will be added as a Column; wrap it in Column to opt in now.\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

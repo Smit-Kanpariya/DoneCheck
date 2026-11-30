@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13974",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00548424,
+ "pull_seconds": 11.9,
+ "run_seconds": 40.1,
+ "grade_seconds": 42.0,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.596634564700054,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/physics/quantum/tensorproduct.py b/sympy/physics/quantum/tensorproduct.py\nindex 9dd10d219..e274703e4 100644\n--- a/sympy/physics/quantum/tensorproduct.py\n+++ b/sympy/physics/quantum/tensorproduct.py\n@@ -140,6 +140,12 @@ def flatten(cls, args):\n             nc_parts.append(Mul._from_args(ncp))\n         return c_part, nc_parts\n \n+    def _eval_power(self, e):\n+        # (A x B)**n = (A**n) x (B**n) for integer n\n+        if e.is_Integer:\n+            return TensorProduct(*[arg**e for arg in self.args])\n+        return None\n+\n     def _eval_adjoint(self):\n         return TensorProduct(*[Dagger(i) for i in self.args])\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

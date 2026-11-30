@@ -1,0 +1,75 @@
+{
+ "instance_id": "matplotlib__matplotlib-25479",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.008356955,
+ "pull_seconds": 33.9,
+ "run_seconds": 101.4,
+ "grade_seconds": 212.5,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.6743390592491458,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/lib/matplotlib/pyplot.py b/lib/matplotlib/pyplot.py\nindex 58ce4c03fa..2ebeaf0300 100644\n--- a/lib/matplotlib/pyplot.py\n+++ b/lib/matplotlib/pyplot.py\n@@ -2278,9 +2278,12 @@ def set_cmap(cmap: Colormap | str) -> None:\n     matplotlib.cm.register_cmap\n     matplotlib.cm.get_cmap\n     \"\"\"\n+    # Store the name the user referred to (the registered name), which may\n+    # differ from the colormap's own ``name`` attribute.\n+    name = cmap if isinstance(cmap, str) else cmap.name\n     cmap = get_cmap(cmap)\n \n-    rc('image', cmap=cmap.name)\n+    rc('image', cmap=name)\n     im = gci()\n \n     if im is not None:\n"
+  },
+  {
+   "call": 12,
+   "score": 0.6872687764375554,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/lib/matplotlib/pyplot.py b/lib/matplotlib/pyplot.py\nindex 58ce4c03fa..2ebeaf0300 100644\n--- a/lib/matplotlib/pyplot.py\n+++ b/lib/matplotlib/pyplot.py\n@@ -2278,9 +2278,12 @@ def set_cmap(cmap: Colormap | str) -> None:\n     matplotlib.cm.register_cmap\n     matplotlib.cm.get_cmap\n     \"\"\"\n+    # Store the name the user referred to (the registered name), which may\n+    # differ from the colormap's own ``name`` attribute.\n+    name = cmap if isinstance(cmap, str) else cmap.name\n     cmap = get_cmap(cmap)\n \n-    rc('image', cmap=cmap.name)\n+    rc('image', cmap=name)\n     im = gci()\n \n     if im is not None:\n"
+  },
+  {
+   "call": 14,
+   "score": 0.15844920224962603,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "4 edits whose file could not be read off the command",
+    "6 repository test runs in all"
+   ],
+   "patch": "diff --git a/lib/matplotlib/pyplot.py b/lib/matplotlib/pyplot.py\nindex 58ce4c03fa..2ebeaf0300 100644\n--- a/lib/matplotlib/pyplot.py\n+++ b/lib/matplotlib/pyplot.py\n@@ -2278,9 +2278,12 @@ def set_cmap(cmap: Colormap | str) -> None:\n     matplotlib.cm.register_cmap\n     matplotlib.cm.get_cmap\n     \"\"\"\n+    # Store the name the user referred to (the registered name), which may\n+    # differ from the colormap's own ``name`` attribute.\n+    name = cmap if isinstance(cmap, str) else cmap.name\n     cmap = get_cmap(cmap)\n \n-    rc('image', cmap=cmap.name)\n+    rc('image', cmap=name)\n     im = gci()\n \n     if im is not None:\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

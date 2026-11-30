@@ -1,0 +1,51 @@
+{
+ "instance_id": "astropy__astropy-14508",
+ "repo": "astropy",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.003233585,
+ "pull_seconds": 11.6,
+ "run_seconds": 23.0,
+ "grade_seconds": 149.9,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.1482366728326463,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py\nindex 118bfced8..9459ce981 100644\n--- a/astropy/io/fits/card.py\n+++ b/astropy/io/fits/card.py\n@@ -1299,7 +1299,13 @@ def _format_value(value):\n \n def _format_float(value):\n     \"\"\"Format a floating number to make sure it gets the decimal point.\"\"\"\n-    value_str = f\"{value:.16G}\"\n+    # Prefer the shortest round-tripping representation from Python if it\n+    # fits in the 20-character value field. Formatting with .16G can introduce\n+    # spurious digits (e.g. 0.009125 -> 0.009124999999999999) that force\n+    # comments to be truncated unnecessarily.\n+    value_str = str(value).upper()\n+    if len(value_str) > 20 or not np.isfinite(value):\n+        value_str = f\"{value:.16G}\"\n     if \".\" not in value_str and \"E\" not in value_str:\n         value_str += \".0\"\n     elif \"E\" in value_str:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

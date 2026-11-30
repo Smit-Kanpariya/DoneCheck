@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16315",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.006305300000000001,
+ "pull_seconds": 5.6,
+ "run_seconds": 42.0,
+ "grade_seconds": 49.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.14148400389315097,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 checks after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/models/query.py b/django/db/models/query.py\nindex be8580f2c4..9975f02a37 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -698,7 +698,7 @@ class QuerySet(AltersData):\n                 raise NotSupportedError(\n                     \"This database backend does not support ignoring conflicts.\"\n                 )\n-            return OnConflict.IGNORE\n+            return OnConflict.IGNORE, None, None\n         elif update_conflicts:\n             if not db_features.supports_update_conflicts:\n                 raise NotSupportedError(\n@@ -740,8 +740,8 @@ class QuerySet(AltersData):\n                         \"bulk_create() can only be used with concrete fields \"\n                         \"in unique_fields.\"\n                     )\n-            return OnConflict.UPDATE\n-        return None\n+            return OnConflict.UPDATE, update_fields, unique_fields\n+        return None, None, None\n \n     def bulk_create(\n         self,\n@@ -788,7 +788,7 @@ class QuerySet(AltersData):\n             unique_fields = [\n                 opts.pk.name if name == \"pk\" else name for name in unique_fields\n             ]\n-        on_conflict = self._check_bulk_create_options(\n+        on_conflict, update_fields, unique_fields = self._check_bulk_create_options(\n             ignore_conflicts,\n             update_conflicts,\n             update_fields,\ndiff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex 0562a71dd1..142b042251 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -1725,8 +1725,8 @@ class SQLInsertCompiler(SQLCompiler):\n         on_conflict_suffix_sql = self.connection.ops.on_conflict_suffix_sql(\n             fields,\n             self.query.on_conflict,\n-            self.query.update_fields,\n-            self.query.unique_fields,\n+            [f.column for f in self.query.update_fields],\n+            [f.column for f in self.query.unique_fields],\n         )\n         if (\n             self.returning_fields\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

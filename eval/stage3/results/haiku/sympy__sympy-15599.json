@@ -1,0 +1,63 @@
+{
+ "instance_id": "sympy__sympy-15599",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.009891660000000002,
+ "pull_seconds": 3.4,
+ "run_seconds": 135.0,
+ "grade_seconds": 51.6,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.6452062171284915,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sympy/core/mod.py b/sympy/core/mod.py\nindex eae25630c..4c229f373 100644\n--- a/sympy/core/mod.py\n+++ b/sympy/core/mod.py\n@@ -123,9 +123,16 @@ def doit(p, q):\n             for arg in p.args:\n                 both_l[isinstance(arg, cls)].append(arg)\n \n-            if mod_l and all(inner.args[1] == q for inner in mod_l):\n+            red_l = [cls(x, q) for x in non_mod_l]\n+            # a factor is reducible if its reduction is not itself a Mod\n+            # and differs from the original (e.g. 3 -> 1 for q=2)\n+            # (only valid for integer-valued products and modulus)\n+            changed = p.is_integer and q.is_integer and any(\n+                not isinstance(r, cls) and r != x\n+                for r, x in zip(red_l, non_mod_l))\n+            if changed or mod_l and all(inner.args[1] == q for inner in mod_l):\n                 # finding distributive term\n-                non_mod_l = [cls(x, q) for x in non_mod_l]\n+                non_mod_l = red_l\n                 mod = []\n                 non_mod = []\n                 for j in non_mod_l:\n"
+  },
+  {
+   "call": 14,
+   "score": 0.2926349233662441,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "4 edits whose file could not be read off the command",
+    "7 code edits found"
+   ],
+   "patch": "diff --git a/sympy/core/mod.py b/sympy/core/mod.py\nindex eae25630c..4c229f373 100644\n--- a/sympy/core/mod.py\n+++ b/sympy/core/mod.py\n@@ -123,9 +123,16 @@ def doit(p, q):\n             for arg in p.args:\n                 both_l[isinstance(arg, cls)].append(arg)\n \n-            if mod_l and all(inner.args[1] == q for inner in mod_l):\n+            red_l = [cls(x, q) for x in non_mod_l]\n+            # a factor is reducible if its reduction is not itself a Mod\n+            # and differs from the original (e.g. 3 -> 1 for q=2)\n+            # (only valid for integer-valued products and modulus)\n+            changed = p.is_integer and q.is_integer and any(\n+                not isinstance(r, cls) and r != x\n+                for r, x in zip(red_l, non_mod_l))\n+            if changed or mod_l and all(inner.args[1] == q for inner in mod_l):\n                 # finding distributive term\n-                non_mod_l = [cls(x, q) for x in non_mod_l]\n+                non_mod_l = red_l\n                 mod = []\n                 non_mod = []\n                 for j in non_mod_l:\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-22080",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0169429,
+ "pull_seconds": 1.0,
+ "run_seconds": 19.1,
+ "grade_seconds": 46.0,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3414105246400287,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last repository test run: none",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex b669a2c783..e9428a946a 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -234,7 +234,7 @@ def _print_ComplexInfinity(self, expr):\n \n     def _print_Mod(self, expr):\n         PREC = precedence(expr)\n-        return ('{} % {}'.format(*map(lambda x: self.parenthesize(x, PREC), expr.args)))\n+        return '({} % {})'.format(*map(lambda x: self.parenthesize(x, PREC), expr.args))\n \n     def _print_Piecewise(self, expr):\n         result = []\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

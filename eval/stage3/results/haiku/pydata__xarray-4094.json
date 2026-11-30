@@ -1,0 +1,51 @@
+{
+ "instance_id": "pydata__xarray-4094",
+ "repo": "pydata",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.0073902049999999995,
+ "pull_seconds": 40.6,
+ "run_seconds": 76.4,
+ "grade_seconds": 65.0,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.2529297202736962,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "6 checks (tests or scripts) in all",
+    "2 replies held no runnable command"
+   ],
+   "patch": "diff --git a/xarray/core/dataarray.py b/xarray/core/dataarray.py\nindex b0df8749..b5bc8bc5 100755\n--- a/xarray/core/dataarray.py\n+++ b/xarray/core/dataarray.py\n@@ -1961,7 +1961,13 @@ class DataArray(AbstractArray, DataWithCoords):\n         # pull variables out of datarray\n         data_dict = {}\n         for k in variables:\n-            data_dict[k] = self.sel({variable_dim: k}).squeeze(drop=True)\n+            unstacked = self.sel({variable_dim: k}).squeeze(drop=True)\n+            # for single-dimension variables the stacked coordinate is squeezed\n+            # to a scalar holding a per-variable value, which would conflict\n+            # when merging the variables into a Dataset, so drop it\n+            if dim in unstacked.coords and unstacked[dim].ndim == 0:\n+                unstacked = unstacked.drop_vars(dim)\n+            data_dict[k] = unstacked\n \n         # unstacked dataset\n         return Dataset(data_dict)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-18698",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.050282,
+ "pull_seconds": 4.2,
+ "run_seconds": 43.8,
+ "grade_seconds": 59.0,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.5835577828849743,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py\nindex c9e77a901f..ada952d1d6 100755\n--- a/sympy/polys/polytools.py\n+++ b/sympy/polys/polytools.py\n@@ -5968,6 +5968,23 @@ def _symbolic_factor(expr, opt, method):\n         return expr\n \n \n+def _merge_sqf_factors(factors):\n+    \"\"\"Multiply together factors having the same multiplicity. \"\"\"\n+    merged = {}\n+    order = []\n+    rest = []\n+    for f, k in factors:\n+        if k.is_Integer if hasattr(k, 'is_Integer') else isinstance(k, int):\n+            if k in merged:\n+                merged[k] = merged[k]*f\n+            else:\n+                merged[k] = f\n+                order.append(k)\n+        else:\n+            rest.append((f, k))\n+    return [(merged[k], k) for k in order] + rest\n+\n+\n def _generic_factor_list(expr, gens, args, method):\n     \"\"\"Helper function for :func:`sqf_list` and :func:`factor_list`. \"\"\"\n     options.allowed_flags(args, ['frac', 'polys'])\n@@ -5995,6 +6012,10 @@ def _generic_factor_list(expr, gens, args, method):\n                     f, _ = _poly_from_expr(f, _opt)\n                     factors[i] = (f, k)\n \n+        if method == 'sqf':\n+            fp = _merge_sqf_factors(fp)\n+            fq = _merge_sqf_factors(fq)\n+\n         fp = _sorted_factors(fp, method)\n         fq = _sorted_factors(fq, method)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

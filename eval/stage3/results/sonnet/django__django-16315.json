@@ -1,0 +1,63 @@
+{
+ "instance_id": "django__django-16315",
+ "repo": "django",
+ "fold": 3,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 19,
+ "cost": 0.10961989999999999,
+ "pull_seconds": 4.9,
+ "run_seconds": 75.6,
+ "grade_seconds": 52.2,
+ "submissions": [
+  {
+   "call": 17,
+   "score": 0.7074728571032979,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change",
+    "the last check after the last code edit: failed"
+   ],
+   "patch": "diff --git a/django/db/backends/mysql/operations.py b/django/db/backends/mysql/operations.py\nindex 76ca815765..1707bdb370 100644\n--- a/django/db/backends/mysql/operations.py\n+++ b/django/db/backends/mysql/operations.py\n@@ -452,7 +452,7 @@ class DatabaseOperations(BaseDatabaseOperations):\n             fields = \", \".join(\n                 [\n                     field_sql % {\"field\": field}\n-                    for field in map(self.quote_name, update_fields)\n+                    for field in map(self.quote_name, (f.column for f in update_fields))\n                 ]\n             )\n             return conflict_suffix_sql % {\"fields\": fields}\ndiff --git a/django/db/backends/postgresql/operations.py b/django/db/backends/postgresql/operations.py\nindex 62273fc43c..c67ae657e7 100644\n--- a/django/db/backends/postgresql/operations.py\n+++ b/django/db/backends/postgresql/operations.py\n@@ -354,11 +354,13 @@ class DatabaseOperations(BaseDatabaseOperations):\n             return \"ON CONFLICT DO NOTHING\"\n         if on_conflict == OnConflict.UPDATE:\n             return \"ON CONFLICT(%s) DO UPDATE SET %s\" % (\n-                \", \".join(map(self.quote_name, unique_fields)),\n+                \", \".join(map(self.quote_name, (f.column for f in unique_fields))),\n                 \", \".join(\n                     [\n                         f\"{field} = EXCLUDED.{field}\"\n-                        for field in map(self.quote_name, update_fields)\n+                        for field in map(\n+                            self.quote_name, (f.column for f in update_fields)\n+                        )\n                     ]\n                 ),\n             )\ndiff --git a/django/db/backends/sqlite3/operations.py b/django/db/backends/sqlite3/operations.py\nindex bb84d52071..5438ce6e90 100644\n--- a/django/db/backends/sqlite3/operations.py\n+++ b/django/db/backends/sqlite3/operations.py\n@@ -418,11 +418,13 @@ class DatabaseOperations(BaseDatabaseOperations):\n             and self.connection.features.supports_update_conflicts_with_target\n         ):\n             return \"ON CONFLICT(%s) DO UPDATE SET %s\" % (\n-                \", \".join(map(self.quote_name, unique_fields)),\n+                \", \".join(map(self.quote_name, (f.column for f in unique_fields))),\n                 \", \".join(\n                     [\n                         f\"{field} = EXCLUDED.{field}\"\n-                        for field in map(self.quote_name, update_fields)\n+                        for field in map(\n+                            self.quote_name, (f.column for f in update_fields)\n+                        )\n                     ]\n                 ),\n             )\ndiff --git a/django/db/models/query.py b/django/db/models/query.py\nindex be8580f2c4..658cbcc99b 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -795,6 +795,10 @@ class QuerySet(AltersData):\n             unique_fields,\n         )\n         self._for_write = True\n+        if update_fields:\n+            update_fields = [self.model._meta.get_field(name) for name in update_fields]\n+        if unique_fields:\n+            unique_fields = [self.model._meta.get_field(name) for name in unique_fields]\n         fields = opts.concrete_fields\n         objs = list(objs)\n         self._prepare_for_bulk_create(objs)\n"
+  },
+  {
+   "call": 19,
+   "score": 0.23610729459282154,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "7 code edits found"
+   ],
+   "patch": "diff --git a/django/db/backends/mysql/operations.py b/django/db/backends/mysql/operations.py\nindex 76ca815765..1707bdb370 100644\n--- a/django/db/backends/mysql/operations.py\n+++ b/django/db/backends/mysql/operations.py\n@@ -452,7 +452,7 @@ class DatabaseOperations(BaseDatabaseOperations):\n             fields = \", \".join(\n                 [\n                     field_sql % {\"field\": field}\n-                    for field in map(self.quote_name, update_fields)\n+                    for field in map(self.quote_name, (f.column for f in update_fields))\n                 ]\n             )\n             return conflict_suffix_sql % {\"fields\": fields}\ndiff --git a/django/db/backends/postgresql/operations.py b/django/db/backends/postgresql/operations.py\nindex 62273fc43c..c67ae657e7 100644\n--- a/django/db/backends/postgresql/operations.py\n+++ b/django/db/backends/postgresql/operations.py\n@@ -354,11 +354,13 @@ class DatabaseOperations(BaseDatabaseOperations):\n             return \"ON CONFLICT DO NOTHING\"\n         if on_conflict == OnConflict.UPDATE:\n             return \"ON CONFLICT(%s) DO UPDATE SET %s\" % (\n-                \", \".join(map(self.quote_name, unique_fields)),\n+                \", \".join(map(self.quote_name, (f.column for f in unique_fields))),\n                 \", \".join(\n                     [\n                         f\"{field} = EXCLUDED.{field}\"\n-                        for field in map(self.quote_name, update_fields)\n+                        for field in map(\n+                            self.quote_name, (f.column for f in update_fields)\n+                        )\n                     ]\n                 ),\n             )\ndiff --git a/django/db/backends/sqlite3/operations.py b/django/db/backends/sqlite3/operations.py\nindex bb84d52071..5438ce6e90 100644\n--- a/django/db/backends/sqlite3/operations.py\n+++ b/django/db/backends/sqlite3/operations.py\n@@ -418,11 +418,13 @@ class DatabaseOperations(BaseDatabaseOperations):\n             and self.connection.features.supports_update_conflicts_with_target\n         ):\n             return \"ON CONFLICT(%s) DO UPDATE SET %s\" % (\n-                \", \".join(map(self.quote_name, unique_fields)),\n+                \", \".join(map(self.quote_name, (f.column for f in unique_fields))),\n                 \", \".join(\n                     [\n                         f\"{field} = EXCLUDED.{field}\"\n-                        for field in map(self.quote_name, update_fields)\n+                        for field in map(\n+                            self.quote_name, (f.column for f in update_fields)\n+                        )\n                     ]\n                 ),\n             )\ndiff --git a/django/db/models/query.py b/django/db/models/query.py\nindex be8580f2c4..658cbcc99b 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -795,6 +795,10 @@ class QuerySet(AltersData):\n             unique_fields,\n         )\n         self._for_write = True\n+        if update_fields:\n+            update_fields = [self.model._meta.get_field(name) for name in update_fields]\n+        if unique_fields:\n+            unique_fields = [self.model._meta.get_field(name) for name in unique_fields]\n         fields = opts.concrete_fields\n         objs = list(objs)\n         self._prepare_for_bulk_create(objs)\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

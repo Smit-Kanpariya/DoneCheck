@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14089",
+ "repo": "django",
+ "fold": 0,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0156509,
+ "pull_seconds": 2112.8,
+ "run_seconds": 16.3,
+ "grade_seconds": 45.9,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.3415802919871206,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/utils/datastructures.py b/django/utils/datastructures.py\nindex 871b016715..72858eb510 100644\n--- a/django/utils/datastructures.py\n+++ b/django/utils/datastructures.py\n@@ -25,6 +25,9 @@ class OrderedSet:\n     def __iter__(self):\n         return iter(self.dict)\n \n+    def __reversed__(self):\n+        return reversed(self.dict)\n+\n     def __contains__(self, item):\n         return item in self.dict\n \n@@ -328,6 +331,9 @@ class CaseInsensitiveMapping(Mapping):\n     def __iter__(self):\n         return (original_key for original_key, value in self._store.values())\n \n+    def __reversed__(self):\n+        return reversed(self.dict)\n+\n     def __repr__(self):\n         return repr({key: value for key, value in self._store.values()})\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

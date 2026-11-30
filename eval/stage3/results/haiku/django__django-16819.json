@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16819",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00429682,
+ "pull_seconds": 16.7,
+ "run_seconds": 32.6,
+ "grade_seconds": 45.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.16701804285581773,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py\nindex 967a91fdc8..4fd5ff4277 100644\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -215,6 +215,48 @@ class CreateModel(ModelOperation):\n                     managers=self.managers,\n                 ),\n             ]\n+        elif (\n+            isinstance(operation, AddIndex)\n+            and self.name_lower == operation.model_name_lower\n+        ):\n+            return [\n+                CreateModel(\n+                    self.name,\n+                    fields=self.fields,\n+                    options={\n+                        **self.options,\n+                        \"indexes\": [\n+                            *self.options.get(\"indexes\", []),\n+                            operation.index,\n+                        ],\n+                    },\n+                    bases=self.bases,\n+                    managers=self.managers,\n+                ),\n+            ]\n+        elif (\n+            isinstance(operation, RemoveIndex)\n+            and self.name_lower == operation.model_name_lower\n+        ):\n+            options = self.options.copy()\n+            indexes = [\n+                index\n+                for index in options.get(\"indexes\", [])\n+                if index.name != operation.name\n+            ]\n+            if indexes:\n+                options[\"indexes\"] = indexes\n+            else:\n+                options.pop(\"indexes\", None)\n+            return [\n+                CreateModel(\n+                    self.name,\n+                    fields=self.fields,\n+                    options=options,\n+                    bases=self.bases,\n+                    managers=self.managers,\n+                ),\n+            ]\n         elif (\n             isinstance(operation, FieldOperation)\n             and self.name_lower == operation.model_name_lower\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

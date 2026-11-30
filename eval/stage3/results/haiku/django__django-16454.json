@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16454",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0022625400000000004,
+ "pull_seconds": 5.6,
+ "run_seconds": 18.5,
+ "grade_seconds": 50.3,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.33424277686717124,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/django/core/management/base.py b/django/core/management/base.py\nindex abc6f79a15..b25f61064c 100644\n--- a/django/core/management/base.py\n+++ b/django/core/management/base.py\n@@ -5,6 +5,7 @@ be executed through ``django-admin`` or ``manage.py``).\n import argparse\n import os\n import sys\n+from functools import partial\n from argparse import ArgumentParser, HelpFormatter\n from io import TextIOBase\n \n@@ -71,6 +72,15 @@ class CommandParser(ArgumentParser):\n         else:\n             raise CommandError(\"Error: %s\" % message)\n \n+    def add_subparsers(self, **kwargs):\n+        parser_class = kwargs.get(\"parser_class\", type(self))\n+        if issubclass(parser_class, CommandParser):\n+            kwargs[\"parser_class\"] = partial(\n+                parser_class,\n+                called_from_command_line=self.called_from_command_line,\n+            )\n+        return super().add_subparsers(**kwargs)\n+\n \n def handle_default_options(options):\n     \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

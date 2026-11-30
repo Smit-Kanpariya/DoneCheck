@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-17630",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00707509,
+ "pull_seconds": 3.5,
+ "run_seconds": 52.6,
+ "grade_seconds": 39.6,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.15123138969437716,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py\nindex 95302a05ca..d1233cc31a 100755\n--- a/sympy/matrices/expressions/blockmatrix.py\n+++ b/sympy/matrices/expressions/blockmatrix.py\n@@ -164,7 +164,16 @@ def structurally_equal(self, other):\n     def _blockmul(self, other):\n         if (isinstance(other, BlockMatrix) and\n                 self.colblocksizes == other.rowblocksizes):\n-            return BlockMatrix(self.blocks*other.blocks)\n+            result = self.blocks*other.blocks\n+            rowsizes = self.rowblocksizes\n+            colsizes = other.colblocksizes\n+            # Adding zero matrices collapses to a scalar Zero, so restore\n+            # ZeroMatrix blocks with the correct shape\n+            data = [[block if isinstance(block, MatrixExpr)\n+                     else ZeroMatrix(rowsizes[i], colsizes[j])\n+                     for j, block in enumerate(row)]\n+                    for i, row in enumerate(result.tolist())]\n+            return BlockMatrix(data)\n \n         return self * other\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

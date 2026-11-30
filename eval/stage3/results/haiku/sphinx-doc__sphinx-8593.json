@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8593",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002576305,
+ "pull_seconds": 11.0,
+ "run_seconds": 23.6,
+ "grade_seconds": 38.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.5253476064782897,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 76265f5be..2e3b23c66 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -729,6 +729,10 @@ class Documenter:\n             has_doc = bool(doc)\n \n             metadata = extract_metadata(doc)\n+            if (namespace, membername) in attr_docs:\n+                # also consider metadata given in the attribute's doc-comment (#:)\n+                attr_metadata = extract_metadata('\\n'.join(attr_docs[(namespace, membername)]))\n+                metadata.update(attr_metadata)\n             if 'private' in metadata:\n                 # consider a member private if docstring has \"private\" metadata\n                 isprivate = True\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

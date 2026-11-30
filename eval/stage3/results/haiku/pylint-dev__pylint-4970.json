@@ -1,0 +1,51 @@
+{
+ "instance_id": "pylint-dev__pylint-4970",
+ "repo": "pylint-dev",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002197605,
+ "pull_seconds": 10.2,
+ "run_seconds": 16.8,
+ "grade_seconds": 38.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.5303953532711703,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/pylint/checkers/similar.py b/pylint/checkers/similar.py\nindex c65b1c89..2e1d7920 100644\n--- a/pylint/checkers/similar.py\n+++ b/pylint/checkers/similar.py\n@@ -394,6 +394,8 @@ class Similar:\n \n     def _compute_sims(self) -> List[Tuple[int, Set[LinesChunkLimits_T]]]:\n         \"\"\"compute similarities in appended files\"\"\"\n+        if not self.min_lines:\n+            return []\n         no_duplicates: Dict[int, List[Set[LinesChunkLimits_T]]] = defaultdict(list)\n \n         for commonality in self._iter_sims():\n@@ -739,7 +741,7 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):\n                 \"default\": DEFAULT_MIN_SIMILARITY_LINE,\n                 \"type\": \"int\",\n                 \"metavar\": \"<int>\",\n-                \"help\": \"Minimum lines number of a similarity.\",\n+                \"help\": \"Minimum lines number of a similarity. Set to 0 to disable the duplicate code check.\",\n             },\n         ),\n         (\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

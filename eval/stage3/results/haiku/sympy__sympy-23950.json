@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-23950",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00217597,
+ "pull_seconds": 5.1,
+ "run_seconds": 17.7,
+ "grade_seconds": 39.4,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.33424277686717124,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/sets/contains.py b/sympy/sets/contains.py\nindex b2d4268d12..2f72ee1aef 100644\n--- a/sympy/sets/contains.py\n+++ b/sympy/sets/contains.py\n@@ -45,4 +45,23 @@ def binary_symbols(self):\n             isinstance(i, (Eq, Ne))])\n \n     def as_set(self):\n+        \"\"\"\n+        Rewrites Contains in terms of Sets.\n+\n+        Contains(x, S).as_set() is the set S when x is a Symbol, since\n+        that is the set of values x can take for which the Contains\n+        holds. Otherwise, NotImplementedError is raised.\n+\n+        Examples\n+        ========\n+\n+        >>> from sympy import Symbol, Contains, Reals\n+        >>> x = Symbol('x')\n+        >>> Contains(x, Reals).as_set()\n+        Reals\n+        \"\"\"\n+        from sympy.core.symbol import Symbol\n+        x, s = self.args\n+        if isinstance(x, Symbol):\n+            return s\n         raise NotImplementedError()\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

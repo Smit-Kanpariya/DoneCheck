@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-16988",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "pilot",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.005556259999999999,
+ "pull_seconds": 1.2,
+ "run_seconds": 66.9,
+ "grade_seconds": 191.2,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.2573065507788434,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "5 repository test runs in all",
+    "2 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/sympy/sets/sets.py b/sympy/sets/sets.py\nindex 03cf57a30..cee70985d 100755\n--- a/sympy/sets/sets.py\n+++ b/sympy/sets/sets.py\n@@ -23,7 +23,7 @@\n from sympy.logic.boolalg import And, Or, Not, true, false\n from sympy.sets.contains import Contains\n from sympy.utilities import subsets\n-from sympy.utilities.iterables import sift\n+from sympy.utilities.iterables import sift, uniq\n from sympy.utilities.misc import func_name, filldedent\n \n from mpmath import mpi, mpf\n@@ -1260,7 +1260,7 @@ def __new__(cls, *args, **kwargs):\n         evaluate = kwargs.get('evaluate', global_evaluate[0])\n \n         # flatten inputs to merge intersections and iterables\n-        args = _sympify(args)\n+        args = list(uniq(_sympify(args)))\n \n         # Reduce sets using known rules\n         if evaluate:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

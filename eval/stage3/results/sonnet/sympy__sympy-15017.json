@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-15017",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 29,
+ "cost": 0.14617009999999997,
+ "pull_seconds": 4.1,
+ "run_seconds": 124.7,
+ "grade_seconds": 39.9,
+ "submissions": [
+  {
+   "call": 29,
+   "score": 0.5891136575310001,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "9 replies held no runnable command",
+    "14 checks (tests or scripts) in all"
+   ],
+   "patch": "diff --git a/sympy/tensor/array/dense_ndim_array.py b/sympy/tensor/array/dense_ndim_array.py\nindex 9be94a863..979071275 100644\n--- a/sympy/tensor/array/dense_ndim_array.py\n+++ b/sympy/tensor/array/dense_ndim_array.py\n@@ -149,7 +149,7 @@ def _new(cls, iterable, shape, **kwargs):\n         self._shape = shape\n         self._array = list(flat_list)\n         self._rank = len(shape)\n-        self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0\n+        self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 1\n         return self\n \n     def __setitem__(self, index, value):\n@@ -174,7 +174,7 @@ def _new(cls, iterable, shape, **kwargs):\n         self._shape = shape\n         self._array = list(flat_list)\n         self._rank = len(shape)\n-        self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0\n+        self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 1\n         return self\n \n     def __setitem__(self, index, value):\ndiff --git a/sympy/tensor/array/ndim_array.py b/sympy/tensor/array/ndim_array.py\nindex 099b29116..c686fe215 100644\n--- a/sympy/tensor/array/ndim_array.py\n+++ b/sympy/tensor/array/ndim_array.py\n@@ -66,7 +66,7 @@ def __new__(cls, iterable, shape=None, **kwargs):\n     def _parse_index(self, index):\n \n         if isinstance(index, (SYMPY_INTS, Integer)):\n-            if index >= self._loop_size:\n+            if self._rank == 0 or index >= self._loop_size:\n                 raise ValueError(\"index out of range\")\n             return index\n \n@@ -316,6 +316,12 @@ def f(sh, shape_left, i, j):\n                 result.append(f(sh, shape_left[1:], i+e*sh, i+(e+1)*sh))\n             return result\n \n+        if self.rank() == 0:\n+            return self[()]\n+\n+        if self.rank() == 0:\n+            return self[()]\n+\n         return f(self._loop_size, self.shape, 0, self._loop_size)\n \n     def __add__(self, other):\ndiff --git a/sympy/tensor/array/sparse_ndim_array.py b/sympy/tensor/array/sparse_ndim_array.py\nindex 72b5d5129..0cf329a01 100644\n--- a/sympy/tensor/array/sparse_ndim_array.py\n+++ b/sympy/tensor/array/sparse_ndim_array.py\n@@ -130,7 +130,7 @@ def __new__(cls, iterable=None, shape=None, **kwargs):\n \n         shape, flat_list = cls._handle_ndarray_creation_inputs(iterable, shape, **kwargs)\n         shape = Tuple(*map(_sympify, shape))\n-        loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0\n+        loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 1\n \n         # Sparse array:\n         if isinstance(flat_list, (dict, Dict)):\n@@ -167,7 +167,7 @@ def __new__(cls, iterable=None, shape=None, **kwargs):\n         self = object.__new__(cls)\n         self._shape = shape\n         self._rank = len(shape)\n-        self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0\n+        self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 1\n \n         # Sparse array:\n         if isinstance(flat_list, (dict, Dict)):\ndiff --git a/sympy/tensor/array/tests/test_immutable_ndim_array.py b/sympy/tensor/array/tests/test_immutable_ndim_array.py\nindex 5a576c44f..44b317a4c 100644\n--- a/sympy/tensor/array/tests/test_immutable_ndim_array.py\n+++ b/sympy/tensor/array/tests/test_immutable_ndim_array.py\n@@ -73,7 +73,7 @@ def test_ndim_array_initiation():\n \n     from sympy.abc import x\n     rank_zero_array = ImmutableDenseNDimArray(x)\n-    assert len(rank_zero_array) == 0\n+    assert len(rank_zero_array) == 1\n     assert rank_zero_array.shape == ()\n     assert rank_zero_array.rank() == 0\n     assert rank_zero_array[()] == x\ndiff --git a/sympy/tensor/tensor.py b/sympy/tensor/tensor.py\nindex 78355c760..60d9aa433 100644\n--- a/sympy/tensor/tensor.py\n+++ b/sympy/tensor/tensor.py\n@@ -1042,6 +1042,8 @@ def _get(self, key):\n             if srch in self._substitutions_dict_tensmul:\n                 return self._substitutions_dict_tensmul[srch]\n             array_list = [self.data_from_tensor(key)]\n+            if array_list[0] is None:\n+                return None\n             return self.data_contract_dum(array_list, key.dum, key.ext_rank)\n \n         if isinstance(key, TensMul):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

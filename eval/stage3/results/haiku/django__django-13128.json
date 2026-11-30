@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13128",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00729067,
+ "pull_seconds": 4.1,
+ "run_seconds": 54.7,
+ "grade_seconds": 59.0,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.5367322529422011,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "8 code edits found"
+   ],
+   "patch": "diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex d913658291..60776f6ae7 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -442,6 +442,21 @@ class CombinedExpression(SQLiteNumericMixin, Expression):\n     def set_source_expressions(self, exprs):\n         self.lhs, self.rhs = exprs\n \n+    def _resolve_output_field(self):\n+        datetime_fields = {'DateField', 'DateTimeField', 'TimeField'}\n+        if self.connector == self.SUB:\n+            try:\n+                lhs_type = self.lhs.output_field.get_internal_type()\n+            except FieldError:\n+                lhs_type = None\n+            try:\n+                rhs_type = self.rhs.output_field.get_internal_type()\n+            except FieldError:\n+                rhs_type = None\n+            if lhs_type in datetime_fields and lhs_type == rhs_type:\n+                return fields.DurationField()\n+        return super()._resolve_output_field()\n+\n     def as_sql(self, compiler, connection):\n         try:\n             lhs_type = self.lhs.output_field.get_internal_type()\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

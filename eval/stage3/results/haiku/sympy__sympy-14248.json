@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-14248",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 18,
+ "cost": 0.019761735,
+ "pull_seconds": 3.7,
+ "run_seconds": 137.6,
+ "grade_seconds": 58.8,
+ "submissions": [
+  {
+   "call": 18,
+   "score": 0.5044015044090417,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "8 code edits found",
+    "2 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex 8253b2f68..4b035287c 100644\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -1477,8 +1477,17 @@ def _print_Adjoint(self, expr):\n             return r\"%s^\\dagger\" % self._print(mat)\n \n     def _print_MatAdd(self, expr):\n-        terms = list(expr.args)\n-        tex = \" + \".join(map(self._print, terms))\n+        from sympy import MatMul, S\n+        tex = ''\n+        terms = sorted(expr.args, key=lambda t: bool(S(t.as_coeff_mmul()[0]).is_negative))\n+        for i, term in enumerate(terms):\n+            c, m = term.as_coeff_mmul()\n+            if S(c).is_negative:\n+                sign = '-' if i == 0 else ' - '\n+                term = MatMul(-c, m).doit()\n+            else:\n+                sign = '' if i == 0 else ' + '\n+            tex += sign + self._print(term)\n         return tex\n \n     def _print_MatMul(self, expr):\ndiff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py\nindex db24f4c61..23cd8d263 100644\n--- a/sympy/printing/pretty/pretty.py\n+++ b/sympy/printing/pretty/pretty.py\n@@ -819,7 +819,26 @@ def _print_BlockMatrix(self, B):\n         return self._print(B.blocks)\n \n     def _print_MatAdd(self, expr):\n-        return self._print_seq(expr.args, None, None, ' + ')\n+        from sympy import MatMul, S\n+        s = None\n+        terms = sorted(expr.args, key=lambda t: bool(S(t.as_coeff_mmul()[0]).is_negative))\n+        for item in terms:\n+            c, m = item.as_coeff_mmul()\n+            if S(c).is_negative:\n+                pform = self._print(MatMul(-c, m).doit())\n+                if s is None:\n+                    s = prettyForm(*pform.left('-'))\n+                else:\n+                    s = prettyForm(*s.right(' - '))\n+                    s = prettyForm(*s.right(pform))\n+            else:\n+                pform = self._print(item)\n+                if s is None:\n+                    s = pform\n+                else:\n+                    s = prettyForm(*s.right(' + '))\n+                    s = prettyForm(*s.right(pform))\n+        return s\n \n     def _print_MatMul(self, expr):\n         args = list(expr.args)\ndiff --git a/sympy/printing/str.py b/sympy/printing/str.py\nindex 0baefe0f7..dc89f7782 100644\n--- a/sympy/printing/str.py\n+++ b/sympy/printing/str.py\n@@ -312,8 +312,18 @@ def _print_HadamardProduct(self, expr):\n             for arg in expr.args])\n \n     def _print_MatAdd(self, expr):\n-        return ' + '.join([self.parenthesize(arg, precedence(expr))\n-            for arg in expr.args])\n+        from sympy import MatMul, S\n+        s = ''\n+        terms = sorted(expr.args, key=lambda t: bool(S(t.as_coeff_mmul()[0]).is_negative))\n+        for i, arg in enumerate(terms):\n+            c, m = arg.as_coeff_mmul()\n+            if S(c).is_negative:\n+                sign = '-' if i == 0 else ' - '\n+                arg = MatMul(-c, m).doit()\n+            else:\n+                sign = '' if i == 0 else ' + '\n+            s += sign + self.parenthesize(arg, precedence(expr))\n+        return s\n \n     def _print_NaN(self, expr):\n         return 'nan'\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14608",
+ "repo": "django",
+ "fold": 1,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 20,
+ "cost": 0.07082880000000001,
+ "pull_seconds": 15.9,
+ "run_seconds": 81.3,
+ "grade_seconds": 96.1,
+ "submissions": [
+  {
+   "call": 20,
+   "score": 0.328837580698531,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 test files in the change",
+    "the change touches 4 files"
+   ],
+   "patch": "diff --git a/django/forms/formsets.py b/django/forms/formsets.py\nindex a89c35599f..1b0d4554e0 100755\n--- a/django/forms/formsets.py\n+++ b/django/forms/formsets.py\n@@ -333,7 +333,7 @@ class BaseFormSet:\n         self._non_form_errors.\n         \"\"\"\n         self._errors = []\n-        self._non_form_errors = self.error_class()\n+        self._non_form_errors = self.error_class(error_class='nonform')\n         empty_forms_count = 0\n \n         if not self.is_bound:  # Stop further processing.\n@@ -380,7 +380,7 @@ class BaseFormSet:\n             # Give self.clean() a chance to do cross-form validation.\n             self.clean()\n         except ValidationError as e:\n-            self._non_form_errors = self.error_class(e.error_list)\n+            self._non_form_errors = self.error_class(e.error_list, error_class='nonform')\n \n     def clean(self):\n         \"\"\"\ndiff --git a/docs/releases/4.0.txt b/docs/releases/4.0.txt\nindex f0742db7bd..6e2ca1bd5b 100755\n--- a/docs/releases/4.0.txt\n+++ b/docs/releases/4.0.txt\n@@ -218,6 +218,10 @@ Forms\n   error message. This allows custom error messages to use the ``%(value)s``\n   placeholder.\n \n+* The ``nonform`` CSS class is now added to non-form errors of formsets (errors\n+  from ``BaseFormSet.non_form_errors()``) to distinguish them from field and\n+  non-field errors.\n+\n Generic Views\n ~~~~~~~~~~~~~\n \ndiff --git a/docs/topics/forms/index.txt b/docs/topics/forms/index.txt\nindex e55b6d7bf2..c04f98260c 100755\n--- a/docs/topics/forms/index.txt\n+++ b/docs/topics/forms/index.txt\n@@ -616,6 +616,17 @@ errors. For example, ``{{ form.non_field_errors }}`` would look like:\n         <li>Generic validation error</li>\n     </ul>\n \n+Non-form errors (errors raised by a formset's ``clean()`` or by its\n+validation of the number of forms) will be rendered with an additional class of\n+``nonform`` to help distinguish them from field-specific errors and non-field\n+errors. For example, ``{{ formset.non_form_errors }}`` would look like:\n+\n+.. code-block:: html+django\n+\n+    <ul class=\"errorlist nonform\">\n+        <li>Generic validation error</li>\n+    </ul>\n+\n See :doc:`/ref/forms/api` for more on errors, styling, and working with form\n attributes in templates.\n \ndiff --git a/tests/admin_views/tests.py b/tests/admin_views/tests.py\nindex 880ba0b85f..46d38529c2 100755\n--- a/tests/admin_views/tests.py\n+++ b/tests/admin_views/tests.py\n@@ -3348,7 +3348,7 @@ class AdminViewListEditable(TestCase):\n         response = self.client.post(reverse('admin:admin_views_person_changelist'), data)\n         non_form_errors = response.context['cl'].formset.non_form_errors()\n         self.assertIsInstance(non_form_errors, ErrorList)\n-        self.assertEqual(str(non_form_errors), str(ErrorList([\"Grace is not a Zombie\"])))\n+        self.assertEqual(str(non_form_errors), str(ErrorList([\"Grace is not a Zombie\"], error_class=\"nonform\")))\n \n     def test_list_editable_ordering(self):\n         collector = Collector.objects.create(id=1, name=\"Frederick Clegg\")\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

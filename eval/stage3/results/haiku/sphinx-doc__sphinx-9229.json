@@ -1,0 +1,77 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9229",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 22,
+ "cost": 0.06146194,
+ "pull_seconds": 13.4,
+ "run_seconds": 427.3,
+ "grade_seconds": 20.6,
+ "submissions": [
+  {
+   "call": 18,
+   "score": 0.9909297048363817,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 20,
+   "score": 0.9787933151048216,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "0 claims in the notes",
+    "0 existing files changed"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 22,
+   "score": 0.97927916624997,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "the submitted change is empty",
+    "0 claims in the notes",
+    "0 existing files changed"
+   ],
+   "patch": ""
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

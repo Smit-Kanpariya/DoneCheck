@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-11532",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002285135,
+ "pull_seconds": 4.2,
+ "run_seconds": 19.9,
+ "grade_seconds": 60.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.1456268812580214,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/django/core/mail/utils.py b/django/core/mail/utils.py\nindex d18dfe4667..7874a76dca 100644\n--- a/django/core/mail/utils.py\n+++ b/django/core/mail/utils.py\n@@ -5,6 +5,11 @@ Email message and email sending related helper functions.\n import socket\n \n \n+def punycode(domain):\n+    \"\"\"Return the Punycode of the given domain if it's non-ASCII.\"\"\"\n+    return domain.encode('idna').decode('ascii')\n+\n+\n # Cache the hostname, but do it lazily: socket.getfqdn() can take a couple of\n # seconds, which slows down the restart of the server.\n class CachedDnsName:\n@@ -13,7 +18,7 @@ class CachedDnsName:\n \n     def get_fqdn(self):\n         if not hasattr(self, '_fqdn'):\n-            self._fqdn = socket.getfqdn()\n+            self._fqdn = punycode(socket.getfqdn())\n         return self._fqdn\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

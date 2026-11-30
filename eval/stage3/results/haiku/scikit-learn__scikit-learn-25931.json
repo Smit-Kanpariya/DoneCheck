@@ -1,0 +1,51 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-25931",
+ "repo": "scikit-learn",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.004185905,
+ "pull_seconds": 36.5,
+ "run_seconds": 44.4,
+ "grade_seconds": 51.1,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.14376908876721287,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "4 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/sklearn/ensemble/_iforest.py b/sklearn/ensemble/_iforest.py\nindex 4d6c1c3f0..d333d74aa 100644\n--- a/sklearn/ensemble/_iforest.py\n+++ b/sklearn/ensemble/_iforest.py\n@@ -345,7 +345,11 @@ class IsolationForest(OutlierMixin, BaseBagging):\n             return self\n \n         # else, define offset_ wrt contamination parameter\n-        self.offset_ = np.percentile(self.score_samples(X), 100.0 * self.contamination)\n+        if issparse(X):\n+            X = X.tocsr()\n+        self.offset_ = np.percentile(\n+            -self._compute_chunked_score_samples(X), 100.0 * self.contamination\n+        )\n \n         return self\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

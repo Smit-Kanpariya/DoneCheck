@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-11618",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.0410751,
+ "pull_seconds": 12.1,
+ "run_seconds": 44.5,
+ "grade_seconds": 40.4,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.3125496157028982,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "4 code edits found",
+    "2 replies held no runnable command"
+   ],
+   "patch": "diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py\nindex 593048464..ae1c78a56 100644\n--- a/sympy/geometry/point.py\n+++ b/sympy/geometry/point.py\n@@ -11,7 +11,7 @@\n from __future__ import division, print_function\n \n from sympy.core import S, sympify\n-from sympy.core.compatibility import iterable\n+from sympy.core.compatibility import iterable, zip_longest\n from sympy.core.containers import Tuple\n from sympy.simplify import nsimplify, simplify\n from sympy.geometry.exceptions import GeometryError\n@@ -266,8 +266,8 @@ def distance(self, p):\n         sqrt(x**2 + y**2)\n \n         \"\"\"\n-        return sqrt(sum([(a - b)**2 for a, b in zip(\n-            self.args, p.args if isinstance(p, Point) else p)]))\n+        return sqrt(sum([(a - b)**2 for a, b in zip_longest(\n+            self.args, p.args if isinstance(p, Point) else p, fillvalue=S.Zero)]))\n \n     def taxicab_distance(self, p):\n         \"\"\"The Taxicab Distance from self to point p.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}
