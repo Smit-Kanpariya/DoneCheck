@@ -34,3 +34,8 @@ train = [
     "torch>=2.15.0",
     "transformers>=5.24.1",
 ]
+
+[tool.pytest.ini_options]
+# Only the tests folder: the SWE-bench harness writes test_output.txt logs under eval/stage3/runs/,
+# which pytest would otherwise collect as doctest files.
+testpaths = ["tests"]
