@@ -53,7 +53,7 @@ def settings() -> dict:
     config = builtin_config_dir / "extra" / "swebench.yaml"
     agent, env = runner.agent_config(0.0)
     model = {k: v for k, v in dataclasses.asdict(claude_model.ClaudeModelConfig()).items()
-             if k not in ("arm", "instance_id", "ledger", "model_name", "effort")}
+             if k not in ("arm", "instance_id", "ledger", "model_name", "effort", "reservation", "reserved_usd")}
     return {
         "versions": {p: version(p) for p in ("mini-swe-agent", "swebench", "anthropic")},
         "agent": {"config_file_sha256": sha256(config), "step_limit": agent["step_limit"],

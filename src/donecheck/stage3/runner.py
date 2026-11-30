@@ -6,7 +6,8 @@ python -m donecheck.stage3.runner ARM [--limit N]  ARM is pilot (10 Lite bugs), 
 Each bug: pull its image, run the gated agent in a container from it, save the run, grade the first and
 the final submission with the hidden tests, and write one result file. A finished bug is skipped on
 resume. Limits: a per-run and a per-arm dollar cap (checked against the ledger before each start), the
-heat check (warm: no new starts; hot, unreadable, on battery or under 10 GB of disk: every run stops at
+project's $200 total (each run first reserves its run cap plus the dearest single call in
+donecheck.spend, and no run starts when that reservation does not fit), the heat check (warm: no new starts; hot, unreadable, on battery or under 10 GB of disk: every run stops at
 its next step and reruns later), and the stop file eval/stage3/runs/STOP. Workers start at 4 and rise
 to 6 after an hour of normal heat (decision 5).
 """
@@ -24,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from donecheck import guard
+from donecheck import guard, spend
 from donecheck.stage2.split import repo
 from donecheck.stage3 import claude_model, gate, grading
 
@@ -171,7 +172,13 @@ def agent_config(run_cap: float) -> tuple[dict, dict]:
     return agent, env
 
 
-def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: Governor, images: Images) -> dict | None:
+def run_reservation(cfg: dict) -> float:
+    """What one run reserves under the total cap: its run cap, plus the dearest call that can start under it."""
+    return cfg["run_cap"] + claude_model.worst_call(cfg["model"], claude_model.ClaudeModelConfig.max_tokens)
+
+
+def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: Governor, images: Images,
+            reservation: str = "") -> dict | None:
     """One bug, start to finish. Returns its result, or None when it must run again later."""
     from minisweagent.environments.docker import DockerEnvironment
     from minisweagent.run.utils.save import save_traj
@@ -186,7 +193,8 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
         env = DockerEnvironment(image=image, cwd=env_cfg["cwd"], timeout=env_cfg["timeout"], env=env_cfg["env"],
                                 run_args=["--rm", "--platform", "linux/amd64"], container_timeout="4h",
                                 pull_timeout=900)
-        model = claude_model.ClaudeModel(model_name=cfg["model"], effort=cfg["effort"], arm=arm, instance_id=iid)
+        model = claude_model.ClaudeModel(model_name=cfg["model"], effort=cfg["effort"], arm=arm, instance_id=iid,
+                                         reservation=reservation, reserved_usd=run_reservation(cfg))
         agent = gate.GatedAgent(model, env, checker=checker, instance_id=iid, stop=gov.stop.is_set, **agent_cfg)
         extra = None
         try:
@@ -204,7 +212,7 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
         if exit_status == "Stopped":
             log(arm, event="stopped", instance_id=iid, reason=gov.stop_reason)
             return None
-        crashed = exit_status not in ("Submitted", "LimitsExceeded", "ModelRefused")
+        crashed = exit_status not in ("Submitted", "LimitsExceeded", "ModelRefused", "BudgetSpent")
         if crashed and not subs:
             return {"instance_id": iid, "crashed": True, "exit_status": exit_status, "cost": model.cost}
         first, final = (subs[0]["patch"], subs[-1]["patch"]) if subs else ("", "")
@@ -276,17 +284,24 @@ def run_arm(arm: str, limit: int | None = None, start_workers: int = 4, top_work
                     stop_launching[0] = "arm budget"
                     return
                 if not gov.paused and in_flight[0] < gov.allowed:
+                    try:
+                        rid = spend.reserve(f"stage3 {arm} {iid}", run_reservation(cfg))
+                    except spend.OverBudget as err:
+                        stop_launching[0] = "the $200 total cap"
+                        log(arm, event="total cap", instance_id=iid, detail=str(err))
+                        return
                     in_flight[0] += 1
                     attempts[iid] += 1
                     break
             time.sleep(15)
         try:
             log(arm, event="start", instance_id=iid, attempt=attempts[iid], workers=gov.allowed)
-            result = run_bug(arm, cfg, by_id[iid], checkers[fold_of[iid]], fold_of[iid], gov, images)
+            result = run_bug(arm, cfg, by_id[iid], checkers[fold_of[iid]], fold_of[iid], gov, images, rid)
         except Exception as err:
             log(arm, event="error", instance_id=iid, error=repr(err)[:1000])
             result = None
         finally:
+            spend.release(rid)
             with lock:
                 in_flight[0] -= 1
         if result and result.get("crashed") and "first_resolved" not in result and attempts[iid] < RUN_ATTEMPTS:
@@ -308,13 +323,13 @@ def run_arm(arm: str, limit: int | None = None, start_workers: int = 4, top_work
     done = threading.Event()
     threading.Thread(target=monitor, daemon=True).start()
     todo = [i for i in ids if not (results_dir / f"{i}.json").exists()]
-    log(arm, event="arm start", todo=len(todo), spent=claude_model.spent(arm))
+    log(arm, event="arm start", todo=len(todo), spent=claude_model.spent(arm), total=spend.state())
     with ThreadPoolExecutor(max_workers=top_workers) as pool:
         list(pool.map(worker, todo))
     done.set()
     finished = sum((results_dir / f"{i}.json").exists() for i in ids)
     summary = {"arm": arm, "bugs": len(ids), "finished": finished, "spent": claude_model.spent(arm),
-               "stopped": gov.stop_reason or stop_launching[0]}
+               "stopped": gov.stop_reason or stop_launching[0], "total": spend.state()}
     log(arm, event="arm end", **summary)
     return summary
 

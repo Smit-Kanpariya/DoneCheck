@@ -100,6 +100,31 @@ def test_refusal_ends_the_run(tmp_path):
         m.query(conversation())
 
 
+def test_every_call_goes_to_the_spend_ledger_and_stays_inside_its_reservation(tmp_path):
+    from donecheck import spend
+    ledger = str(tmp_path / "l.jsonl")
+    m = claude_model.ClaudeModel(client=FakeClient([reply("a")]), ledger=ledger, instance_id="x__y-1")
+    m.query(conversation())  # outside a run: reserves its own worst case, records, releases
+    assert spend.state()["spent_usd"] == pytest.approx(m.cost) and spend.state()["reserved_usd"] == 0
+    assert claude_model.worst_call("claude-haiku-5-5", 64_000) == pytest.approx(0.625 + 0.16)
+    cfg = runner.ARMS["haiku"]
+    rid = spend.reserve("stage3 haiku x__y-2", runner.run_reservation(cfg))
+    m = claude_model.ClaudeModel(client=FakeClient([reply("b"), reply("c")]), ledger=ledger, arm="haiku",
+                                 instance_id="x__y-2", reservation=rid, reserved_usd=runner.run_reservation(cfg))
+    m.query(conversation())
+    m.cost = cfg["run_cap"] + 0.01  # past the run cap, where mini-swe-agent would already have stopped
+    with pytest.raises(claude_model.BudgetSpent):
+        m.query(conversation())
+    spend.release(rid)
+    one_call = round(claude_model.cost_of("claude-haiku-5-5", reply("b").usage), 4)
+    assert spend.by_use(spend.entries()) == {"stage3 haiku": one_call, "stage3 pilot": one_call}
+    spend.record("earlier", 189.5)  # under $0.50 left: a call that could cost $0.79 is never sent
+    client = FakeClient([reply("d")])
+    with pytest.raises(spend.OverBudget):
+        claude_model.ClaudeModel(client=client, ledger=ledger).query(conversation())
+    assert client.requests == []
+
+
 class FakeEnv:
     """Answers commands from a script; the submit command prints the submit word and the diff."""
 

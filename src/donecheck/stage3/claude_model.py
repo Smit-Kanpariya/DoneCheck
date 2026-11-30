@@ -9,7 +9,10 @@
   limits and server errors itself;
 - a refusal (stop_reason "refusal") ends the run as ModelRefused;
 - every call's token counts, cost and duration go to a JSONL ledger, and mini-swe-agent's global cost
-  limit (MSWEA_GLOBAL_COST_LIMIT) backs up the runner's per-arm cap.
+  limit (MSWEA_GLOBAL_COST_LIMIT) backs up the runner's per-arm cap;
+- every call's cost also goes to the project's one spend ledger (donecheck.spend, $200 in all). A call
+  inside a run spends from the run's reservation (its run cap plus the dearest single call) and ends the
+  run as BudgetSpent if that cannot cover the call; a call outside a run reserves its own worst case.
 
 The API key is read from ~/.config/donecheck/anthropic-key (FINISH_PLAN.md decision 8) and never printed
 or saved anywhere else.
@@ -26,6 +29,8 @@ from typing import Any
 from minisweagent.agents.default import TerminatingException
 from minisweagent.models import GLOBAL_MODEL_STATS
 
+from donecheck import spend
+
 KEY_FILE = Path.home() / ".config/donecheck/anthropic-key"
 LEDGER = Path("eval/stage3/runs/ledger.jsonl")  # git-ignored: it holds the account's rate-limit headers
 
@@ -36,11 +41,23 @@ PRICES = {
     "claude-haiku-5-5": [(100_000, (0.10, 0.125, 0.01, 0.50)), (None, (0.50, 0.625, 0.05, 2.50))],
     "claude-sonnet-5-5": [(None, (2.00, 2.50, 0.10, 10.00))],
 }
+CONTEXT_TOKENS = 1_000_000  # both models' context window (Claude API skill)
 _LEDGER_LOCK = threading.Lock()
 
 
 class ModelRefused(TerminatingException):
     """The model declined to answer (stop_reason "refusal"); the run ends and is counted."""
+
+
+class BudgetSpent(TerminatingException):
+    """The run's reservation under the $200 total cannot cover another call; the run ends and is counted."""
+
+
+def worst_call(model: str, max_tokens: int) -> float:
+    """The most one call can cost: a full context window written to the cache, plus max_tokens of output,
+    at the model's dearest price tier."""
+    rate_in, rate_write, _, rate_out = PRICES[model][-1][1]
+    return (CONTEXT_TOKENS * max(rate_in, rate_write) + max_tokens * rate_out) / 1e6
 
 
 def read_key(path: Path = KEY_FILE) -> str:
@@ -77,6 +94,8 @@ class ClaudeModelConfig:
     max_retries: int = 8
     timeout_s: float = 900.0
     model_kwargs: dict = field(default_factory=dict)  # must stay empty: no sampling or other extra parameters
+    reservation: str = ""  # the run's reservation in the spend ledger, set by the runner
+    reserved_usd: float = 0.0
 
 
 class ClaudeModel:
@@ -116,12 +135,24 @@ class ClaudeModel:
         if kwargs:
             raise ValueError(f"extra request parameters are not allowed: {sorted(kwargs)}")
         req = self.request(messages)
-        start = time.time()
-        with self.client.messages.stream(**req) as stream:
-            msg = stream.get_final_message()
-            headers = dict(getattr(getattr(stream, "response", None), "headers", {}) or {})
-        seconds = time.time() - start
-        cost = cost_of(self.config.model_name, msg.usage)
+        worst = worst_call(self.config.model_name, self.config.max_tokens)
+        who = f"stage3 {self.config.arm} {self.config.instance_id}".strip()
+        own = ""
+        if not self.config.reservation:
+            own = spend.reserve(who, worst)  # a call outside a run reserves for itself
+        elif self.cost + worst > self.config.reserved_usd:
+            raise BudgetSpent(f"the run's ${self.config.reserved_usd:.2f} reservation cannot cover another call")
+        try:
+            start = time.time()
+            with self.client.messages.stream(**req) as stream:
+                msg = stream.get_final_message()
+                headers = dict(getattr(getattr(stream, "response", None), "headers", {}) or {})
+            seconds = time.time() - start
+            cost = cost_of(self.config.model_name, msg.usage)
+            spend.record(who, cost, res=self.config.reservation or own, model=self.config.model_name)
+        finally:
+            if own:
+                spend.release(own)
         self.n_calls += 1
         self.cost += cost
         self._ledger(msg, cost, seconds, headers)
