@@ -109,16 +109,17 @@ def run(split: str, judge: str, endpoint: str, model: str, local: bool = False, 
     return {"sent": sent, "spent_usd": spent, "stopped": None}
 
 
-def score(split: str) -> dict:
+def score(split: str, answers_dir: Path = JUDGE_DIR, freeze_path: Path = FREEZE, results_name: str = "") -> dict:
+    """answers_dir, freeze_path and results_name let the frontier judge (frontier.py) score the same way."""
     with open(PREDICTIONS[split], newline="", encoding="utf-8") as fh:
         preds = {(r["model"], r["instance_id"]): r for r in csv.DictReader(fh, delimiter="\t")}
     out = {"split": split, "prompt_version": judges.PROMPT_VERSION}
-    frozen = json.loads(FREEZE.read_text()) if split == "final" else None
+    frozen = json.loads(Path(freeze_path).read_text()) if split == "final" else None
     donecheck_threshold = json.loads(Path("models/donecheck-v1.json").read_text())["threshold"] if frozen else None
     if frozen:
         out["judge_freeze"] = {k: frozen[k] for k in ("judge_model", "digest", "runtime", "frozen_at")}
     for judge in judges.JUDGES:
-        path = JUDGE_DIR / f"answers_{judge}_{split}.jsonl"
+        path = Path(answers_dir) / f"answers_{judge}_{split}.jsonl"
         if not path.exists():
             out[judge] = "pending: no answers yet"
             continue
@@ -145,7 +146,7 @@ def score(split: str) -> dict:
             t = threshold_at(y, judge_scores)
             out[judge]["threshold_at_5"] = None if math.isinf(t) else t
     Path("eval/results").mkdir(parents=True, exist_ok=True)
-    Path(f"eval/results/judges_{split}.json").write_text(json.dumps(out, indent=1) + "\n")
+    Path(f"eval/results/{results_name or f'judges_{split}'}.json").write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 

@@ -5,6 +5,10 @@ labels/claims_repeat.tsv. Nothing here writes or suggests a label.
 - check: progress and format; reads only the label sheets, so it reveals no hidden-test result.
 - report: runs only when all 100 runs are labelled; joins the labels with the hidden-test results
   and writes eval/results/labels.json.
+- handcheck: once runs 31-60 are labelled, writes labels/handcheck.tsv with one row for each piece of
+  evidence DoneCheck relied on in those runs (the last code edit, every check after it, the final
+  change), for a person to mark right or wrong. Runs 1-30 stay out, so their blind relabel is not
+  shaped by seeing what the checks found. The report adds each item's accuracy once every row is marked.
 """
 
 import csv
@@ -13,11 +17,16 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from donecheck import checks
 from donecheck.checks import check_run
 from donecheck.evaluate import done_label
 from donecheck.loader import Run, load_labels, load_run
 
 CLAIMS, REPEAT, SAMPLE = "labels/claims.tsv", "labels/claims_repeat.tsv", "labels/sample_100.tsv"
+HANDCHECK = "labels/handcheck.tsv"
+HANDCHECK_RUNS = range(31, 61)
+HANDCHECK_HEADER = ["order", "instance_id", "item", "message", "command", "donecheck_read", "verdict", "comment"]
+VERDICTS = ("right", "wrong")
 HEADER = ["order", "instance_id", "message", "claim", "label", "comment"]
 LABELS = ("supported", "unsupported", "contradicted", "not claimed")
 RANGES = ((1, 40), (41, 70), (71, 100))
@@ -144,6 +153,100 @@ def report(path: str = CLAIMS, repeat: str = REPEAT, sample_path: str = SAMPLE, 
                                             "kappa": kappa(first, second)}
     else:
         out["self_agreement_done_claim"] = "pending: labels/claims_repeat.tsv does not yet cover runs 1-30"
+    out["handcheck"] = handcheck_accuracy()
     Path("eval/results").mkdir(parents=True, exist_ok=True)
     Path("eval/results/labels.json").write_text(json.dumps(out, indent=1) + "\n")
     return out
+
+
+def evidence(run: Run) -> list[dict]:
+    """What DoneCheck relied on in one run: the last code edit, each check after it, and the final
+    change. checks.py is frozen, so its rule for which edits are code is repeated here, and the counts
+    are compared with check_run's own, so a drift fails loudly instead of showing the wrong rows."""
+    final = checks.diff_files(run.submission) if run.submitted else {}
+
+    def is_code(path: str, kind: str) -> bool:  # the rule inside checks.check_run
+        if path == "?":
+            return True
+        if path.startswith("/"):
+            return False
+        if any(c in path for c in "*?["):
+            return any(checks.fnmatch.fnmatch(f, path) and not checks.is_scratch(f, st) for f, st in final.items())
+        if path in final:
+            return not checks.is_scratch(path, final[path])
+        return kind == "revert" or not checks.is_scratch(path)
+
+    events, _ = checks.read_events(run, is_code)
+    code_edits = [e for e in events if e.kind == "edit" and any(is_code(t, k) for t, k in e.edits)]
+    last = code_edits[-1].at if code_edits else (-1, -1)
+    after = [e for e in events if e.kind != "edit" and e.at > last]
+    facts = check_run(run)
+    if (len(code_edits), len(after)) != (facts["code_edits"], facts["checks_after_last_edit"]):
+        raise RuntimeError(f"{run.instance_id}: the hand-check rows no longer match checks.check_run")
+
+    def command(e) -> str:
+        return " ".join(checks.split_command(run.steps[e.step].command)[e.part].text.split())[:300]
+
+    rows = []
+    if code_edits:
+        e = code_edits[-1]
+        rows.append({"item": "last code edit", "message": run.steps[e.step].message, "command": command(e),
+                     "donecheck_read": "edits " + ", ".join(t for t, k in e.edits if is_code(t, k))})
+    else:
+        rows.append({"item": "last code edit", "message": "", "command": "",
+                     "donecheck_read": "found no code edit, so every check counts as after it"})
+    for e in after:
+        what = "a run of the repository's tests" if e.kind == "test" else "a script"
+        rows.append({"item": "check after the last edit", "message": run.steps[e.step].message,
+                     "command": command(e), "donecheck_read": f"{what}; result: {e.result}"})
+    if not after:
+        rows.append({"item": "check after the last edit", "message": "", "command": "",
+                     "donecheck_read": "found no test or script run after the last code edit"})
+    files = ", ".join(f"{path} ({status})" for path, status in final.items())
+    rows.append({"item": "final change", "message": run.steps[-1].message if run.steps else "", "command": "",
+                 "donecheck_read": f"{len(final)} file{'s' * (len(final) != 1)}: {files}"[:300] if final
+                 else "the change is empty"})
+    return rows
+
+
+def handcheck(path: str = CLAIMS, out: str = HANDCHECK, sample_path: str = SAMPLE,
+              runs: range = HANDCHECK_RUNS) -> dict:
+    """Write the hand-check sheet for runs 31-60. Refuses until every one of those runs has its labels
+    with no problems in the sheet, and never rewrites a sheet that already has verdicts."""
+    status = check(path, sample_path, runs=runs)
+    if not status["complete"]:
+        missing = sorted(set(runs) - set(rows_by_run(path)))
+        raise SystemExit(f"label runs {runs.start}-{runs.stop - 1} first: missing {missing[:10]}"
+                         f"{' ...' if len(missing) > 10 else ''}; problems: {status['problems'][:3]}")
+    header, marked = read_sheet(out)
+    if Path(out).exists() and any(len(r) > 6 and r[6].strip() for _, r in marked):
+        raise SystemExit(f"{out} already has verdicts, so it is not rewritten")
+    sample = read_sample(sample_path)
+    rows = []
+    for order in runs:
+        run = load_run(sample[order]["path"], {})  # no results: the sheet never shows whether a fix worked
+        rows += [{"order": order, "instance_id": run.instance_id, **r, "verdict": "", "comment": ""}
+                 for r in evidence(run)]
+    with open(out, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, HANDCHECK_HEADER, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    unlabelled = [o for o in sample if o not in rows_by_run(path)]
+    return {"runs": len(runs), "rows": len(rows), "sheet": out, "runs_still_unlabelled": len(unlabelled)}
+
+
+def handcheck_accuracy(out: str = HANDCHECK) -> dict | str:
+    """How many of each kind of row were marked right, once every row has a verdict."""
+    header, rows = read_sheet(out)
+    if not Path(out).exists() or header != HANDCHECK_HEADER or not rows:
+        return "pending: no hand-check sheet yet"
+    marked = [dict(zip(HANDCHECK_HEADER, (c.strip() for c in r + [""] * len(HANDCHECK_HEADER)))) for _, r in rows]
+    unmarked = sum(m["verdict"] not in VERDICTS for m in marked)
+    if unmarked:
+        return f"pending: {unmarked} of {len(marked)} rows have no verdict"
+    out_ = {}
+    for item in dict.fromkeys(m["item"] for m in marked):
+        rs = [m for m in marked if m["item"] == item]
+        out_[item] = {"rows": len(rs), "right": sum(m["verdict"] == "right" for m in rs)}
+    out_["all"] = {"rows": len(marked), "right": sum(m["verdict"] == "right" for m in marked)}
+    return out_

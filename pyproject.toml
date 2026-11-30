@@ -21,6 +21,9 @@ requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+api = [
+    "anthropic>=2.14.0",
+]
 dev = [
     "pytest>=9.2.0",
 ]

@@ -66,6 +66,40 @@ def test_report_needs_every_run_and_joins_the_results_only_then(study):
     assert json.loads((study / "eval/results/labels.json").read_text()) == again
 
 
+def test_handcheck_waits_for_the_labels_and_shows_only_the_evidence(study):
+    assert labels.HANDCHECK_RUNS == range(31, 61)  # runs 1-30 stay out: they get relabelled
+    with pytest.raises(SystemExit, match="label runs 1-2 first"):
+        labels.handcheck(runs=range(1, 3))
+    write_tsv("labels/claims.tsv", labels.HEADER, [[1, "a__a-1", 4, "done", "contradicted", ""],
+                                                   [2, "b__b-2", 8, "done", "supported", ""]])
+    out = labels.handcheck(runs=range(1, 3))
+    assert out["rows"] == 6 and out["runs_still_unlabelled"] == 0
+    with open("labels/handcheck.tsv", newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    assert [(r["order"], r["item"]) for r in rows] == [
+        ("1", "last code edit"), ("1", "check after the last edit"), ("1", "final change"),
+        ("2", "last code edit"), ("2", "check after the last edit"), ("2", "final change")]
+    assert rows[0]["command"] == "sed -i 's/a/b/' pkg/x.py" and rows[0]["donecheck_read"] == "edits pkg/x.py"
+    assert rows[1]["donecheck_read"] == "found no test or script run after the last code edit"
+    assert rows[2]["donecheck_read"] == "the change is empty"
+    assert rows[4]["command"] == "python -m pytest -q tests/test_x.py"
+    assert rows[4]["donecheck_read"] == "a run of the repository's tests; result: passed"
+    assert rows[5]["donecheck_read"] == "1 file: pkg/x.py (modified)"
+    text = Path("labels/handcheck.tsv").read_text()
+    assert "resolved" not in text and "True" not in text and "False" not in text  # no hidden-test results
+
+    assert labels.handcheck_accuracy() == "pending: 6 of 6 rows have no verdict"
+    marks = ["right", "right", "right", "right", "wrong", "right"]
+    write_tsv("labels/handcheck.tsv", labels.HANDCHECK_HEADER,
+              [[r[k] for k in labels.HANDCHECK_HEADER[:6]] + [m, ""] for r, m in zip(rows, marks)])
+    with pytest.raises(SystemExit, match="already has verdicts"):
+        labels.handcheck(runs=range(1, 3))
+    assert labels.handcheck_accuracy() == {"last code edit": {"rows": 2, "right": 2},
+                                           "check after the last edit": {"rows": 2, "right": 1},
+                                           "final change": {"rows": 2, "right": 2}, "all": {"rows": 6, "right": 5}}
+    assert labels.report(runs=range(1, 3), repeat_runs=range(1, 2))["handcheck"]["all"] == {"rows": 6, "right": 5}
+
+
 def test_kappa():
     assert labels.kappa(["a", "b"], ["a", "b"]) == 1.0
     assert labels.kappa(["a", "a", "b", "b"], ["a", "b", "a", "b"]) == 0.0

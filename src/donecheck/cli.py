@@ -2,7 +2,7 @@
 
     donecheck verify RUN.traj.json          accept or flag one submitted run, with its evidence
     donecheck reproduce                     download the data, rebuild every result and compare
-    donecheck labels check|report           the hand-labelling sheet; its analysis once complete
+    donecheck labels check|report|handcheck the hand-labelling sheet; its analysis; the evidence hand check
     donecheck judges prompts|run|score SPLIT, judges freeze MODEL   the AI-judge baselines
     donecheck fetch building|final DIR      download the public run files
     donecheck evaluate building|final       rebuild eval/results/ (final runs once)
@@ -178,6 +178,17 @@ def labels_report() -> None:
     typer.echo(json.dumps(labels.report(), indent=1))
 
 
+@labels_app.command("handcheck")
+def labels_handcheck() -> None:
+    """Write labels/handcheck.tsv: the evidence DoneCheck relied on in runs 31-60, to mark right or wrong."""
+    out = labels.handcheck()
+    typer.echo(f"wrote {out['rows']} rows for {out['runs']} runs to {out['sheet']}; mark each row's verdict "
+               f"as right or wrong")
+    if out["runs_still_unlabelled"]:
+        typer.echo(f"{out['runs_still_unlabelled']} sampled runs still have no labels: label them before you open "
+                   f"this sheet, so its contents do not shape those labels")
+
+
 @judges_app.command("prompts")
 def judges_prompts(split: str) -> None:
     """Write the frozen prompts: 'building' (the 200-run sample) or 'final' (every GLM-4.5 run)."""
@@ -206,3 +217,45 @@ def judges_freeze(model: str, endpoint: str = "http://localhost:11434") -> None:
 def judges_score(split: str) -> None:
     """Score each judge that has answers next to DoneCheck on the same runs."""
     typer.echo(json.dumps(judging.score(split), indent=1))
+
+
+@judges_app.command("opus-pilot")
+def judges_opus_pilot(per_judge: int = 5) -> None:
+    """Frontier judge: answer a few building prompts one by one to measure its output tokens (paid)."""
+    from donecheck import frontier
+    typer.echo(json.dumps(frontier.pilot(per_judge), indent=1))
+
+
+@judges_app.command("opus-estimate")
+def judges_opus_estimate(split: str) -> None:
+    """Frontier judge: the batch's likely cost, from the pilot's token rates (free)."""
+    from donecheck import frontier
+    typer.echo(json.dumps(frontier.estimate(split), indent=1))
+
+
+@judges_app.command("opus-submit")
+def judges_opus_submit(split: str, approved_usd: float | None = None) -> None:
+    """Frontier judge: send every unanswered prompt of a split as one batch, within the budget (paid)."""
+    from donecheck import frontier
+    typer.echo(json.dumps(frontier.submit(split, approved_usd=approved_usd), indent=1))
+
+
+@judges_app.command("opus-collect")
+def judges_opus_collect(split: str) -> None:
+    """Frontier judge: fetch a finished batch and save its answers."""
+    from donecheck import frontier
+    typer.echo(json.dumps(frontier.collect(split), indent=1))
+
+
+@judges_app.command("opus-freeze")
+def judges_opus_freeze() -> None:
+    """Frontier judge: before GLM-4.5, record the model, settings and building thresholds."""
+    from donecheck import frontier
+    typer.echo(json.dumps(frontier.freeze(), indent=1))
+
+
+@judges_app.command("opus-score")
+def judges_opus_score(split: str) -> None:
+    """Frontier judge: score its answers next to DoneCheck on the same runs."""
+    from donecheck import frontier
+    typer.echo(json.dumps(frontier.score(split), indent=1))
