@@ -1,0 +1,110 @@
+{
+ "what": "Where the gate's added fixes came from: each run's first submitted patch, by kind. Exploratory.",
+ "not_part_of_the_frozen_protocol": true,
+ "arms": {
+  "haiku": {
+   "arm": "haiku",
+   "first_submissions": 475,
+   "kinds": {
+    "empty": {
+     "runs": 5,
+     "turned_back": 5,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    },
+    "not applied": {
+     "runs": 0,
+     "turned_back": 0,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    },
+    "applied, failed": {
+     "runs": 92,
+     "turned_back": 2,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    },
+    "applied, passed": {
+     "runs": 378,
+     "turned_back": 15,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    }
+   },
+   "empty_at_the_first_call": 0,
+   "of_those_first_reply_in_tool_markup": 0,
+   "on_runs_whose_first_patch_applied": {
+    "runs": 470,
+    "first_share": 0.8042553191489362,
+    "final_share": 0.8042553191489362,
+    "difference": 0.0,
+    "difference_95": [
+     0.0,
+     0.0
+    ]
+   },
+   "checker_on_first_patches_that_applied": {
+    "runs": 470,
+    "false_done": 92,
+    "auroc": 0.44408500115021854,
+    "at_gate_threshold": {
+     "catch": 0.021739130434782608,
+     "false_alarm": 0.03968253968253968,
+     "flagged": 0.036170212765957444
+    }
+   }
+  },
+  "sonnet": {
+   "arm": "sonnet",
+   "first_submissions": 410,
+   "kinds": {
+    "empty": {
+     "runs": 17,
+     "turned_back": 17,
+     "fixes_gained": 11,
+     "fixes_lost": 0
+    },
+    "not applied": {
+     "runs": 2,
+     "turned_back": 1,
+     "fixes_gained": 1,
+     "fixes_lost": 0
+    },
+    "applied, failed": {
+     "runs": 65,
+     "turned_back": 7,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    },
+    "applied, passed": {
+     "runs": 326,
+     "turned_back": 27,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    }
+   },
+   "empty_at_the_first_call": 15,
+   "of_those_first_reply_in_tool_markup": 15,
+   "on_runs_whose_first_patch_applied": {
+    "runs": 391,
+    "first_share": 0.8337595907928389,
+    "final_share": 0.8337595907928389,
+    "difference": 0.0,
+    "difference_95": [
+     0.0,
+     0.0
+    ]
+   },
+   "checker_on_first_patches_that_applied": {
+    "runs": 391,
+    "false_done": 65,
+    "auroc": 0.561986786219915,
+    "at_gate_threshold": {
+     "catch": 0.1076923076923077,
+     "false_alarm": 0.08282208588957055,
+     "flagged": 0.08695652173913043
+    }
+   }
+  }
+ }
+}

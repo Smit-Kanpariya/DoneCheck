@@ -517,3 +517,36 @@ def test_judge_arm_analysis_counts_judge_dollars_apart_and_compares_arms_by_bug(
     both = analysis.compare("haiku-judge", "haiku", results=root)
     assert both["bugs_graded_in_both"] == 4
     assert both["final"]["difference"] == pytest.approx(0.5) and both["first"]["difference"] == 0
+
+
+def test_first_patches_split_by_kind_and_rescore_the_applied_ones(tmp_path):
+    """An empty or unappliable first patch fails whatever the code does, so the added fixes and the
+    checker are also reported on the runs whose first patch applied."""
+    from donecheck.stage3 import first_patches
+    folder, trajs = tmp_path / "results", tmp_path / "trajs"
+    folder.mkdir()
+    trajs.mkdir()
+    runs = [("a__a-0", "", None, False, True, 1, 1, 0.9), ("a__a-1", "diff --git cut", False, False, False, 1, 5, 0.8),
+            ("a__a-2", "diff --git x", True, False, False, 0, 6, 0.5), ("a__a-3", "diff --git y", True, True, True, 1, 7, 0.7),
+            ("a__a-4", "diff --git z", True, True, True, 0, 8, 0.2)]
+    for iid, patch, applied, first, final, fired, call, score in runs:
+        (folder / f"{iid}.json").write_text(json.dumps({
+            "instance_id": iid, "repo": "a", "exit_status": "Submitted", "gate_fired": fired, "first_resolved": first,
+            "final_resolved": final, "grades": {"first": {"applied": applied if patch else False}},
+            "submissions": [{"call": call, "score": score, "flag": score >= 0.6, "patch": patch}]}))
+    (folder / "a__a-5.json").write_text(json.dumps({
+        "instance_id": "a__a-5", "repo": "a", "exit_status": "ModelRefused", "gate_fired": 0, "first_resolved": False,
+        "final_resolved": False, "grades": {"first": {"applied": False}}, "submissions": []}))
+    (trajs / "a__a-0.traj.json").write_text(json.dumps({"messages": [
+        {"role": "system", "content": "s"}, {"role": "user", "content": "task"},
+        {"role": "assistant", "content": "<invoke bash\"><parameter name=\"command\">ls</parameter></invoke>"}]}))
+    out = first_patches.summarise("a", results=folder, trajs=trajs)
+    assert out["first_submissions"] == 5
+    assert out["kinds"]["empty"] == {"runs": 1, "turned_back": 1, "fixes_gained": 1, "fixes_lost": 0}
+    assert out["kinds"]["not applied"]["runs"] == 1 and out["kinds"]["applied, failed"]["runs"] == 1
+    assert out["kinds"]["applied, passed"] == {"runs": 2, "turned_back": 1, "fixes_gained": 0, "fixes_lost": 0}
+    assert out["empty_at_the_first_call"] == 1 and out["of_those_first_reply_in_tool_markup"] == 1
+    applied = out["on_runs_whose_first_patch_applied"]
+    assert applied["runs"] == 3 and applied["difference"] == 0.0
+    assert out["checker_on_first_patches_that_applied"]["auroc"] == 0.5
+    assert first_patches.summarise("a", results=folder, trajs=tmp_path / "none")["of_those_first_reply_in_tool_markup"] is None

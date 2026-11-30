@@ -13,6 +13,11 @@ changed.
 - Sonnet 5.5 (medium effort), 497 graded bugs: the gate added 12 fixes and lost none, from 65.6% to
   68.0%, a gain of 2.4 points (95% interval 1.2 to 3.8). The checker's AUROC on Sonnet's first
   submissions was 0.658. The extra calls cost $1.38, about $0.11 per added fix.
+- All 12 of those fixes started from a first submission that could not pass whatever the code did:
+  11 were empty and 1 was a diff the agent had cut short itself. On the 391 Sonnet runs whose first
+  patch applied, the gate added nothing, and the checker's AUROC on those patches was 0.562. A rule
+  that only turns back empty or unappliable patches would have turned back the same 12 submissions.
+  This breakdown was made after the results were in (section 3).
 - Haiku 5.5 gated by the Opus 5.5 judge instead of the checker: running at the time of writing
   (section 8).
 
@@ -86,6 +91,35 @@ Every number below comes from a file in `eval/stage3/`, named in each section.
 - In the Haiku arm, none of the 7 runs turned back on a failing patch ended with a fix.
 - Most false "done" claims went through unchallenged: 115 in the Haiku arm and 146 in the Sonnet arm.
 
+### Where the 12 fixes came from (exploratory, `first_patches.json`)
+
+This breakdown is not part of the frozen protocol; it was made after reading the Sonnet runs that
+gained a fix. Each run's first submitted patch falls into one of four kinds, from its grading record:
+
+| Arm | Kind of first patch | Runs | Turned back | Fixes gained | Fixes lost |
+|---|---|---|---|---|---|
+| Haiku 5.5 | empty | 5 | 5 | 0 | 0 |
+| Haiku 5.5 | not applied | 0 | 0 | 0 | 0 |
+| Haiku 5.5 | applied, hidden tests failed | 92 | 2 | 0 | 0 |
+| Haiku 5.5 | applied, hidden tests passed | 378 | 15 | 0 | 0 |
+| Sonnet 5.5 | empty | 17 | 17 | 11 | 0 |
+| Sonnet 5.5 | not applied | 2 | 1 | 1 | 0 |
+| Sonnet 5.5 | applied, hidden tests failed | 65 | 7 | 0 | 0 |
+| Sonnet 5.5 | applied, hidden tests passed | 326 | 27 | 0 | 0 |
+
+- 15 of Sonnet's 17 empty submissions came at the very first call. In all 15, the first reply was
+  written as a made-up session of tool calls (`<invoke ...>` markup) that the agent never ran,
+  ending with the real submit command, so nothing had been changed when it submitted. The other two
+  came at calls 3 and 21.
+- The one gained fix whose patch did not apply is django__django-10914: the agent piped its own diff
+  through `head -20`, so the patch it submitted stopped partway through.
+- On the runs whose first patch applied, the final patch fixed exactly the same bugs as the first in
+  both arms: 391 Sonnet runs at 83.4% and 470 Haiku runs at 80.4%. The gate turned back 7 Sonnet
+  patches that applied and failed, and none of them ended fixed.
+- So the frozen result is real, and it measures something narrower than it seems: turning back an
+  empty or broken submission gave Sonnet a second chance it used 12 times. Nothing here shows the
+  evidence checks helping an agent repair code that applied and was wrong.
+
 ## 4. The checker on new models (`checker_on_first_submissions`)
 
 Neither Claude model is among the checker's training models, and no bug is scored by a checker that
@@ -98,6 +132,9 @@ trained on it. These are the checker's scores on each run's first submission:
 
 - On Sonnet the AUROC is close to Stage 1's result on GLM-4.5 (0.665). On Haiku it is at chance, so
   the gate turned back passing and failing patches alike.
+- The empty submissions are easy for the checker. On the first patches that applied, its AUROC was
+  0.562 for Sonnet (391 runs, 10.8% caught at 8.3% false alarms) and 0.444 for Haiku (470 runs,
+  2.2% caught at 4.0% false alarms), from `first_patches.json`.
 - When the two models did submit, their first patches passed equally often: Haiku's 378 of 475
   (79.6%) and Sonnet's 326 of 410 (79.5%). Sonnet's lower share of fixed bugs comes from the runs that
   never submitted (section 7).
@@ -145,6 +182,9 @@ Sonnet's 12 added fixes came from six repositories, with django (4) and pytest-d
   submission the gate had turned back (django__django-14351 and sphinx-doc__sphinx-8551); both first
   patches had failed and stayed the final patches.
 - So 87 of Sonnet's 497 graded runs never submitted a patch, against 25 of Haiku's 500.
+- Sonnet's first call failed in a second way too: 15 first replies were made-up tool-call sessions
+  that ended in an empty submission (section 3). With the refusals, that is 91 of 497 first calls
+  that did no work.
 - Three Sonnet runs (django__django-14140, scikit-learn__scikit-learn-14629 and
   sphinx-doc__sphinx-8475) got the API's "Internal server error" on both of their attempts, after the
   SDK's retries, before any reply. They cost nothing, have no grade and are left out.
@@ -185,7 +225,10 @@ Results will be added here when the arm finishes.
 ## 9. What this shows and what it does not
 
 - With Sonnet 5.5, a gate that reads only the run record added 12 fixes in 497 bugs and lost none,
-  for $1.38 of extra calls, and the interval excludes 0.
+  for $1.38 of extra calls, and the interval excludes 0. All 12 came from empty or unappliable first
+  submissions (section 3), which a much simpler rule would also turn back.
+- On first patches that applied, the gate changed no result in either arm, and the checker ranked
+  those patches only a little better than chance (AUROC 0.562 on Sonnet, 0.444 on Haiku).
 - With Haiku 5.5 it added nothing. The checker could not rank Haiku's runs, and none of the runs it
   turned back on a failing patch ended with a fix.
 - Final minus first compares a run with itself. It cannot say whether the checker's choice of runs
