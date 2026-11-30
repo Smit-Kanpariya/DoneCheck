@@ -171,8 +171,9 @@ def settings() -> dict:
                       "no_verdict": "the run stops and its bug is left to run again; on a submission that can no "
                                     "longer be turned back, the failure is only recorded",
                       "reason_shown_to_the_agent": REASON, "prices_per_million_tokens": list(PRICE)},
-            "code_sha256": {Path(f).name: sha256(f) for f in (__file__, gate.__file__, judges.__file__,
-                                                              runner.__file__)},
+            "code_sha256": {Path(f).name: sha256(f) for f in (__file__, gate.__file__, judges.__file__)},
+            "not_pinned": "runner.py (image pulls, pacing and grading), shared with the main arms and left "
+                          "unpinned in the main freeze too",
             "everything_else": "the haiku arm's settings, as frozen in eval/stage3/freeze.json"}
 
 

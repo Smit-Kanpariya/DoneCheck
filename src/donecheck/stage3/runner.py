@@ -77,17 +77,48 @@ def lite_picks(lite: list[dict], seed: int = ORDER_SEED) -> tuple[list[str], lis
     return gold, pilot
 
 
-def pull(image: str, attempts: int = 4) -> float:
-    """docker pull the Intel image; returns seconds. Waits out Docker Hub's pull limit if hit."""
-    start = time.time()
-    for attempt in range(attempts):
-        out = subprocess.run(["docker", "pull", "--platform", "linux/amd64", image], capture_output=True,
-                             text=True, timeout=3600)
+PULL_LIMIT_WAIT_S = 300  # after a 429, every worker's pulls wait this long
+PULL_LIMIT_GIVE_UP_S = 3 * 3600
+_pull_pause = {"until": 0.0}
+_pull_lock = threading.Lock()
+
+
+class PullStopped(Exception):
+    """The runner stopped while a run was waiting out Docker Hub's pull limit."""
+
+
+def rate_limited(stderr: str) -> bool:
+    """Docker Hub's pull limit (100 an hour here): 'toomanyrequests' in a reply body, or a bare 429 on the
+    HEAD request that comes first."""
+    s = stderr.lower()
+    return "toomanyrequests" in s or "429 too many requests" in s
+
+
+def pull(image: str, attempts: int = 4, stop=lambda: False, sleep=time.sleep, clock=time.time,
+         run=subprocess.run) -> float:
+    """docker pull the Intel image; returns seconds. A 429 pauses every worker's pulls for
+    PULL_LIMIT_WAIT_S and is not counted as a failure, for up to PULL_LIMIT_GIVE_UP_S; other failures
+    retry up to `attempts` times. Raises PullStopped when the runner stops during a wait."""
+    start, failures = clock(), 0
+    while True:
+        while (left := _pull_pause["until"] - clock()) > 0:
+            if stop():
+                raise PullStopped(image)
+            sleep(min(left, 30))
+        if stop():
+            raise PullStopped(image)
+        out = run(["docker", "pull", "--platform", "linux/amd64", image], capture_output=True, text=True,
+                  timeout=3600)
         if out.returncode == 0:
-            return time.time() - start
-        wait = 600 if "toomanyrequests" in out.stderr.lower() else 30 * (attempt + 1)
-        time.sleep(wait)
-    raise RuntimeError(f"docker pull {image} failed: {out.stderr[-500:]}")
+            return clock() - start
+        if rate_limited(out.stderr) and clock() - start < PULL_LIMIT_GIVE_UP_S:
+            with _pull_lock:
+                _pull_pause["until"] = max(_pull_pause["until"], clock() + PULL_LIMIT_WAIT_S)
+            continue
+        failures += 1
+        if failures >= attempts:
+            raise RuntimeError(f"docker pull {image} failed: {out.stderr[-500:]}")
+        sleep(30 * failures)
 
 
 def images_gb() -> float:
@@ -198,7 +229,11 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
     started = time.time()
     images.use(image)
     try:
-        pull_s = pull(image)
+        try:
+            pull_s = pull(image, stop=gov.stop.is_set)
+        except PullStopped:
+            log(arm, event="stopped", instance_id=iid, reason=gov.stop_reason)
+            return None
         agent_cfg, env_cfg = agent_config(cfg["run_cap"])
         env = DockerEnvironment(image=image, cwd=env_cfg["cwd"], timeout=env_cfg["timeout"], env=env_cfg["env"],
                                 run_args=["--rm", "--platform", "linux/amd64"], container_timeout="4h",

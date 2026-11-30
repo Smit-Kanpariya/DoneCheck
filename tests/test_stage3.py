@@ -16,6 +16,12 @@ from donecheck.stage3 import claude_model, gate, runner  # noqa: E402
 SUBMIT = "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && git add -A && git diff --cached"
 
 
+@pytest.fixture(autouse=True)
+def no_stop_file(tmp_path, monkeypatch):
+    """A real stop file left for a running arm must not reach the tests."""
+    monkeypatch.setattr(runner, "STOP_FILE", tmp_path / "STOP")
+
+
 class FakeStream:
     def __init__(self, message):
         self.message, self.response = message, SimpleNamespace(headers={"anthropic-ratelimit-requests-limit": "50"})
@@ -406,7 +412,33 @@ def test_the_judge_arm_is_the_haiku_arm_but_for_its_gate_and_needs_its_own_commi
         judge_gate.check_frozen()  # matches the code, but is not committed
     s = judge_gate.settings()
     assert s["judge"]["threshold"] == 0.4 and s["judge"]["model"] == "claude-opus-5-5"
-    assert set(s["code_sha256"]) == {"judge_gate.py", "gate.py", "judges.py", "runner.py"}
+    assert set(s["code_sha256"]) == {"judge_gate.py", "gate.py", "judges.py"}
+
+
+def test_pulls_wait_out_docker_hubs_limit_together_and_stop_with_the_runner(monkeypatch):
+    now, slept, calls = [0.0], [], []
+    replies = [SimpleNamespace(returncode=1, stderr="unexpected status from HEAD request: 429 Too Many Requests\n"),
+               SimpleNamespace(returncode=0, stderr="")]
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        return replies.pop(0)
+
+    def sleep(s):
+        slept.append(s)
+        now[0] += s
+
+    monkeypatch.setitem(runner._pull_pause, "until", 0.0)
+    assert runner.pull("img", sleep=sleep, clock=lambda: now[0], run=run) == runner.PULL_LIMIT_WAIT_S
+    assert len(calls) == 2 and sum(slept) == runner.PULL_LIMIT_WAIT_S  # a 429 is waited out, not a failure
+    runner._pull_pause["until"] = now[0] + 100  # another worker hit the limit: this one waits too
+    with pytest.raises(runner.PullStopped):
+        runner.pull("img2", stop=lambda: True, sleep=sleep, clock=lambda: now[0], run=run)
+    runner._pull_pause["until"] = 0.0
+    replies[:] = [SimpleNamespace(returncode=1, stderr="manifest unknown")] * 4
+    with pytest.raises(RuntimeError, match="failed"):
+        runner.pull("img3", sleep=sleep, clock=lambda: now[0], run=run)  # other failures still give up
+    assert not replies
 
 
 def test_judge_arm_analysis_counts_judge_dollars_apart_and_compares_arms_by_bug(tmp_path):
