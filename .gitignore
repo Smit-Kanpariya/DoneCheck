@@ -16,3 +16,7 @@ data/
 data_final/
 eval/judges/
 eval/reproduced/
+eval/stage2/cache/
+eval/stage2/runs/
+models/stage2/
+data_test/

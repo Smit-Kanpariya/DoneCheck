@@ -24,3 +24,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+train = [
+    "torch>=2.15.0",
+    "transformers>=5.24.1",
+]
