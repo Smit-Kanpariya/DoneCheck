@@ -1,6 +1,8 @@
 """The download (without the network) and the demo's example picking."""
 
 import http.client
+import json
+from pathlib import Path
 
 import pytest
 
@@ -65,3 +67,49 @@ def test_pick_skips_empty_groups_and_never_repeats_a_run():
     cases = empty | {"missed": [case("m1", 0.2, tests=1)], "false alarm": [case(f"f{i}", 0.9) for i in range(5)]}
     assert [(g, c["id"]) for g, c in demo.pick(cases)] == [("missed", "m1"), ("false alarm", "f0"),
                                                           ("false alarm", "f1"), ("false alarm", "f2")]
+
+
+def stage3_row(iid, patch, applied, first, final, fired, call=5, score=0.9):
+    return {"instance_id": iid, "model": "claude-sonnet-5-5", "fold": 0, "api_calls": 12, "cost": 0.05,
+            "gate_fired": fired, "first_resolved": first, "final_resolved": final,
+            "grades": {"first": {"applied": applied}},
+            "submissions": [{"call": call, "score": score, "flag": fired > 0, "refused": fired > 0,
+                             "reasons": ["the submitted change is empty", "a <b> reason", "third", "fourth"], "patch": patch},
+                            {"call": call + 4, "score": 0.1, "flag": False, "refused": False, "reasons": [],
+                             "patch": "diff --git a/x b/x\n--- a/x\n+++ b/x\n-old\n+new\n+more\n"}]}
+
+
+def test_stage3_picks_are_the_first_matches_in_the_run_order():
+    rows = {"e1": stage3_row("e1", "", False, False, True, 1), "e2": stage3_row("e2", "", False, False, True, 1),
+            "f1": stage3_row("f1", "diff --git a", True, False, False, 2), "f2": stage3_row("f2", "diff --git b", True, False, False, 1),
+            "q": stage3_row("q", "diff --git c", True, False, False, 0), "n": stage3_row("n", "diff --git d", False, False, True, 1)}
+    order = demo.stage3_order(list(rows))
+    picks = demo.pick_stage3(rows)
+    assert [label for label, _ in picks] == ["a refusal that led to a fix", "a refusal that did not"]
+    assert picks[0][1]["instance_id"] == next(i for i in order if i in ("e1", "e2"))
+    assert picks[1][1]["instance_id"] == next(i for i in order if i in ("f1", "f2"))
+    assert demo.pick_stage3({"q": rows["q"]}) == []
+
+
+def test_stage3_order_is_the_frozen_run_order():
+    freeze = json.loads(Path("eval/stage3/freeze.json").read_text())
+    ids = [p.stem for p in Path("eval/stage3/results/sonnet").glob("*.json")]
+    assert len(ids) == 500 and demo.stage3_order(ids)[:10] == freeze["first_bugs_in_order"]
+
+
+def test_stage3_card_quotes_the_run_file_and_escapes_it(tmp_path):
+    run = tmp_path / "e1.traj.json"
+    run.write_text(json.dumps({"messages": [
+        {"role": "system", "content": "s"}, {"role": "user", "content": "task"},
+        {"role": "assistant", "content": "<invoke bash>ls</invoke>\n```bash\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\n```"},
+        {"role": "user", "content": demo.REFUSED + ": reasons"},
+        {"role": "assistant", "content": "THOUGHT: The diff was empty. <Let me> look.\n```bash\nls\n```"},
+        {"role": "user", "content": "<returncode>0</returncode>"},
+        {"role": "assistant", "content": "x" * 300 + "\n```bash\necho done\n```"}]}))
+    notes = demo.agent_notes(run)
+    assert notes["made_up_tool_calls"] and notes["after_refusal"] == "The diff was empty. <Let me> look."
+    assert notes["last"] == "x" * 240 + "…" and demo.agent_notes(tmp_path / "absent.json") is None
+    card = demo.stage3_card("a refusal that led to a fix", stage3_row("e1", "", False, False, True, 1, call=1), {0: 0.62}, notes)
+    assert "an empty change (its first reply wrote out tool calls" in card and "&lt;Let me&gt;" in card
+    assert "turned back: the submitted change is empty; a &lt;b&gt; reason; third." in card and "fourth" not in card
+    assert "a change of 2 added and 1 removed lines in 1 file" in card and "first patch not fixed, final patch fixed" in card
