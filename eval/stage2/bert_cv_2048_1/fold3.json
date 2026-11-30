@@ -1,0 +1,408 @@
+{
+ "fold": 3,
+ "model": "gpt-5-nano",
+ "fifth": 3,
+ "train_runs": 1363,
+ "test_runs": 66,
+ "auroc": 0.48382204246713856,
+ "train_seconds": 1645.5487167470856,
+ "score_seconds": 11.020195083983708,
+ "scores": [
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "astropy__astropy-14598",
+   "false_done": true,
+   "score": 0.6309407949447632
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-10914",
+   "false_done": false,
+   "score": 0.842863142490387
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-11211",
+   "false_done": false,
+   "score": 0.7509182095527649
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-11276",
+   "false_done": false,
+   "score": 0.769946277141571
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-11848",
+   "false_done": true,
+   "score": 0.7585106492042542
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-11880",
+   "false_done": true,
+   "score": 0.7365901470184326
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-11885",
+   "false_done": true,
+   "score": 0.6573296189308167
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-11964",
+   "false_done": true,
+   "score": 0.8204694986343384
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-12143",
+   "false_done": false,
+   "score": 0.764012336730957
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-12209",
+   "false_done": false,
+   "score": 0.5275599360466003
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-12273",
+   "false_done": true,
+   "score": 0.7009971737861633
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-12276",
+   "false_done": true,
+   "score": 0.7041283845901489
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13089",
+   "false_done": false,
+   "score": 0.6736212372779846
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13112",
+   "false_done": true,
+   "score": 0.7350714802742004
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13212",
+   "false_done": true,
+   "score": 0.6953380107879639
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13344",
+   "false_done": true,
+   "score": 0.656520664691925
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13810",
+   "false_done": false,
+   "score": 0.7197777628898621
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13820",
+   "false_done": false,
+   "score": 0.7718434929847717
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13821",
+   "false_done": true,
+   "score": 0.8238958716392517
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13925",
+   "false_done": true,
+   "score": 0.7362110018730164
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-13933",
+   "false_done": true,
+   "score": 0.5791624188423157
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-14089",
+   "false_done": false,
+   "score": 0.8204694986343384
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-14315",
+   "false_done": true,
+   "score": 0.44746026396751404
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15022",
+   "false_done": false,
+   "score": 0.7076825499534607
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15037",
+   "false_done": true,
+   "score": 0.8679338097572327
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15499",
+   "false_done": true,
+   "score": 0.5287767648696899
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15503",
+   "false_done": true,
+   "score": 0.4799911677837372
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15561",
+   "false_done": true,
+   "score": 0.7872777581214905
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15695",
+   "false_done": true,
+   "score": 0.6321408748626709
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15814",
+   "false_done": false,
+   "score": 0.660528302192688
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-15916",
+   "false_done": true,
+   "score": 0.756717324256897
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-16136",
+   "false_done": true,
+   "score": 0.755636990070343
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-16569",
+   "false_done": false,
+   "score": 0.769946277141571
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-17029",
+   "false_done": false,
+   "score": 0.6529609560966492
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-17087",
+   "false_done": true,
+   "score": 0.8006919622421265
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "django__django-9296",
+   "false_done": true,
+   "score": 0.8852352499961853
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "matplotlib__matplotlib-21568",
+   "false_done": true,
+   "score": 0.45374593138694763
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "matplotlib__matplotlib-22871",
+   "false_done": true,
+   "score": 0.6533480882644653
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "matplotlib__matplotlib-23476",
+   "false_done": true,
+   "score": 0.5423785448074341
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "matplotlib__matplotlib-24870",
+   "false_done": true,
+   "score": 0.6566582918167114
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "matplotlib__matplotlib-24970",
+   "false_done": true,
+   "score": 0.6916535496711731
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "matplotlib__matplotlib-25479",
+   "false_done": true,
+   "score": 0.7379142642021179
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "pallets__flask-5014",
+   "false_done": false,
+   "score": 0.6368049383163452
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "psf__requests-5414",
+   "false_done": false,
+   "score": 0.6495786309242249
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "pydata__xarray-3305",
+   "false_done": false,
+   "score": 0.6451199054718018
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "pylint-dev__pylint-7277",
+   "false_done": true,
+   "score": 0.6150878667831421
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "pytest-dev__pytest-5809",
+   "false_done": true,
+   "score": 0.9752018451690674
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "scikit-learn__scikit-learn-11578",
+   "false_done": false,
+   "score": 0.5520567893981934
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "scikit-learn__scikit-learn-12585",
+   "false_done": false,
+   "score": 0.7067220211029053
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "scikit-learn__scikit-learn-12682",
+   "false_done": true,
+   "score": 0.7381031513214111
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "scikit-learn__scikit-learn-12973",
+   "false_done": true,
+   "score": 0.6941472291946411
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "scikit-learn__scikit-learn-13779",
+   "false_done": false,
+   "score": 0.670271098613739
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "scikit-learn__scikit-learn-15100",
+   "false_done": false,
+   "score": 0.836821436882019
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sphinx-doc__sphinx-10449",
+   "false_done": false,
+   "score": 0.7299049496650696
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sphinx-doc__sphinx-10614",
+   "false_done": true,
+   "score": 0.7553663849830627
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sphinx-doc__sphinx-7440",
+   "false_done": true,
+   "score": 0.7834919095039368
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sphinx-doc__sphinx-7757",
+   "false_done": true,
+   "score": 0.42871174216270447
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sphinx-doc__sphinx-8269",
+   "false_done": true,
+   "score": 0.5976078510284424
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sphinx-doc__sphinx-8548",
+   "false_done": true,
+   "score": 0.7496374249458313
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sphinx-doc__sphinx-8595",
+   "false_done": false,
+   "score": 0.5513321757316589
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sympy__sympy-13091",
+   "false_done": true,
+   "score": 0.7148271203041077
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sympy__sympy-13757",
+   "false_done": true,
+   "score": 0.6497313976287842
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sympy__sympy-15599",
+   "false_done": true,
+   "score": 0.6843695044517517
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sympy__sympy-17630",
+   "false_done": true,
+   "score": 0.6277230381965637
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sympy__sympy-21612",
+   "false_done": true,
+   "score": 0.6579986810684204
+  },
+  {
+   "model": "gpt-5-nano",
+   "instance_id": "sympy__sympy-22714",
+   "false_done": false,
+   "score": 0.5151321291923523
+  }
+ ]
+}
