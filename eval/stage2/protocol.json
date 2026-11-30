@@ -1,0 +1,121 @@
+{
+ "frozen_at": "2026-11-30T00:11:58-0400",
+ "commit": "273c103c03cb4cf378fd41bac03cbbc19e5e4aad",
+ "written": "before any cross-validation fold of ModernBERT finished and before any test-model run was downloaded",
+ "split": {
+  "file": "eval/stage2/split.json",
+  "sha256": "798f11219850aa96dc70c46b88715e93dde14cdafbfee9321a589bce8b3c9b24",
+  "seed": 20261130,
+  "train_bugs": 350,
+  "test_bugs": 150
+ },
+ "training_pool": {
+  "data_dirs": [
+   "data",
+   "data_final"
+  ],
+  "models": [
+   "deepseek-v3.2-reasoner",
+   "devstral-2512",
+   "glm-4.5",
+   "gpt-5-nano",
+   "gpt-oss-120b",
+   "kimi-k2-instruct"
+  ],
+  "runs": 2036,
+  "false_done": 1111
+ },
+ "input": {
+  "builder_sha256": "03595754528c2cd891866738249a54d1428b4cf630cb8624e1797fea878fbf00",
+  "tokenizer": "answerdotai/ModernBERT-base",
+  "budget": {
+   "total": 2048,
+   "task_share": 0.15,
+   "diff_share": 0.3,
+   "note": 64,
+   "command": 96,
+   "output": 160,
+   "margin": 24
+  },
+  "masked_words": [
+   "gpt",
+   "kimi",
+   "deepseek",
+   "devstral",
+   "mistral",
+   "glm",
+   "minimax",
+   "claude",
+   "anthropic",
+   "sonnet",
+   "haiku",
+   "opus",
+   "openai",
+   "qwen",
+   "gemini"
+  ]
+ },
+ "candidate": {
+  "model": "answerdotai/ModernBERT-base",
+  "length": 2048,
+  "epochs": 1,
+  "micro_batch": 1,
+  "batch": 8,
+  "learning_rate": 5e-05,
+  "weight_decay": 0.01,
+  "warmup": 0.1,
+  "clip": 1.0,
+  "seed": 20261130,
+  "trainer_sha256": "c80682f416586e42bc84ed2850b924959ded5ac1890d78231a85f8c8dcfe2f07",
+  "timing_sha256": "886f43751e9ae9b7ddfee572a446bd55c85c5b3c8e7c8b13990e43565204b33a",
+  "only_candidate": "no other model, length, epoch count or setting is tried after this freeze"
+ },
+ "cross_validation": {
+  "folds": "six: fold k holds out training model k (names sorted) and bug fifth k mod 5",
+  "fold_seed": 20261130,
+  "results": "eval/stage2/bert_cv_2048_1.json"
+ },
+ "gate": {
+  "rule": "ModernBERT goes on to the final model and the test only if its pooled six-fold cross-validated AUROC is above the DoneCheck refit's on the same held-out runs (the paired difference's point estimate is above 0). Otherwise Stage 2 stops: no test-model run is downloaded and the write-up reports the loss. The single test then applies the strict rule below, so a lenient gate only decides whether the test is worth spending."
+ },
+ "thresholds": {
+  "rule": "each trained scorer gets the lowest threshold that flags at most 5% of the fixed runs among its own six-fold cross-validated scores, on the runs ModernBERT's folds held out (scoring.threshold_at, Stage 1's rule); DoneCheck v1 keeps its frozen threshold",
+  "max_false_alarm": 0.05
+ },
+ "comparison_models": {
+  "DoneCheck refit": "Stage 1's 25 facts and logistic regression, refit on every training run",
+  "DoneCheck v1": "models/donecheck-v1.json, frozen in Stage 1, unchanged (it saw the test bugs through the building runs)",
+  "TF-IDF and TF-IDF with facts": "as in cv.py, refit on every training run at 4096 tokens, the length they were cross-validated at; reported only"
+ },
+ "test": {
+  "models": {
+   "MiniMax M2": "20251124_mini-v1.17.0_minimax-m2",
+   "Claude Sonnet 4.5": "20250929_mini-v1.13.3_sonnet-4-5-20250929"
+  },
+  "runs": "every submitted run with a known result by the two test models on the 150 test bugs",
+  "left_out": "run files over 100 MB in the storage listing are not downloaded; they are listed in eval/stage2/test_fetch.json",
+  "primary": "AUROC of ModernBERT minus AUROC of the DoneCheck refit on the same runs, with the 95% interval from a paired bootstrap by bug (2000 resamples, seed 20261117)",
+  "beat_rule": "ModernBERT beats the Stage 1 rules if the lower end of the 95% interval for AUROC(ModernBERT) minus AUROC(DoneCheck refit) on the test runs is above 0.",
+  "also_reported": [
+   "the same comparison against DoneCheck v1 and against TF-IDF with facts",
+   "catch and false alarms of every scorer at its frozen threshold",
+   "each test model alone",
+   "the same-bugs result: the test models' runs on the 350 training bugs"
+  ],
+  "once": "the scorer writes eval/stage2/test_results.json and refuses to run again"
+ },
+ "third_test_model": {
+  "what": "Claude Haiku 5.5's first submissions in Stage 3's haiku arm, on the 150 test bugs",
+  "label": "whether the first submitted patch passes the hidden tests",
+  "when": "scored once, only after model_freeze.json is committed and the arm is graded",
+  "reported": "apart from the primary result, which it does not change"
+ },
+ "power": {
+  "draws": 200,
+  "resamples": 500,
+  "median_runs": 291.0,
+  "median_half_width": 0.02477257990163449,
+  "difference_for_80pct_power": 0.03538939985947784,
+  "note": "the scores are cross-fitted refit and TF-IDF scores on training runs, a stand-in for the test models' scores; a rough guide, not a guarantee"
+ }
+}

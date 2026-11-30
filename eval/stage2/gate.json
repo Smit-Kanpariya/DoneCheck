@@ -1,0 +1,15 @@
+{
+ "decided_at": "2026-11-30T08:31:52-0400",
+ "rule": "ModernBERT goes on to the final model and the test only if its pooled six-fold cross-validated AUROC is above the DoneCheck refit's on the same held-out runs (the paired difference's point estimate is above 0). Otherwise Stage 2 stops: no test-model run is downloaded and the write-up reports the loss. The single test then applies the strict rule below, so a lenient gate only decides whether the test is worth spending.",
+ "passed": false,
+ "bert_pooled_auroc": 0.6803282740890888,
+ "refit_pooled_auroc": 0.7148613239729075,
+ "difference": -0.03453304988381867,
+ "difference_95": [
+  -0.09326871256746411,
+  0.024851426926951782
+ ],
+ "held_out_runs": 405,
+ "cross_validation_sha256": "60a7c5d68c3de2e8b62c92d71c6c7f9c04661c91fcf63944d0cc44c00b2d2df6",
+ "protocol_sha256": "4b83bfc6a4c752b14736b892ae4559dc589176324ff1b302fd5725f3cffd873c"
+}

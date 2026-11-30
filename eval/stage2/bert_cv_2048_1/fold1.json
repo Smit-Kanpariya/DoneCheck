@@ -1,0 +1,414 @@
+{
+ "fold": 1,
+ "model": "devstral-2512",
+ "fifth": 1,
+ "train_runs": 1355,
+ "test_runs": 67,
+ "auroc": 0.5902903811252269,
+ "train_seconds": 1641.7759817491751,
+ "score_seconds": 11.640839458996197,
+ "scores": [
+  {
+   "model": "devstral-2512",
+   "instance_id": "astropy__astropy-13033",
+   "false_done": true,
+   "score": 0.26378902792930603
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "astropy__astropy-13579",
+   "false_done": false,
+   "score": 0.37868887186050415
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "astropy__astropy-13977",
+   "false_done": true,
+   "score": 0.3333946764469147
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-11133",
+   "false_done": false,
+   "score": 0.2920902371406555
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-11138",
+   "false_done": true,
+   "score": 0.5170832276344299
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-11163",
+   "false_done": false,
+   "score": 0.2840792238712311
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-11265",
+   "false_done": true,
+   "score": 0.4484262764453888
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-11292",
+   "false_done": false,
+   "score": 0.18476751446723938
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-11749",
+   "false_done": true,
+   "score": 0.2765439748764038
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-12125",
+   "false_done": false,
+   "score": 0.5200088620185852
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-12193",
+   "false_done": true,
+   "score": 0.300762414932251
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-12419",
+   "false_done": false,
+   "score": 0.454472154378891
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-12713",
+   "false_done": false,
+   "score": 0.4663594961166382
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-12858",
+   "false_done": false,
+   "score": 0.28937169909477234
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13012",
+   "false_done": false,
+   "score": 0.4332619309425354
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13023",
+   "false_done": false,
+   "score": 0.4021573066711426
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13109",
+   "false_done": true,
+   "score": 0.9449946880340576
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13158",
+   "false_done": true,
+   "score": 0.37182068824768066
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13410",
+   "false_done": true,
+   "score": 0.8944211602210999
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13417",
+   "false_done": false,
+   "score": 0.34130799770355225
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13513",
+   "false_done": true,
+   "score": 0.728168785572052
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13809",
+   "false_done": false,
+   "score": 0.21568095684051514
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-13964",
+   "false_done": true,
+   "score": 0.3395538032054901
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-14349",
+   "false_done": false,
+   "score": 0.22034244239330292
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-14373",
+   "false_done": false,
+   "score": 0.24148939549922943
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-14500",
+   "false_done": false,
+   "score": 0.42859211564064026
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-14672",
+   "false_done": false,
+   "score": 0.2892713248729706
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-14765",
+   "false_done": false,
+   "score": 0.32124701142311096
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-14855",
+   "false_done": false,
+   "score": 0.3841032385826111
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-15127",
+   "false_done": true,
+   "score": 0.3750195801258087
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-15277",
+   "false_done": false,
+   "score": 0.3116298019886017
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-15563",
+   "false_done": true,
+   "score": 0.43206334114074707
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-15863",
+   "false_done": false,
+   "score": 0.35454481840133667
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-16255",
+   "false_done": false,
+   "score": 0.2757143974304199
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-16333",
+   "false_done": false,
+   "score": 0.30275171995162964
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "django__django-7530",
+   "false_done": false,
+   "score": 0.34842339158058167
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "matplotlib__matplotlib-23412",
+   "false_done": false,
+   "score": 0.17497345805168152
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "matplotlib__matplotlib-24637",
+   "false_done": false,
+   "score": 0.2981592118740082
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "mwaskom__seaborn-3069",
+   "false_done": false,
+   "score": 0.32648614048957825
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "psf__requests-1921",
+   "false_done": true,
+   "score": 0.4115837812423706
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "psf__requests-2317",
+   "false_done": true,
+   "score": 0.32821983098983765
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "psf__requests-6028",
+   "false_done": true,
+   "score": 0.2812081575393677
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "pydata__xarray-6992",
+   "false_done": true,
+   "score": 0.1517806202173233
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "pylint-dev__pylint-8898",
+   "false_done": true,
+   "score": 0.31473466753959656
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "pytest-dev__pytest-7490",
+   "false_done": false,
+   "score": 0.11838509142398834
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "scikit-learn__scikit-learn-13142",
+   "false_done": true,
+   "score": 0.22507578134536743
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "scikit-learn__scikit-learn-14496",
+   "false_done": false,
+   "score": 0.14223189651966095
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "scikit-learn__scikit-learn-14710",
+   "false_done": true,
+   "score": 0.9095862507820129
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "scikit-learn__scikit-learn-14983",
+   "false_done": false,
+   "score": 0.38237208127975464
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "scikit-learn__scikit-learn-26194",
+   "false_done": true,
+   "score": 0.7331653237342834
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sphinx-doc__sphinx-7462",
+   "false_done": true,
+   "score": 0.3117934465408325
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sphinx-doc__sphinx-7985",
+   "false_done": true,
+   "score": 0.34703904390335083
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sphinx-doc__sphinx-8120",
+   "false_done": false,
+   "score": 0.4399879574775696
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sphinx-doc__sphinx-8459",
+   "false_done": false,
+   "score": 0.43206334114074707
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sphinx-doc__sphinx-9229",
+   "false_done": true,
+   "score": 0.5469801425933838
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sphinx-doc__sphinx-9367",
+   "false_done": false,
+   "score": 0.34648603200912476
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sphinx-doc__sphinx-9711",
+   "false_done": false,
+   "score": 0.30893251299858093
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-13031",
+   "false_done": true,
+   "score": 0.2271263301372528
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-13877",
+   "false_done": true,
+   "score": 0.2146914005279541
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-13974",
+   "false_done": true,
+   "score": 0.3284217417240143
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-14531",
+   "false_done": false,
+   "score": 0.228500634431839
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-15017",
+   "false_done": false,
+   "score": 0.1838865429162979
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-15345",
+   "false_done": true,
+   "score": 0.28646859526634216
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-18189",
+   "false_done": false,
+   "score": 0.2254166305065155
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-18199",
+   "false_done": true,
+   "score": 0.2423849105834961
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-19954",
+   "false_done": false,
+   "score": 0.3949007987976074
+  },
+  {
+   "model": "devstral-2512",
+   "instance_id": "sympy__sympy-24443",
+   "false_done": false,
+   "score": 0.4021573066711426
+  }
+ ]
+}
