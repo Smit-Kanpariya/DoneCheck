@@ -14,3 +14,8 @@ jobs:
       # The run files are not in the repository, so the tests that need them skip here;
       # `uv run donecheck reproduce` downloads them and rebuilds every number.
       - run: uv run pytest -q
+      # Stage 3's agent tests need mini-swe-agent and the SWE-bench harness, but no key, Docker or network.
+      - run: uv sync --locked --group agent
+      - run: uv run --group agent pytest -q tests/test_stage3.py
+        env:
+          MSWEA_SILENT_STARTUP: "1"
