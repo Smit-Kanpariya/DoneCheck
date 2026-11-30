@@ -88,6 +88,29 @@ def test_pilot_then_estimate_then_batch_then_collect(judge_dir):
     assert all(a["judge_model"] == "claude-opus-5-5" for a in answers.values())
 
 
+def test_the_total_cap_splits_a_batch_and_refuses_a_pilot_call(judge_dir):
+    from donecheck import spend
+    api = FakeAPI()
+    frontier.pilot(n_per_judge=1, api=api)
+    assert spend.by_use(spend.entries()) == {"judge pilot": round(2 * (1000 * 4.0 + 300 * 20.0) / 1e6, 4)}
+    each = frontier.worst_request("x" * 3000, "batch")
+    assert each == pytest.approx((3100 * 2.0 + 16_000 * 10.0) / 1e6)
+    spend.record("earlier", spend.state()["left_usd"] - 3.5 * each)  # room for three requests at their worst
+    first = frontier.submit("building", api=api)
+    assert first["requests"] == 3 and first["left_for_a_later_batch"] == 7
+    assert spend.state()["reserved_usd"] == pytest.approx(3 * each)
+    got = frontier.collect("building", api=api)
+    assert got["answers"] == 2 and got["not_answered"] == 1 and got["unanswered"] == 8
+    assert spend.state()["reserved_usd"] == 0  # the real costs were recorded and the reservation ended
+    second = frontier.submit("building", api=api)
+    assert second["requests"] == 3 and [f.name for f in frontier.batch_files("building")] == [
+        "batch_building_1.json", "batch_building_2.json"]
+    created = len(api.created)
+    with pytest.raises(spend.OverBudget):
+        frontier.pilot(n_per_judge=1, api=api)
+    assert len(api.created) == created  # refused before anything was sent
+
+
 def test_budget_and_ask_limits_refuse(judge_dir, monkeypatch):
     api = FakeAPI()
     frontier.pilot(n_per_judge=1, api=api)
