@@ -1,0 +1,62 @@
+{
+ "device": "mps",
+ "torch": "2.15.0",
+ "steps_timed": 6,
+ "batch": 8,
+ "gpu_hours_allowed": 4.0,
+ "candidates": [
+  [
+   4096,
+   2
+  ],
+  [
+   2048,
+   2
+  ],
+  [
+   2048,
+   1
+  ]
+ ],
+ "lengths": {
+  "4096": {
+   "fits": true,
+   "micro_batch": 1,
+   "mean_tokens": 3539.3214285714284,
+   "seconds_per_train_example": 4.078977890624931,
+   "seconds_per_scored_example": 0.4690599894965999,
+   "cv_gpu_hours": {
+    "1": 9.282589775771337,
+    "2": 18.512410302724305
+   },
+   "final_gpu_hours": {
+    "1": 2.306888607031211,
+    "2": 4.613777214062422
+   },
+   "peak_mps_gb": 0.02695168
+  },
+  "2048": {
+   "fits": true,
+   "micro_batch": 2,
+   "mean_tokens": 1866.0535714285713,
+   "seconds_per_train_example": 1.35288443141629,
+   "seconds_per_scored_example": 0.16680837500098278,
+   "cv_gpu_hours": {
+    "1": 3.0800427694979153,
+    "2": 6.141319596808221
+   },
+   "final_gpu_hours": {
+    "1": 0.7651313062121018,
+    "2": 1.5302626124242036
+   },
+   "peak_mps_gb": 0.01646592
+  }
+ },
+ "choice": {
+  "length": 2048,
+  "epochs": 1,
+  "micro_batch": 2
+ },
+ "heat_rests_s": 300.1715712500154,
+ "note": "peak_mps_gb was read after the model had been freed, so it shows the memory left over, not a peak. The code now reads the driver's memory with the model still loaded (mps_driver_gb_with_model_loaded)."
+}

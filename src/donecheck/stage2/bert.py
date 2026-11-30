@@ -19,6 +19,7 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 # Cap GPU memory at 40% of what macOS recommends (about 7.6 GB here), so a too-large batch fails with "out of memory"
 # instead of pushing the whole Mac into swap (the first timing probe did that at 4,096 tokens).
 os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.4")
+os.environ.setdefault("PYTORCH_MPS_LOW_WATERMARK_RATIO", "0.3")  # must not exceed the high mark
 
 import hashlib
 import json
@@ -205,9 +206,13 @@ def timing(steps: int = 6) -> dict:
         pick = rng.choice(len(rows), BATCH * (steps + 1), replace=False)
         seqs = encode(tok, [rows[i]["text"] for i in pick], length)
         y = [rows[i]["false_done"] for i in pick]
-        _, warm = train(seqs[:BATCH], y[:BATCH], 1, micro, pace, pad_id, max_steps=1)
+        warm_model, _ = train(seqs[:BATCH], y[:BATCH], 1, micro, pace, pad_id, max_steps=1)
+        del warm_model  # free it before the timed model is built, or two models share the memory cap
+        if device().type == "mps":
+            torch.mps.empty_cache()
         model, work = train(seqs[BATCH:], y[BATCH:], 1, micro, pace, pad_id, max_steps=steps)
         _, infer = predict(model, seqs[: 4 * micro], micro, pad_id, pace)
+        held_gb = torch.mps.driver_allocated_memory() / 1e9 if device().type == "mps" else None
         del model
         torch.mps.empty_cache() if device().type == "mps" else None
         per_train = work / (steps * BATCH)
@@ -219,7 +224,7 @@ def timing(steps: int = 6) -> dict:
             "cv_gpu_hours": {str(e): (sum(train_runs) * e * per_train + sum(test_runs) * per_infer) / 3600
                              for e in (1, 2)},
             "final_gpu_hours": {str(e): len(rows) * e * per_train / 3600 for e in (1, 2)},
-            "peak_mps_gb": torch.mps.driver_allocated_memory() / 1e9 if device().type == "mps" else None,
+            "mps_driver_gb_with_model_loaded": held_gb,
         }
         print(length, result["lengths"][str(length)], flush=True)
     choice = next((c for c in CANDIDATES if result["lengths"].get(str(c[0]), {}).get("fits")
