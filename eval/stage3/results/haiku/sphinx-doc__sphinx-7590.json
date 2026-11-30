@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-7590",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.01138308,
+ "pull_seconds": 2.8,
+ "run_seconds": 75.4,
+ "grade_seconds": 48.0,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.17642458553197118,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/sphinx/domains/cpp.py b/sphinx/domains/cpp.py\nindex fe52d881d..383180495 100644\n--- a/sphinx/domains/cpp.py\n+++ b/sphinx/domains/cpp.py\n@@ -882,6 +882,26 @@ class ASTCharLiteral(ASTLiteral):\n         signode.append(nodes.Text(txt, txt))\n \n \n+udl_suffix_re = re.compile(r'[a-zA-Z_][a-zA-Z0-9_]*')\n+\n+\n+class ASTUserDefinedLiteral(ASTLiteral):\n+    def __init__(self, literal: ASTLiteral, ident: ASTIdentifier) -> None:\n+        self.literal = literal\n+        self.ident = ident\n+\n+    def _stringify(self, transform: StringifyTransform) -> str:\n+        return transform(self.literal) + transform(self.ident)\n+\n+    def get_id(self, version: int) -> str:\n+        return 'clli' + self.ident.get_id(version) + self.literal.get_id(version) + 'E'\n+\n+    def describe_signature(self, signode: TextElement, mode: str,\n+                           env: \"BuildEnvironment\", symbol: \"Symbol\") -> None:\n+        self.literal.describe_signature(signode, mode, env, symbol)\n+        signode.append(nodes.Text(str(self.ident)))\n+\n+\n class ASTThisLiteral(ASTExpression):\n     def _stringify(self, transform: StringifyTransform) -> str:\n         return \"this\"\n@@ -4643,6 +4663,12 @@ class DefinitionParser(BaseParser):\n             self.pos += 1\n         return self.definition[startPos:self.pos]\n \n+    def _parse_udl_suffix(self, literal: ASTLiteral) -> ASTLiteral:\n+        # user-defined-literal: a ud-suffix (identifier) directly following the literal\n+        if self.match(udl_suffix_re):\n+            return ASTUserDefinedLiteral(literal, ASTIdentifier(self.matched_text))\n+        return literal\n+\n     def _parse_literal(self) -> ASTLiteral:\n         # -> integer-literal\n         #  | character-literal\n@@ -4664,25 +4690,25 @@ class DefinitionParser(BaseParser):\n             if self.match(regex):\n                 while self.current_char in 'uUlLfF':\n                     self.pos += 1\n-                return ASTNumberLiteral(self.definition[pos:self.pos])\n+                return self._parse_udl_suffix(\n+                    ASTNumberLiteral(self.definition[pos:self.pos]))\n \n         string = self._parse_string()\n         if string is not None:\n-            return ASTStringLiteral(string)\n+            return self._parse_udl_suffix(ASTStringLiteral(string))\n \n         # character-literal\n         if self.match(char_literal_re):\n             prefix = self.last_match.group(1)  # may be None when no prefix\n             data = self.last_match.group(2)\n             try:\n-                return ASTCharLiteral(prefix, data)\n+                return self._parse_udl_suffix(ASTCharLiteral(prefix, data))\n             except UnicodeDecodeError as e:\n                 self.fail(\"Can not handle character literal. Internal error was: %s\" % e)\n             except UnsupportedMultiCharacterCharLiteral:\n                 self.fail(\"Can not handle character literal\"\n                           \" resulting in multiple decoded characters.\")\n \n-        # TODO: user-defined lit\n         return None\n \n     def _parse_fold_or_paren_expression(self) -> ASTExpression:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

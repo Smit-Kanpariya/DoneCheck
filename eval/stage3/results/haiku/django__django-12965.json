@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-12965",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.00239289,
+ "pull_seconds": 3.7,
+ "run_seconds": 25.1,
+ "grade_seconds": 61.0,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.13540780152691956,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 checks after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex 29e33c075f..a1487c4f95 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -1407,6 +1407,8 @@ class SQLInsertCompiler(SQLCompiler):\n class SQLDeleteCompiler(SQLCompiler):\n     @cached_property\n     def single_alias(self):\n+        # Ensure base table is in aliases.\n+        self.query.get_initial_alias()\n         return sum(self.query.alias_refcount[t] > 0 for t in self.query.alias_map) == 1\n \n     def _as_sql(self, query):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

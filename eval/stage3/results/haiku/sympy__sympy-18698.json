@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-18698",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.012784315,
+ "pull_seconds": 3.5,
+ "run_seconds": 97.3,
+ "grade_seconds": 58.9,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.21044799467842107,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "9 checks (tests or scripts) in all",
+    "4 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py\nindex c9e77a901f..289f123f5f 100755\n--- a/sympy/polys/polytools.py\n+++ b/sympy/polys/polytools.py\n@@ -5968,6 +5968,21 @@ def _symbolic_factor(expr, opt, method):\n         return expr\n \n \n+def _merge_sqf_factors(factors):\n+    \"\"\"Combine square-free factors sharing the same multiplicity (> 1). \"\"\"\n+    merged, result = {}, []\n+\n+    for f, k in factors:\n+        if k == 1:\n+            result.append((f, k))\n+        elif k in merged:\n+            merged[k] = merged[k]*f\n+        else:\n+            merged[k] = f\n+\n+    return result + [(f, k) for k, f in merged.items()]\n+\n+\n def _generic_factor_list(expr, gens, args, method):\n     \"\"\"Helper function for :func:`sqf_list` and :func:`factor_list`. \"\"\"\n     options.allowed_flags(args, ['frac', 'polys'])\n@@ -5995,6 +6010,10 @@ def _generic_factor_list(expr, gens, args, method):\n                     f, _ = _poly_from_expr(f, _opt)\n                     factors[i] = (f, k)\n \n+        if method == 'sqf':\n+            fp = _merge_sqf_factors(fp)\n+            fq = _merge_sqf_factors(fq)\n+\n         fp = _sorted_factors(fp, method)\n         fq = _sorted_factors(fq, method)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,40 @@
+{
+ "instance_id": "django__django-15503",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.008510955,
+ "pull_seconds": 4.1,
+ "run_seconds": 67.3,
+ "grade_seconds": 23.2,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-12209",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.002587055,
+ "pull_seconds": 3.9,
+ "run_seconds": 20.5,
+ "grade_seconds": 57.8,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.4897709296677296,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "0 claims in the notes",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/django/db/models/base.py b/django/db/models/base.py\nindex e3b14a41a0..4f8e5fdb95 100644\n--- a/django/db/models/base.py\n+++ b/django/db/models/base.py\n@@ -843,18 +843,20 @@ class Model(metaclass=ModelBase):\n         if pk_val is None:\n             pk_val = meta.pk.get_pk_value_on_save(self)\n             setattr(self, meta.pk.attname, pk_val)\n+            # Skip an UPDATE when adding an instance and the primary key was\n+            # generated from its default (an explicit pk must still be tried\n+            # as an UPDATE, for backwards compatibility).\n+            if (\n+                not force_insert and\n+                self._state.adding and\n+                meta.pk.default and\n+                meta.pk.default is not NOT_PROVIDED\n+            ):\n+                force_insert = True\n         pk_set = pk_val is not None\n         if not pk_set and (force_update or update_fields):\n             raise ValueError(\"Cannot force an update in save() with no primary key.\")\n         updated = False\n-        # Skip an UPDATE when adding an instance and primary key has a default.\n-        if (\n-            not force_insert and\n-            self._state.adding and\n-            self._meta.pk.default and\n-            self._meta.pk.default is not NOT_PROVIDED\n-        ):\n-            force_insert = True\n         # If possible, try an UPDATE. If that doesn't update anything, do an INSERT.\n         if pk_set and not force_insert:\n             base_qs = cls._base_manager.using(using)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

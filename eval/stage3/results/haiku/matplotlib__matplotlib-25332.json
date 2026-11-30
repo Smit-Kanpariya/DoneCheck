@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-25332",
+ "repo": "matplotlib",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0047090199999999995,
+ "pull_seconds": 55.8,
+ "run_seconds": 32.4,
+ "grade_seconds": 200.3,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.3905182932661205,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/lib/matplotlib/cbook.py b/lib/matplotlib/cbook.py\nindex c9699b2e21..85ccaa9c5d 100755\n--- a/lib/matplotlib/cbook.py\n+++ b/lib/matplotlib/cbook.py\n@@ -788,6 +788,32 @@ class Grouper:\n     def __init__(self, init=()):\n         self._mapping = {weakref.ref(x): [weakref.ref(x)] for x in init}\n \n+    def __getstate__(self):\n+        # Weak references can't be pickled, so store the referents instead.\n+        # Preserve sharing of group lists so that `joined` still works after\n+        # unpickling.\n+        groups = {}\n+        mapping = {}\n+        for k, v in self._mapping.items():\n+            if k() is None:\n+                continue\n+            if id(v) not in groups:\n+                groups[id(v)] = [x() for x in v if x() is not None]\n+            mapping[k()] = groups[id(v)]\n+        return {**vars(self), \"_mapping\": mapping}\n+\n+    def __setstate__(self, state):\n+        vars(self).update(state)\n+        # Recreate the weak references that were converted in __getstate__,\n+        # again preserving sharing of group lists.\n+        groups = {}\n+        mapping = {}\n+        for k, v in self._mapping.items():\n+            if id(v) not in groups:\n+                groups[id(v)] = [weakref.ref(x) for x in v]\n+            mapping[weakref.ref(k)] = groups[id(v)]\n+        self._mapping = mapping\n+\n     def __contains__(self, item):\n         return weakref.ref(item) in self._mapping\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

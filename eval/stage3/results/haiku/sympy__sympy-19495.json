@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-19495",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.005265135,
+ "pull_seconds": 324.0,
+ "run_seconds": 44.4,
+ "grade_seconds": 38.8,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.18685575260330245,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "6 checks (tests or scripts) in all",
+    "3 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/sets/conditionset.py b/sympy/sets/conditionset.py\nindex 118eda6f77..76742020a0 100644\n--- a/sympy/sets/conditionset.py\n+++ b/sympy/sets/conditionset.py\n@@ -243,7 +243,10 @@ def _eval_subs(self, old, new):\n         cond = self.condition.subs(old, new)\n         base = self.base_set.subs(old, new)\n         if cond is S.true:\n-            return ConditionSet(new, Contains(new, base), base)\n+            if isinstance(new, Symbol):\n+                return ConditionSet(new, Contains(new, base), base)\n+            # new cannot be used as the bound variable; keep sym\n+            return ConditionSet(sym, Contains(sym, base), base)\n         return self.func(self.sym, cond, base)\n \n     def dummy_eq(self, other, symbol=None):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

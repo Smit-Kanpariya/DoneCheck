@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-21612",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.006388520000000001,
+ "pull_seconds": 3.5,
+ "run_seconds": 50.2,
+ "grade_seconds": 42.0,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.14886157515259016,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/sympy/printing/str.py b/sympy/printing/str.py\nindex c3fdcdd435..ee6f7a812f 100755\n--- a/sympy/printing/str.py\n+++ b/sympy/printing/str.py\n@@ -358,6 +358,10 @@ def apow(i):\n         if not b:\n             return sign + '*'.join(a_str)\n         elif len(b) == 1:\n+            # a denominator that is itself a fraction, e.g. 1/(c**2), needs\n+            # brackets so it is not read as a further division\n+            if b[0].is_Pow and b[0].exp.is_negative:\n+                b_str[0] = \"(%s)\" % b_str[0]\n             return sign + '*'.join(a_str) + \"/\" + b_str[0]\n         else:\n             return sign + '*'.join(a_str) + \"/(%s)\" % '*'.join(b_str)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

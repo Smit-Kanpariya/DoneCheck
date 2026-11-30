@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-19783",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.003695935,
+ "pull_seconds": 3.9,
+ "run_seconds": 28.4,
+ "grade_seconds": 41.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.18933155190922868,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last check after the last code edit: passed",
+    "0 claims after the last edit contradicted by the record"
+   ],
+   "patch": "diff --git a/sympy/physics/quantum/dagger.py b/sympy/physics/quantum/dagger.py\nindex 17da3cfd2c..9280413861 100644\n--- a/sympy/physics/quantum/dagger.py\n+++ b/sympy/physics/quantum/dagger.py\n@@ -85,5 +85,12 @@ def __new__(cls, arg):\n             return obj\n         return Expr.__new__(cls, arg)\n \n+    def __mul__(self, other):\n+        from sympy.physics.quantum.operator import IdentityOperator\n+        if isinstance(other, IdentityOperator):\n+            return self\n+\n+        return super(Dagger, self).__mul__(other)\n+\n adjoint.__name__ = \"Dagger\"\n adjoint._sympyrepr = lambda a, b: \"Dagger(%s)\" % b._print(a.args[0])\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

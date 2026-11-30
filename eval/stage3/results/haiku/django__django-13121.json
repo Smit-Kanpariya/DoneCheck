@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13121",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.014354465,
+ "pull_seconds": 4.7,
+ "run_seconds": 89.4,
+ "grade_seconds": 59.8,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.26728745530101616,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "2 edits whose file could not be read off the command",
+    "0 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex a156c5e881..656e1078e2 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -449,9 +449,12 @@ class CombinedExpression(SQLiteNumericMixin, Expression):\n             rhs_output = self.rhs.output_field\n         except FieldError:\n             rhs_output = None\n+        lhs_type = lhs_output.get_internal_type() if lhs_output else None\n+        rhs_type = rhs_output.get_internal_type() if rhs_output else None\n+        # Durations-only expressions (e.g. duration + duration) are plain\n+        # integer microseconds arithmetic and don't need interval formatting.\n         if (not connection.features.has_native_duration_field and\n-                ((lhs_output and lhs_output.get_internal_type() == 'DurationField') or\n-                 (rhs_output and rhs_output.get_internal_type() == 'DurationField'))):\n+                'DurationField' in {lhs_type, rhs_type} and lhs_type != rhs_type):\n             return DurationExpression(self.lhs, self.connector, self.rhs).as_sql(compiler, connection)\n         if (lhs_output and rhs_output and self.connector == self.SUB and\n             lhs_output.get_internal_type() in {'DateField', 'DateTimeField', 'TimeField'} and\n@@ -480,15 +483,16 @@ class CombinedExpression(SQLiteNumericMixin, Expression):\n \n class DurationExpression(CombinedExpression):\n     def compile(self, side, compiler, connection):\n-        if not isinstance(side, DurationValue):\n-            try:\n-                output = side.output_field\n-            except FieldError:\n-                pass\n-            else:\n-                if output.get_internal_type() == 'DurationField':\n-                    sql, params = compiler.compile(side)\n-                    return connection.ops.format_for_duration_arithmetic(sql), params\n+        if isinstance(side, DurationValue):\n+            return connection.ops.date_interval_sql(side.value), []\n+        try:\n+            output = side.output_field\n+        except FieldError:\n+            pass\n+        else:\n+            if output.get_internal_type() == 'DurationField':\n+                sql, params = compiler.compile(side)\n+                return connection.ops.format_for_duration_arithmetic(sql), params\n         return compiler.compile(side)\n \n     def as_sql(self, compiler, connection):\n@@ -712,9 +716,7 @@ class Value(Expression):\n class DurationValue(Value):\n     def as_sql(self, compiler, connection):\n         connection.ops.check_expression_support(self)\n-        if connection.features.has_native_duration_field:\n-            return super().as_sql(compiler, connection)\n-        return connection.ops.date_interval_sql(self.value), []\n+        return super().as_sql(compiler, connection)\n \n \n class RawSQL(Expression):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

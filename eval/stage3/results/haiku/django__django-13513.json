@@ -1,0 +1,77 @@
+{
+ "instance_id": "django__django-13513",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.010686649999999999,
+ "pull_seconds": 4.5,
+ "run_seconds": 82.3,
+ "grade_seconds": 31.0,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.9837374986618681,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "0 existing files changed",
+    "the last repository test run: none"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 5,
+   "score": 0.9669088788802689,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "0 existing files changed",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 16,
+   "score": 0.9792702947263255,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "the submitted change is empty",
+    "0 existing files changed",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": ""
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,40 @@
+{
+ "instance_id": "pydata__xarray-4356",
+ "repo": "pydata",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00322399,
+ "pull_seconds": 2.2,
+ "run_seconds": 23.8,
+ "grade_seconds": 26.7,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

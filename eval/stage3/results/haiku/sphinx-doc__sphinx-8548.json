@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8548",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.013037155,
+ "pull_seconds": 12.6,
+ "run_seconds": 100.2,
+ "grade_seconds": 39.4,
+ "submissions": [
+  {
+   "call": 16,
+   "score": 0.6214519291750222,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex ddfd2b365..b954d3f21 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -584,6 +584,48 @@ class Documenter:\n         else:\n             return 'docstring of %s' % fullname\n \n+    @staticmethod\n+    def find_base_attr_doc(cls: Any, attrname: str) -> Optional[List[str]]:\n+        \"\"\"Return the attribute documentation of *attrname* defined in *cls* or in\n+        one of its base classes (each class is looked up with its own module analyzer).\n+        \"\"\"\n+        for base in inspect.getmro(cls):\n+            module = safe_getattr(base, '__module__', None)\n+            qualname = safe_getattr(base, '__qualname__', None)\n+            if not module or not qualname:\n+                continue\n+            try:\n+                analyzer = ModuleAnalyzer.for_module(module)\n+                analyzer.analyze()\n+                key = (qualname, attrname)\n+                if key in analyzer.attr_docs:\n+                    return list(analyzer.attr_docs[key])\n+            except PycodeError:\n+                pass\n+\n+        return None\n+\n+    def get_attribute_doc(self) -> Optional[List[str]]:\n+        \"\"\"Return the attribute documentation comment of the object.\n+\n+        Inherited attributes are searched in the base classes of the parent\n+        class (using each base class's own module analyzer).\n+        \"\"\"\n+        if not self.objpath:\n+            return None\n+\n+        attrname = self.objpath[-1]\n+        if self.analyzer:\n+            attr_docs = self.analyzer.find_attr_docs()\n+            key = ('.'.join(self.objpath[:-1]), attrname)\n+            if key in attr_docs:\n+                return list(attr_docs[key])\n+\n+        if inspect.isclass(self.parent):\n+            return self.find_base_attr_doc(self.parent, attrname)\n+\n+        return None\n+\n     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False\n                     ) -> None:\n         \"\"\"Add content from docstrings, attribute documentation and user.\"\"\"\n@@ -594,18 +636,15 @@ class Documenter:\n \n         # set sourcename and add content from attribute documentation\n         sourcename = self.get_sourcename()\n-        if self.analyzer:\n-            attr_docs = self.analyzer.find_attr_docs()\n-            if self.objpath:\n-                key = ('.'.join(self.objpath[:-1]), self.objpath[-1])\n-                if key in attr_docs:\n-                    no_docstring = True\n-                    # make a copy of docstring for attributes to avoid cache\n-                    # the change of autodoc-process-docstring event.\n-                    docstrings = [list(attr_docs[key])]\n+        attr_doc = self.get_attribute_doc()\n+        if attr_doc is not None:\n+            no_docstring = True\n+            # make a copy of docstring for attributes to avoid cache\n+            # the change of autodoc-process-docstring event.\n+            docstrings = [list(attr_doc)]\n \n-                    for i, line in enumerate(self.process_doc(docstrings)):\n-                        self.add_line(line, sourcename, i)\n+            for i, line in enumerate(self.process_doc(docstrings)):\n+                self.add_line(line, sourcename, i)\n \n         # add content from docstrings\n         if not no_docstring:\n@@ -746,7 +785,9 @@ class Documenter:\n                         keep = has_doc or self.options.undoc_members\n                 else:\n                     keep = False\n-            elif (namespace, membername) in attr_docs:\n+            elif ((namespace, membername) in attr_docs or\n+                  (inspect.isclass(self.object) and\n+                   self.find_base_attr_doc(self.object, membername) is not None)):\n                 if want_all and isprivate:\n                     if self.options.private_members is None:\n                         keep = False\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

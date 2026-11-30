@@ -1,0 +1,51 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-25102",
+ "repo": "scikit-learn",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.00957157,
+ "pull_seconds": 4.7,
+ "run_seconds": 107.1,
+ "grade_seconds": 48.4,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.12259060446455908,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "3 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "2 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/sklearn/feature_selection/_base.py b/sklearn/feature_selection/_base.py\nindex da2185eac..787a2e351 100644\n--- a/sklearn/feature_selection/_base.py\n+++ b/sklearn/feature_selection/_base.py\n@@ -30,6 +30,9 @@ class SelectorMixin(TransformerMixin, metaclass=ABCMeta):\n     `_get_support_mask`.\n     \"\"\"\n \n+    def _more_tags(self):\n+        return {\"preserves_input_dtype\": True}\n+\n     def get_support(self, indices=False):\n         \"\"\"\n         Get a mask, or integer index, of the features selected.\ndiff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py\nindex 335773c6a..91a3831eb 100644\n--- a/sklearn/utils/_set_output.py\n+++ b/sklearn/utils/_set_output.py\n@@ -5,6 +5,7 @@ from scipy.sparse import issparse\n from . import check_pandas_support\n from .._config import get_config\n from ._available_if import available_if\n+from ._tags import _safe_tags\n \n \n def _wrap_in_pandas_container(\n@@ -12,6 +13,7 @@ def _wrap_in_pandas_container(\n     *,\n     columns,\n     index=None,\n+    dtypes=None,\n ):\n     \"\"\"Create a Pandas DataFrame.\n \n@@ -36,6 +38,10 @@ def _wrap_in_pandas_container(\n     index : array-like, default=None\n         Index for data.\n \n+    dtypes : Series or dict, default=None\n+        Original dtypes keyed by column name. If not None, columns of the\n+        output that appear in `dtypes` are cast to the corresponding dtype.\n+\n     Returns\n     -------\n     dataframe : DataFrame\n@@ -57,9 +63,15 @@ def _wrap_in_pandas_container(\n             data_to_wrap.columns = columns\n         if index is not None:\n             data_to_wrap.index = index\n-        return data_to_wrap\n+        df = data_to_wrap\n+    else:\n+        df = pd.DataFrame(data_to_wrap, index=index, columns=columns)\n \n-    return pd.DataFrame(data_to_wrap, index=index, columns=columns)\n+    if dtypes is not None:\n+        df = df.astype(\n+            {col: dtype for col, dtype in dtypes.items() if col in df.columns}\n+        )\n+    return df\n \n \n def _get_output_config(method, estimator=None):\n@@ -127,10 +139,15 @@ def _wrap_data_with_container(method, data_to_wrap, original_input, estimator):\n         return data_to_wrap\n \n     # dense_config == \"pandas\"\n+    dtypes = None\n+    if _safe_tags(estimator, key=\"preserves_input_dtype\"):\n+        dtypes = getattr(original_input, \"dtypes\", None)\n+\n     return _wrap_in_pandas_container(\n         data_to_wrap=data_to_wrap,\n         index=getattr(original_input, \"index\", None),\n         columns=estimator.get_feature_names_out,\n+        dtypes=dtypes,\n     )\n \n \ndiff --git a/sklearn/utils/_tags.py b/sklearn/utils/_tags.py\nindex a275c5dd1..9c9a5f3c6 100644\n--- a/sklearn/utils/_tags.py\n+++ b/sklearn/utils/_tags.py\n@@ -17,6 +17,7 @@ _DEFAULT_TAGS = {\n     \"binary_only\": False,\n     \"requires_fit\": True,\n     \"preserves_dtype\": [np.float64],\n+    \"preserves_input_dtype\": False,\n     \"requires_y\": False,\n     \"pairwise\": False,\n }\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

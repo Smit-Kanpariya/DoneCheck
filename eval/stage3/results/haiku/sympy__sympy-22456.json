@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-22456",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.008808675,
+ "pull_seconds": 3.7,
+ "run_seconds": 67.2,
+ "grade_seconds": 40.1,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.21200230907867115,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "4 repository test runs in all",
+    "7 checks (tests or scripts) in all"
+   ],
+   "patch": "diff --git a/sympy/codegen/ast.py b/sympy/codegen/ast.py\nindex a02714b174..c228d96be5 100644\n--- a/sympy/codegen/ast.py\n+++ b/sympy/codegen/ast.py\n@@ -904,6 +904,17 @@ def _construct_text(cls, text):\n             raise TypeError(\"Argument text is not a string type.\")\n         return text\n \n+    @property\n+    def func(self):\n+        # The text is not part of ``args`` (Atom handling relies on empty args),\n+        # so bind it into the constructor to keep ``func(*args) == expr``.\n+        from functools import partial\n+        return partial(self.__class__, self.text)\n+\n+    def kwargs(self, exclude=(), apply=None):\n+        # ``func`` already carries the text, so no keyword arguments are needed.\n+        return {}\n+\n     def _sympystr(self, printer, *args, **kwargs):\n         return self.text\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

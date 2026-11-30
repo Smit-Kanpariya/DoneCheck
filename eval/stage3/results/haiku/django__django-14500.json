@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14500",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00247445,
+ "pull_seconds": 13.8,
+ "run_seconds": 20.1,
+ "grade_seconds": 49.0,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.13476420985753215,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/django/db/migrations/executor.py b/django/db/migrations/executor.py\nindex 57042a8690..0c78d2e767 100644\n--- a/django/db/migrations/executor.py\n+++ b/django/db/migrations/executor.py\n@@ -264,6 +264,8 @@ class MigrationExecutor:\n     def check_replacements(self):\n         \"\"\"\n         Mark replacement migrations applied if their replaced set all are.\n+        Mark replacement migrations unapplied if their replaced set are not\n+        all applied.\n \n         Do this unconditionally on every migrate, rather than just when\n         migrations are applied or unapplied, to correctly handle the case\n@@ -277,6 +279,8 @@ class MigrationExecutor:\n             all_applied = all(m in applied for m in migration.replaces)\n             if all_applied and key not in applied:\n                 self.recorder.record_applied(*key)\n+            elif not all_applied and key in applied:\n+                self.recorder.record_unapplied(*key)\n \n     def detect_soft_applied(self, project_state, migration):\n         \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

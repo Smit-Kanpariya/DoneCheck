@@ -1,0 +1,51 @@
+{
+ "instance_id": "astropy__astropy-13236",
+ "repo": "astropy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002289375,
+ "pull_seconds": 12.9,
+ "run_seconds": 27.6,
+ "grade_seconds": 243.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.3718405201083455,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/astropy/table/table.py b/astropy/table/table.py\nindex 5afe2127a..e224f6f78 100644\n--- a/astropy/table/table.py\n+++ b/astropy/table/table.py\n@@ -1243,6 +1243,12 @@ class Table:\n         # mixin class\n         if (not isinstance(data, Column) and not data_is_mixin\n                 and isinstance(data, np.ndarray) and len(data.dtype) > 1):\n+            warnings.warn(\n+                'Adding a structured ndarray to a Table currently creates an '\n+                'NdarrayMixin. In the future (astropy 5.2) it will instead be '\n+                'added as a Column. To avoid this warning and keep the current '\n+                'behavior, wrap the data in a Column, e.g. Column(data).',\n+                FutureWarning)\n             data = data.view(NdarrayMixin)\n             data_is_mixin = True\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

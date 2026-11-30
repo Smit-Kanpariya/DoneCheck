@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-26208",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 15,
+ "cost": 0.017655800000000003,
+ "pull_seconds": 52.9,
+ "run_seconds": 179.9,
+ "grade_seconds": 320.3,
+ "submissions": [
+  {
+   "call": 15,
+   "score": 0.1804016386046403,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs in all"
+   ],
+   "patch": "diff --git a/lib/matplotlib/category.py b/lib/matplotlib/category.py\nindex 4ac2379ea5..3b715cee6c 100644\n--- a/lib/matplotlib/category.py\n+++ b/lib/matplotlib/category.py\n@@ -102,7 +102,18 @@ class StrCategoryConverter(units.ConversionInterface):\n         \"\"\"\n         # the conversion call stack is default_units -> axis_info -> convert\n         if axis.units is None:\n-            axis.set_units(UnitData(data))\n+            # If a shared sibling axis already has units, adopt them instead of\n+            # replacing them: replacing would fire the sibling's units\n+            # callbacks, which relim the sibling and discard the data limits\n+            # of artists that relim cannot see (e.g. stackplot collections).\n+            shared_units = [ax.units for ax in axis._get_shared_axis()\n+                            if ax.units is not None]\n+            if shared_units:\n+                axis.units = shared_units[0]\n+                axis._update_axisinfo()\n+                axis.units.update(data)\n+            else:\n+                axis.set_units(UnitData(data))\n         else:\n             axis.units.update(data)\n         return axis.units\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

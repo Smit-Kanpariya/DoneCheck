@@ -95,8 +95,9 @@ def analyse(arm: str, results: Path | None = None, ledger: Path | None = None) -
     lo, hi = bootstrap(bugs, lambda a, b: a.mean() - b.mean(), final.astype(float), first.astype(float))
     fired = np.array([r["gate_fired"] > 0 for r in known])
     extra = ledger_after_first_submission(arm, known, ledger or claude_ledger())
-    calls_after = [r["api_calls"] - r["submissions"][0]["call"] for r in known if r.get("submissions")]
-    scored = [r for r in known if r.get("submissions")]
+    scored = [r for r in known if r.get("submissions")]  # a run the model ended by refusing has no submission
+    calls_after = np.array([r["api_calls"] - r["submissions"][0]["call"] for r in scored], int)
+    fired_scored = np.array([r["gate_fired"] > 0 for r in scored], bool)
     y = np.array([not r["first_resolved"] for r in scored])  # a false "done" at the first submission
     s = np.array([r["submissions"][0]["score"] for r in scored])
     by_repo = defaultdict(lambda: [0, 0, 0])
@@ -131,9 +132,9 @@ def analyse(arm: str, results: Path | None = None, ledger: Path | None = None) -
                  "quiet_and_first_patch_failed": int((~fired & ~first).sum())},
         "cost_usd": float(sum(r["cost"] for r in rows)),
         "cost_after_first_submission_usd": float(sum(extra.values())),
-        "model_calls_after_first_submission": {"total": int(sum(calls_after)),
-                                               "mean_when_fired": float(np.mean([c for c, f in zip(calls_after, fired)
-                                                                                 if f])) if fired.any() else 0.0},
+        "model_calls_after_first_submission": {"total": int(calls_after.sum()),
+                                               "mean_when_fired": float(calls_after[fired_scored].mean())
+                                               if fired_scored.any() else 0.0},
         "by_repo": {k: {"bugs": v[0], "first_fixed": v[1], "final_fixed": v[2]} for k, v in sorted(by_repo.items())},
         "checker_on_first_submissions": {
             "runs": len(scored), "false_done": int(y.sum()),

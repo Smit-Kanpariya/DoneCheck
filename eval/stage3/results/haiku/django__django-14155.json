@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-14155",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0027521200000000003,
+ "pull_seconds": 17.2,
+ "run_seconds": 21.0,
+ "grade_seconds": 46.3,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.13794191505370446,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 existing files changed",
+    "0 claims contradicted by the record"
+   ],
+   "patch": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 9b00e24509..377d50c8b3 100755\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -31,6 +31,12 @@ from .utils import get_callable\n \n class ResolverMatch:\n     def __init__(self, func, args, kwargs, url_name=None, app_names=None, namespaces=None, route=None, tried=None):\n+        # Unwrap functools.partial() objects so that the underlying function\n+        # and the arguments provided up front are visible (e.g. in __repr__).\n+        while isinstance(func, functools.partial):\n+            args = func.args + tuple(args)\n+            kwargs = {**func.keywords, **kwargs}\n+            func = func.func\n         self.func = func\n         self.args = args\n         self.kwargs = kwargs\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "pylint-dev__pylint-6386",
+ "repo": "pylint-dev",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.003588595,
+ "pull_seconds": 11.6,
+ "run_seconds": 34.1,
+ "grade_seconds": 39.8,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.504391187107051,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "no check passed after the last code edit",
+    "the last repository test run: none"
+   ],
+   "patch": "diff --git a/pylint/lint/base_options.py b/pylint/lint/base_options.py\nindex c793cc85..cbc4bab6 100644\n--- a/pylint/lint/base_options.py\n+++ b/pylint/lint/base_options.py\n@@ -539,7 +539,7 @@ def _make_run_options(self: Run) -> Options:\n             \"verbose\",\n             {\n                 \"action\": _DoNothingAction,\n-                \"kwargs\": {},\n+                \"kwargs\": {\"nargs\": 0},\n                 \"short\": \"v\",\n                 \"help\": \"In verbose mode, extra non-checker-related info \"\n                 \"will be displayed.\",\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

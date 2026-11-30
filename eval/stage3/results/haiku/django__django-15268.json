@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15268",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0058699,
+ "pull_seconds": 8.6,
+ "run_seconds": 42.6,
+ "grade_seconds": 46.7,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.30643370592029906,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last check after the last code edit: failed",
+    "3 repository test runs in all"
+   ],
+   "patch": "diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py\nindex c120f5d32d..7cf0745143 100644\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -528,6 +528,17 @@ class AlterTogetherOptionOperation(ModelOptionOperation):\n     def migration_name_fragment(self):\n         return 'alter_%s_%s' % (self.name_lower, self.option_name)\n \n+    def reduce(self, operation, app_label):\n+        if (\n+            isinstance(operation, AlterTogetherOptionOperation) and\n+            self.name_lower == operation.name_lower and\n+            type(self) is not type(operation)\n+        ):\n+            # Alterations of different options (e.g. unique_together and\n+            # index_together) are independent, so they can be optimized across.\n+            return True\n+        return super().reduce(operation, app_label)\n+\n \n class AlterUniqueTogether(AlterTogetherOptionOperation):\n     \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

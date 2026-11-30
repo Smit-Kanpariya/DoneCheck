@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-23476",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00468757,
+ "pull_seconds": 47.8,
+ "run_seconds": 36.4,
+ "grade_seconds": 67.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.14153822973272218,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py\nindex c55864243a..afcc281dbc 100755\n--- a/lib/matplotlib/figure.py\n+++ b/lib/matplotlib/figure.py\n@@ -3043,6 +3043,12 @@ class Figure(FigureBase):\n \n         self.__dict__ = state\n \n+        # The pickled dpi may have been scaled by the device pixel ratio of\n+        # the canvas it was saved from. Restore the original dpi so that the\n+        # new canvas can apply the ratio again without compounding it.\n+        if '_original_dpi' in state:\n+            self._set_dpi(state['_original_dpi'], forward=False)\n+\n         # re-initialise some of the unstored state information\n         FigureCanvasBase(self)  # Set self.canvas.\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

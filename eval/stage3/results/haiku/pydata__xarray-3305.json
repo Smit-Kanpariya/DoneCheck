@@ -1,0 +1,51 @@
+{
+ "instance_id": "pydata__xarray-3305",
+ "repo": "pydata",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.004282579999999999,
+ "pull_seconds": 48.0,
+ "run_seconds": 33.7,
+ "grade_seconds": 51.3,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.15224689598658547,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/xarray/core/dataset.py b/xarray/core/dataset.py\nindex d6f0da42..bda5d800 100644\n--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -4752,6 +4752,9 @@ class Dataset(Mapping, ImplementsDatasetReduce, DataWithCoords):\n \n         q = np.asarray(q, dtype=np.float64)\n \n+        if keep_attrs is None:\n+            keep_attrs = _get_keep_attrs(default=False)\n+\n         variables = OrderedDict()\n         for name, var in self.variables.items():\n             reduce_dims = [d for d in var.dims if d in dims]\n@@ -4768,7 +4771,10 @@ class Dataset(Mapping, ImplementsDatasetReduce, DataWithCoords):\n                             # the former is often more efficient\n                             reduce_dims = None\n                         variables[name] = var.quantile(\n-                            q, dim=reduce_dims, interpolation=interpolation\n+                            q,\n+                            dim=reduce_dims,\n+                            interpolation=interpolation,\n+                            keep_attrs=keep_attrs,\n                         )\n \n             else:\ndiff --git a/xarray/core/variable.py b/xarray/core/variable.py\nindex 2e9906ce..84cfb0f3 100644\n--- a/xarray/core/variable.py\n+++ b/xarray/core/variable.py\n@@ -1592,7 +1592,7 @@ class Variable(\n         \"\"\"\n         return self.broadcast_equals(other, equiv=duck_array_ops.array_notnull_equiv)\n \n-    def quantile(self, q, dim=None, interpolation=\"linear\"):\n+    def quantile(self, q, dim=None, interpolation=\"linear\", keep_attrs=None):\n         \"\"\"Compute the qth quantile of the data along the specified dimension.\n \n         Returns the qth quantiles(s) of the array elements.\n@@ -1616,6 +1616,11 @@ class Variable(\n                 * nearest: ``i`` or ``j``, whichever is nearest.\n                 * midpoint: ``(i + j) / 2``.\n \n+        keep_attrs : bool, optional\n+            If True, the variable's attributes (`attrs`) will be copied from\n+            the original object to the new one.  If False (default), the new\n+            object will be returned without attributes.\n+\n         Returns\n         -------\n         quantiles : Variable\n@@ -1637,6 +1642,10 @@ class Variable(\n                 \"prior to calling this method.\"\n             )\n \n+        if keep_attrs is None:\n+            keep_attrs = _get_keep_attrs(default=False)\n+        attrs = self._attrs if keep_attrs else None\n+\n         q = np.asarray(q, dtype=np.float64)\n \n         new_dims = list(self.dims)\n@@ -1658,7 +1667,7 @@ class Variable(\n         qs = np.nanpercentile(\n             self.data, q * 100.0, axis=axis, interpolation=interpolation\n         )\n-        return Variable(new_dims, qs)\n+        return Variable(new_dims, qs, attrs=attrs)\n \n     def rank(self, dim, pct=False):\n         \"\"\"Ranks the data.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

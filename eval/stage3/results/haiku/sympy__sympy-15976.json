@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-15976",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00472249,
+ "pull_seconds": 2.9,
+ "run_seconds": 32.8,
+ "grade_seconds": 38.6,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.25377024892532085,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "0 leftover scratch or backup files in the change",
+    "1 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/printing/mathml.py b/sympy/printing/mathml.py\nindex 3f8b8d49e..ca97d1167 100644\n--- a/sympy/printing/mathml.py\n+++ b/sympy/printing/mathml.py\n@@ -745,9 +745,6 @@ def _print_Sum(self, e):\n     def _print_Symbol(self, sym, style='plain'):\n         x = self.dom.createElement('mi')\n \n-        if style == 'bold':\n-            x.setAttribute('mathvariant', 'bold')\n-\n         def join(items):\n             if len(items) > 1:\n                 mrow = self.dom.createElement('mrow')\n@@ -779,26 +776,30 @@ def translate(s):\n \n         mname = self.dom.createElement('mi')\n         mname.appendChild(self.dom.createTextNode(name))\n+        if style == 'bold':\n+            mname.setAttribute('mathvariant', 'bold')\n         if len(supers) == 0:\n             if len(subs) == 0:\n+                if style == 'bold':\n+                    x.setAttribute('mathvariant', 'bold')\n                 x.appendChild(self.dom.createTextNode(name))\n             else:\n                 msub = self.dom.createElement('msub')\n                 msub.appendChild(mname)\n                 msub.appendChild(join(subs))\n-                x.appendChild(msub)\n+                x = msub\n         else:\n             if len(subs) == 0:\n                 msup = self.dom.createElement('msup')\n                 msup.appendChild(mname)\n                 msup.appendChild(join(supers))\n-                x.appendChild(msup)\n+                x = msup\n             else:\n                 msubsup = self.dom.createElement('msubsup')\n                 msubsup.appendChild(mname)\n                 msubsup.appendChild(join(subs))\n                 msubsup.appendChild(join(supers))\n-                x.appendChild(msubsup)\n+                x = msubsup\n         return x\n \n     def _print_MatrixSymbol(self, sym):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

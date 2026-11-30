@@ -1,0 +1,51 @@
+{
+ "instance_id": "astropy__astropy-14096",
+ "repo": "astropy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0025465300000000004,
+ "pull_seconds": 13.1,
+ "run_seconds": 25.6,
+ "grade_seconds": 250.7,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.15454295395076179,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 existing files changed",
+    "0 claims contradicted by the record"
+   ],
+   "patch": "diff --git a/astropy/coordinates/sky_coordinate.py b/astropy/coordinates/sky_coordinate.py\nindex ab475f7d0..5ceab1290 100644\n--- a/astropy/coordinates/sky_coordinate.py\n+++ b/astropy/coordinates/sky_coordinate.py\n@@ -894,6 +894,22 @@ class SkyCoord(ShapedLikeNDArray):\n             if frame_cls is not None and self.frame.is_transformable_to(frame_cls):\n                 return self.transform_to(attr)\n \n+        # If ``attr`` is a property, the AttributeError was raised from inside\n+        # the property getter, so ``__getattr__`` was only reached as a\n+        # fallback. Re-evaluate the property directly so the underlying error\n+        # (e.g. about a missing attribute used in the getter) is surfaced\n+        # rather than a misleading message about ``attr`` itself.\n+        if isinstance(getattr(self.__class__, attr, None), property):\n+            return object.__getattribute__(self, attr)\n+\n+        # If ``attr`` is a property, the AttributeError was raised from inside\n+        # the property getter, so ``__getattr__`` was only reached as a\n+        # fallback. Re-evaluate the property directly so the underlying error\n+        # (e.g. about a missing attribute used in the getter) is surfaced\n+        # rather than a misleading message about ``attr`` itself.\n+        if isinstance(getattr(self.__class__, attr, None), property):\n+            return object.__getattribute__(self, attr)\n+\n         # Fail\n         raise AttributeError(\n             f\"'{self.__class__.__name__}' object has no attribute '{attr}'\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

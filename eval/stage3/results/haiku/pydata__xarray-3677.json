@@ -1,0 +1,51 @@
+{
+ "instance_id": "pydata__xarray-3677",
+ "repo": "pydata",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0022464299999999998,
+ "pull_seconds": 36.9,
+ "run_seconds": 22.3,
+ "grade_seconds": 50.3,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.12911318770713495,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/xarray/core/dataset.py b/xarray/core/dataset.py\nindex ac0a923d..cac0b6e0 100644\n--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -3604,6 +3604,10 @@ class Dataset(Mapping, ImplementsDatasetReduce, DataWithCoords):\n             If any variables conflict (see ``compat``).\n         \"\"\"\n         _check_inplace(inplace)\n+        from .dataarray import DataArray\n+\n+        if isinstance(other, DataArray):\n+            other = other.to_dataset()\n         merge_result = dataset_merge_method(\n             self,\n             other,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

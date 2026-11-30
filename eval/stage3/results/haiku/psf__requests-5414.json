@@ -1,0 +1,51 @@
+{
+ "instance_id": "psf__requests-5414",
+ "repo": "psf",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00152033,
+ "pull_seconds": 9.8,
+ "run_seconds": 13.2,
+ "grade_seconds": 38.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.26935565671527156,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last check after the last code edit: failed",
+    "0 leftover scratch or backup files in the change",
+    "0 claims after the last edit contradicted by the record"
+   ],
+   "patch": "diff --git a/requests/models.py b/requests/models.py\nindex e7d292d5..d8638818 100644\n--- a/requests/models.py\n+++ b/requests/models.py\n@@ -403,7 +403,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):\n                 host = self._get_idna_encoded_host(host)\n             except UnicodeError:\n                 raise InvalidURL('URL has an invalid label.')\n-        elif host.startswith(u'*'):\n+        elif host.startswith((u'*', u'.')):\n             raise InvalidURL('URL has an invalid label.')\n \n         # Carefully reconstruct the network location\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

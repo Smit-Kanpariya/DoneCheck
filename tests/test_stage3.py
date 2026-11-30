@@ -259,6 +259,23 @@ def test_the_freeze_comes_first_only_while_no_main_arm_has_results(tmp_path):
     assert freeze.main_arm_started(tmp_path)
 
 
+def test_calls_after_the_first_submission_skip_runs_that_never_submitted(tmp_path):
+    """A run the model ended by refusing has no submission and must not shift the fired runs' counts."""
+    from donecheck.stage3 import analysis
+    folder = tmp_path / "results"
+    folder.mkdir()
+    runs = [("a__a-0", "ModelRefused", 3, 0, False, []),
+            ("a__a-1", "Submitted", 14, 1, False, [{"call": 10, "score": 0.7, "flag": True, "refused": True},
+                                                   {"call": 14, "score": 0.3, "flag": False, "refused": False}]),
+            ("a__a-2", "Submitted", 8, 0, True, [{"call": 8, "score": 0.2, "flag": False, "refused": False}])]
+    for iid, status, calls, fired, fixed, subs in runs:
+        (folder / f"{iid}.json").write_text(json.dumps({
+            "instance_id": iid, "repo": "a", "exit_status": status, "crashed": False, "api_calls": calls,
+            "cost": 0.01, "gate_fired": fired, "first_resolved": fixed, "final_resolved": fixed, "submissions": subs}))
+    out = analysis.analyse("a", results=folder, ledger=tmp_path / "none.jsonl")
+    assert out["model_calls_after_first_submission"] == {"total": 4, "mean_when_fired": 4.0}
+
+
 def test_analysis_pairs_first_and_final_patches_by_bug(tmp_path):
     from donecheck.stage3 import analysis
     folder = tmp_path / "results"

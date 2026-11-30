@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-24562",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002658915,
+ "pull_seconds": 3.9,
+ "run_seconds": 25.9,
+ "grade_seconds": 46.9,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.24429200132141235,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "0 claims backed by a passing check"
+   ],
+   "patch": "diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py\nindex 52f7ea45ad..95d0c0c941 100644\n--- a/sympy/core/numbers.py\n+++ b/sympy/core/numbers.py\n@@ -1625,6 +1625,9 @@ def __new__(cls, p, q=None, gcd=None):\n             q = 1\n             gcd = 1\n \n+        if not isinstance(q, SYMPY_INTS):\n+            q = Rational(q)\n+\n         if not isinstance(p, SYMPY_INTS):\n             p = Rational(p)\n             q *= p.q\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

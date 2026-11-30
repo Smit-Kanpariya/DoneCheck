@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13297",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0027362000000000003,
+ "pull_seconds": 4.1,
+ "run_seconds": 23.4,
+ "grade_seconds": 61.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3126287546246355,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/views/generic/base.py b/django/views/generic/base.py\nindex ea5baca08d..85e7aca8fc 100644\n--- a/django/views/generic/base.py\n+++ b/django/views/generic/base.py\n@@ -11,7 +11,6 @@ from django.template.response import TemplateResponse\n from django.urls import reverse\n from django.utils.decorators import classonlymethod\n from django.utils.deprecation import RemovedInDjango40Warning\n-from django.utils.functional import SimpleLazyObject\n \n logger = logging.getLogger('django.request')\n \n@@ -168,17 +167,13 @@ class TemplateView(TemplateResponseMixin, ContextMixin, View):\n def _wrap_url_kwargs_with_deprecation_warning(url_kwargs):\n     context_kwargs = {}\n     for key, value in url_kwargs.items():\n-        # Bind into function closure.\n-        @SimpleLazyObject\n-        def access_value(key=key, value=value):\n-            warnings.warn(\n-                'TemplateView passing URL kwargs to the context is '\n-                'deprecated. Reference %s in your template through '\n-                'view.kwargs instead.' % key,\n-                RemovedInDjango40Warning, stacklevel=2,\n-            )\n-            return value\n-        context_kwargs[key] = access_value\n+        warnings.warn(\n+            'TemplateView passing URL kwargs to the context is '\n+            'deprecated. Reference %s in your template through '\n+            'view.kwargs instead.' % key,\n+            RemovedInDjango40Warning, stacklevel=2,\n+        )\n+        context_kwargs[key] = value\n     return context_kwargs\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-12663",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.015539335,
+ "pull_seconds": 4.0,
+ "run_seconds": 109.4,
+ "grade_seconds": 59.8,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.17168957150316902,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "8 checks (tests or scripts) in all",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/django/db/models/lookups.py b/django/db/models/lookups.py\nindex d32c891284..aaac4f4a29 100644\n--- a/django/db/models/lookups.py\n+++ b/django/db/models/lookups.py\n@@ -71,7 +71,13 @@ class Lookup:\n         if hasattr(self.rhs, 'resolve_expression'):\n             return self.rhs\n         if self.prepare_rhs and hasattr(self.lhs.output_field, 'get_prep_value'):\n-            return self.lhs.output_field.get_prep_value(self.rhs)\n+            from django.db.models.base import Model\n+            rhs = self.rhs\n+            if isinstance(rhs, Model):\n+                # Model instances (including SimpleLazyObject wrappers) can't\n+                # be prepared by non-related fields; compare by primary key.\n+                rhs = rhs.pk\n+            return self.lhs.output_field.get_prep_value(rhs)\n         return self.rhs\n \n     def get_db_prep_lookup(self, value, connection):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

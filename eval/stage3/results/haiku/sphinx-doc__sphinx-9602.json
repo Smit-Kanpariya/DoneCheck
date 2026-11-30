@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9602",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.005585044999999999,
+ "pull_seconds": 2.8,
+ "run_seconds": 36.7,
+ "grade_seconds": 42.2,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.13416898021566043,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "2 claims backed by a passing check",
+    "0 leftover scratch or backup files in the change",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py\nindex 9875a9f4b..159c64cec 100644\n--- a/sphinx/domains/python.py\n+++ b/sphinx/domains/python.py\n@@ -147,7 +147,13 @@ def _parse_annotation(annotation: str, env: BuildEnvironment = None) -> List[Nod\n         elif isinstance(node, ast.Subscript):\n             result = unparse(node.value)\n             result.append(addnodes.desc_sig_punctuation('', '['))\n-            result.extend(unparse(node.slice))\n+            slice_nodes = unparse(node.slice)\n+            if result[0] in ('Literal', 'typing.Literal'):\n+                # values of Literal are not types; wrap them in literal nodes\n+                # so that they are not turned into py:class cross-references\n+                slice_nodes = [nodes.literal('', '', n) if isinstance(n, nodes.Text) else n\n+                               for n in slice_nodes]\n+            result.extend(slice_nodes)\n             result.append(addnodes.desc_sig_punctuation('', ']'))\n             return result\n         elif isinstance(node, ast.Tuple):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13877",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.00702294,
+ "pull_seconds": 12.6,
+ "run_seconds": 44.0,
+ "grade_seconds": 60.4,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.26525036439336247,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/sympy/matrices/matrices.py b/sympy/matrices/matrices.py\nindex 97cde62e2..7dae80f57 100644\n--- a/sympy/matrices/matrices.py\n+++ b/sympy/matrices/matrices.py\n@@ -177,7 +177,7 @@ def _eval_det_bareiss(self):\n         # XXX included as a workaround for issue #12362.  Should use `_find_reasonable_pivot` instead\n         def _find_pivot(l):\n             for pos,val in enumerate(l):\n-                if val:\n+                if val and cancel(val) != 0:\n                     return (pos, val, None, None)\n             return (None, None, None, None)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

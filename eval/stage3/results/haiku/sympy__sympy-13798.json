@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-13798",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.001753485,
+ "pull_seconds": 10.8,
+ "run_seconds": 17.2,
+ "grade_seconds": 43.4,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3299978487359108,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex ad4d7d961..d91f3b0a3 100644\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -156,11 +156,24 @@ def __init__(self, settings=None):\n             \"times\": r\" \\times \"\n         }\n \n-        self._settings['mul_symbol_latex'] = \\\n-            mul_symbol_table[self._settings['mul_symbol']]\n+        try:\n+            self._settings['mul_symbol_latex'] = \\\n+                mul_symbol_table[self._settings['mul_symbol']]\n+        except KeyError:\n+            self._settings['mul_symbol_latex'] = \\\n+                self._settings['mul_symbol']\n \n-        self._settings['mul_symbol_latex_numbers'] = \\\n-            mul_symbol_table[self._settings['mul_symbol'] or 'dot']\n+        try:\n+            self._settings['mul_symbol_latex_numbers'] = \\\n+                mul_symbol_table[self._settings['mul_symbol'] or 'dot']\n+        except KeyError:\n+            if (self._settings['mul_symbol'].strip() in\n+                    ['', ' ', '\\\\', '\\\\,', '\\\\:', '\\\\;', '\\\\quad']):\n+                self._settings['mul_symbol_latex_numbers'] = \\\n+                    mul_symbol_table['dot']\n+            else:\n+                self._settings['mul_symbol_latex_numbers'] = \\\n+                    self._settings['mul_symbol']\n \n         self._delim_dict = {'(': ')', '[': ']'}\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,76 @@
+{
+ "instance_id": "django__django-14034",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.0069403849999999994,
+ "pull_seconds": 4.0,
+ "run_seconds": 61.8,
+ "grade_seconds": 50.5,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.9903817459210359,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "no check passed after the last code edit",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 8,
+   "score": 0.94306839727498,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "0 leftover scratch or backup files in the change",
+    "0 existing files changed"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 10,
+   "score": 0.13153977652101603,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "3 repository test runs in all",
+    "the last check after the last code edit: passed"
+   ],
+   "patch": "diff --git a/django/forms/fields.py b/django/forms/fields.py\nindex 65d6a9ec82..9e90b9b738 100644\n--- a/django/forms/fields.py\n+++ b/django/forms/fields.py\n@@ -1025,7 +1025,7 @@ class MultiValueField(Field):\n             if not value or not [v for v in value if v not in self.empty_values]:\n                 if self.required:\n                     raise ValidationError(self.error_messages['required'], code='required')\n-                else:\n+                elif not value or not any(f.required for f in self.fields):\n                     return self.compress([])\n         else:\n             raise ValidationError(self.error_messages['invalid'], code='invalid')\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

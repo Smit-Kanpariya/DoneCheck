@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-11618",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00282701,
+ "pull_seconds": 2.8,
+ "run_seconds": 29.8,
+ "grade_seconds": 38.6,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.16591505903497705,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 existing files changed",
+    "2 repository test runs in all"
+   ],
+   "patch": "diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py\nindex 593048464..671387a7c 100644\n--- a/sympy/geometry/point.py\n+++ b/sympy/geometry/point.py\n@@ -266,8 +266,13 @@ def distance(self, p):\n         sqrt(x**2 + y**2)\n \n         \"\"\"\n-        return sqrt(sum([(a - b)**2 for a, b in zip(\n-            self.args, p.args if isinstance(p, Point) else p)]))\n+        if not isinstance(p, Point):\n+            p = Point(p)\n+        s, o = self.args, p.args\n+        n = max(len(s), len(o))\n+        s = s + (S.Zero,)*(n - len(s))\n+        o = o + (S.Zero,)*(n - len(o))\n+        return sqrt(sum([(a - b)**2 for a, b in zip(s, o)]))\n \n     def taxicab_distance(self, p):\n         \"\"\"The Taxicab Distance from self to point p.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

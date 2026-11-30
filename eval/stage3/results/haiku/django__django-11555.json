@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-11555",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00384422,
+ "pull_seconds": 3.9,
+ "run_seconds": 29.2,
+ "grade_seconds": 61.9,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.13375075270683895,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the last check after the last code edit: passed",
+    "0 claims after the last edit contradicted by the record"
+   ],
+   "patch": "diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex eaccc96d7d..c4e7bc8000 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -722,6 +722,11 @@ class SQLCompiler:\n \n             results = []\n             for item in opts.ordering:\n+                if hasattr(item, 'resolve_expression'):\n+                    if not isinstance(item, OrderBy):\n+                        item = item.asc()\n+                    results.append((item, False))\n+                    continue\n                 results.extend(self.find_ordering_name(item, opts, alias,\n                                                        order, already_seen))\n             return results\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

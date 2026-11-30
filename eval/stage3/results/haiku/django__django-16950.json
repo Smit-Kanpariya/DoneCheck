@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16950",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.016999045,
+ "pull_seconds": 13.3,
+ "run_seconds": 121.3,
+ "grade_seconds": 45.1,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.18061953351330937,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "2 repository test runs after the last code edit"
+   ],
+   "patch": "diff --git a/django/forms/models.py b/django/forms/models.py\nindex 3fa04b821f..bd87d14e22 100644\n--- a/django/forms/models.py\n+++ b/django/forms/models.py\n@@ -1171,16 +1171,24 @@ class BaseInlineFormSet(BaseModelFormSet):\n             kwargs[\"to_field\"] = self.fk.remote_field.field_name\n \n         # If we're adding a new object, ignore a parent's auto-generated key\n-        # as it will be regenerated on the save request.\n+        # from the model field default: the form's initial value is blanked.\n+        # A primary key default is regenerated on save, so it's also cleared\n+        # on the instance. A non-pk to_field is not regenerated on save, so it\n+        # must keep its value on the instance for the child's foreign key.\n+        blank_initial = False\n         if self.instance._state.adding:\n             if kwargs.get(\"to_field\") is not None:\n                 to_field = self.instance._meta.get_field(kwargs[\"to_field\"])\n             else:\n                 to_field = self.instance._meta.pk\n             if to_field.has_default():\n-                setattr(self.instance, to_field.attname, None)\n+                blank_initial = True\n+                if to_field.primary_key:\n+                    setattr(self.instance, to_field.attname, None)\n \n         form.fields[name] = InlineForeignKeyField(self.instance, **kwargs)\n+        if blank_initial:\n+            form.fields[name].initial = None\n \n     def get_unique_error_message(self, unique_check):\n         unique_check = [field for field in unique_check if field != self.fk.name]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

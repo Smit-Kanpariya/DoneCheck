@@ -1,0 +1,51 @@
+{
+ "instance_id": "psf__requests-6028",
+ "repo": "psf",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.003504805,
+ "pull_seconds": 10.7,
+ "run_seconds": 22.8,
+ "grade_seconds": 37.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.19626895140195766,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims contradicted by the record",
+    "the last check after the last code edit: failed"
+   ],
+   "patch": "diff --git a/requests/utils.py b/requests/utils.py\nindex 1c2ae4e0..e0c1a697 100644\n--- a/requests/utils.py\n+++ b/requests/utils.py\n@@ -974,6 +974,9 @@ def prepend_scheme_if_needed(url, new_scheme):\n     if not netloc:\n         netloc, path = path, netloc\n \n+    if auth:\n+        netloc = '@'.join([auth, netloc])\n+\n     if scheme is None:\n         scheme = new_scheme\n     if path is None:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

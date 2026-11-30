@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-12273",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.013943959999999998,
+ "pull_seconds": 13.3,
+ "run_seconds": 99.1,
+ "grade_seconds": 59.3,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.9732413366074847,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "the submitted change is empty",
+    "0 existing files changed",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": ""
+  },
+  {
+   "call": 14,
+   "score": 0.3158979803627762,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "11 checks (tests or scripts) in all",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/django/db/models/base.py b/django/db/models/base.py\nindex 844c01e95e..6e9207af11 100644\n--- a/django/db/models/base.py\n+++ b/django/db/models/base.py\n@@ -803,10 +803,15 @@ class Model(metaclass=ModelBase):\n         meta = cls._meta\n         inserted = False\n         for parent, field in meta.parents.items():\n-            # Make sure the link fields are synced between parent and self.\n-            if (field and getattr(self, parent._meta.pk.attname) is None and\n-                    getattr(self, field.attname) is not None):\n-                setattr(self, parent._meta.pk.attname, getattr(self, field.attname))\n+            if field and getattr(self, parent._meta.pk.attname) is None:\n+                if self._state.adding and getattr(self, field.attname) is not None:\n+                    # Make sure the link fields are synced between parent and self.\n+                    setattr(self, parent._meta.pk.attname, getattr(self, field.attname))\n+                else:\n+                    # The parent pk was reset on a saved instance: reset the link\n+                    # field too so that a new parent row is inserted instead of\n+                    # overwriting the existing one.\n+                    setattr(self, field.attname, None)\n             parent_inserted = self._save_parents(cls=parent, using=using, update_fields=update_fields)\n             updated = self._save_table(\n                 cls=parent, using=using, update_fields=update_fields,\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

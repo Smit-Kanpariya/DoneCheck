@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9461",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.012754805000000001,
+ "pull_seconds": 1808.5,
+ "run_seconds": 85.8,
+ "grade_seconds": 46.0,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.19372270407204603,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "the change touches 3 files",
+    "0 claims with no check after the edit"
+   ],
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 1cecb1f79..6a97c1f69 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -2663,6 +2663,16 @@ class PropertyDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter):  #\n                             ) -> bool:\n         return inspect.isproperty(member) and isinstance(parent, ClassDocumenter)\n \n+    def import_object(self, raiseerror: bool = False) -> bool:\n+        ret = super().import_object(raiseerror)\n+        if ret and self.parent is not None:\n+            # @classmethod @property (python 3.9+): attribute access evaluates the\n+            # property, so fetch the raw property from the class __dict__ instead.\n+            obj = safe_getattr(self.parent, '__dict__', {}).get(self.object_name)\n+            if inspect.isclassmethod_property(obj):\n+                self.object = obj.__func__\n+        return ret\n+\n     def document_members(self, all_members: bool = False) -> None:\n         pass\n \ndiff --git a/sphinx/ext/autodoc/importer.py b/sphinx/ext/autodoc/importer.py\nindex 1a8ea0973..0e8147063 100644\n--- a/sphinx/ext/autodoc/importer.py\n+++ b/sphinx/ext/autodoc/importer.py\n@@ -278,6 +278,12 @@ def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable\n             if ismock(value):\n                 value = undecorate(value)\n \n+            # @classmethod @property (python 3.9+): attribute access evaluates the\n+            # property, so take the raw property from the class __dict__ instead.\n+            raw = obj_dict.get(name) if name in obj_dict else None\n+            if isinstance(raw, classmethod) and isinstance(raw.__func__, property):\n+                value = raw.__func__\n+\n             unmangled = unmangle(subject, name)\n             if unmangled and unmangled not in members:\n                 if name in obj_dict:\ndiff --git a/sphinx/util/inspect.py b/sphinx/util/inspect.py\nindex 23dd9e930..8ca7819d9 100644\n--- a/sphinx/util/inspect.py\n+++ b/sphinx/util/inspect.py\n@@ -393,6 +393,11 @@ def isproperty(obj: Any) -> bool:\n     return isinstance(obj, property)\n \n \n+def isclassmethod_property(obj: Any) -> bool:\n+    \"\"\"Check if the object is a classmethod wrapping a property (python 3.9+).\"\"\"\n+    return isinstance(obj, classmethod) and isproperty(obj.__func__)\n+\n+\n def isgenericalias(obj: Any) -> bool:\n     \"\"\"Check if the object is GenericAlias.\"\"\"\n     if (hasattr(typing, '_GenericAlias') and  # only for py37+\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

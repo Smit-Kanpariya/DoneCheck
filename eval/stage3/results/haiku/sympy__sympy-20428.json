@@ -1,0 +1,51 @@
+{
+ "instance_id": "sympy__sympy-20428",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0031261649999999998,
+ "pull_seconds": 4.0,
+ "run_seconds": 27.6,
+ "grade_seconds": 67.7,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.35433533367944053,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/sympy/polys/densetools.py b/sympy/polys/densetools.py\nindex f057824642..6d517afc57 100644\n--- a/sympy/polys/densetools.py\n+++ b/sympy/polys/densetools.py\n@@ -1196,7 +1196,7 @@ def dup_clear_denoms(f, K0, K1=None, convert=False):\n         common = K1.lcm(common, K0.denom(c))\n \n     if not K1.is_one(common):\n-        f = dup_mul_ground(f, common, K0)\n+        f = dup_strip(dup_mul_ground(f, common, K0))\n \n     if not convert:\n         return common, f\n@@ -1250,7 +1250,7 @@ def dmp_clear_denoms(f, u, K0, K1=None, convert=False):\n     common = _rec_clear_denoms(f, u, K0, K1)\n \n     if not K1.is_one(common):\n-        f = dmp_mul_ground(f, common, u, K0)\n+        f = dmp_strip(dmp_mul_ground(f, common, u, K0), u)\n \n     if not convert:\n         return common, f\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

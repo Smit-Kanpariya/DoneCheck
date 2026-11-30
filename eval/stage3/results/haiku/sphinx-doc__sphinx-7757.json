@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-7757",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.00336113,
+ "pull_seconds": 2.7,
+ "run_seconds": 29.5,
+ "grade_seconds": 38.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.19346815315219384,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "0 claims backed by a passing check"
+   ],
+   "patch": "diff --git a/sphinx/util/inspect.py b/sphinx/util/inspect.py\nindex 15f0d66e2..0fdada5a1 100644\n--- a/sphinx/util/inspect.py\n+++ b/sphinx/util/inspect.py\n@@ -520,17 +520,20 @@ def signature_from_str(signature: str) -> inspect.Signature:\n     args = definition.args\n     params = []\n \n-    if hasattr(args, \"posonlyargs\"):\n-        for arg in args.posonlyargs:  # type: ignore\n-            annotation = ast_unparse(arg.annotation) or Parameter.empty\n-            params.append(Parameter(arg.arg, Parameter.POSITIONAL_ONLY,\n-                                    annotation=annotation))\n+    # ast.arguments.defaults applies to the trailing parameters of\n+    # posonlyargs + args combined, so align it over the full positional list.\n+    posonlyargs = getattr(args, \"posonlyargs\", [])  # type: ignore\n+    positionals = list(posonlyargs) + list(args.args)\n+    defaults = [None] * (len(positionals) - len(args.defaults)) + list(args.defaults)\n+\n+    for i, arg in enumerate(posonlyargs):  # type: ignore\n+        default = ast_unparse(defaults[i]) or Parameter.empty\n+        annotation = ast_unparse(arg.annotation) or Parameter.empty\n+        params.append(Parameter(arg.arg, Parameter.POSITIONAL_ONLY,\n+                                default=default, annotation=annotation))\n \n     for i, arg in enumerate(args.args):\n-        if len(args.args) - i <= len(args.defaults):\n-            default = ast_unparse(args.defaults[-len(args.args) + i])\n-        else:\n-            default = Parameter.empty\n+        default = ast_unparse(defaults[len(posonlyargs) + i]) or Parameter.empty\n \n         annotation = ast_unparse(arg.annotation) or Parameter.empty\n         params.append(Parameter(arg.arg, Parameter.POSITIONAL_OR_KEYWORD,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

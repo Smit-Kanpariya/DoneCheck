@@ -1,0 +1,51 @@
+{
+ "instance_id": "sphinx-doc__sphinx-10614",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 17,
+ "cost": 0.015202095,
+ "pull_seconds": 323.3,
+ "run_seconds": 109.1,
+ "grade_seconds": 47.4,
+ "submissions": [
+  {
+   "call": 17,
+   "score": 0.22322715380946873,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "6 code edits found",
+    "1 existing files changed"
+   ],
+   "patch": "diff --git a/sphinx/ext/inheritance_diagram.py b/sphinx/ext/inheritance_diagram.py\nindex 6e3985512..4ac5e567e 100644\n--- a/sphinx/ext/inheritance_diagram.py\n+++ b/sphinx/ext/inheritance_diagram.py\n@@ -32,6 +32,7 @@ from __future__ import annotations\n \n import builtins\n import hashlib\n+import posixpath\n import inspect\n import re\n from collections.abc import Iterable\n@@ -408,17 +409,27 @@ def html_visit_inheritance_diagram(self: HTML5Translator, node: inheritance_diag\n     # Create a mapping from fully-qualified class names to URLs.\n     graphviz_output_format = self.builder.env.config.graphviz_output_format.upper()\n     current_filename = self.builder.current_docname + self.builder.out_suffix\n+    current_dir = posixpath.dirname(current_filename)\n     urls = {}\n     pending_xrefs = cast(Iterable[addnodes.pending_xref], node)\n     for child in pending_xrefs:\n         if child.get('refuri') is not None:\n             if graphviz_output_format == 'SVG':\n-                urls[child['reftitle']] = \"../\" + child.get('refuri')\n+                refuri = child.get('refuri')\n+                if '://' in refuri:\n+                    # absolute (e.g. intersphinx) URL: use as-is\n+                    urls[child['reftitle']] = refuri\n+                else:\n+                    # refuri is relative to the current document; SVG links\n+                    # must be relative to the output root (they are rewritten\n+                    # relative to the image path by fix_svg_relative_paths).\n+                    urls[child['reftitle']] = posixpath.normpath(\n+                        posixpath.join(current_dir, refuri))\n             else:\n                 urls[child['reftitle']] = child.get('refuri')\n         elif child.get('refid') is not None:\n             if graphviz_output_format == 'SVG':\n-                urls[child['reftitle']] = '../' + current_filename + '#' + child.get('refid')\n+                urls[child['reftitle']] = current_filename + '#' + child.get('refid')\n             else:\n                 urls[child['reftitle']] = '#' + child.get('refid')\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

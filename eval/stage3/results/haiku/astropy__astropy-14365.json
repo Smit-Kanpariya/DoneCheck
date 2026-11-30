@@ -1,0 +1,51 @@
+{
+ "instance_id": "astropy__astropy-14365",
+ "repo": "astropy",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0032365199999999997,
+ "pull_seconds": 13.0,
+ "run_seconds": 28.6,
+ "grade_seconds": 185.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.20512651694283845,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "1 claims contradicted by the record",
+    "0 leftover scratch or backup files in the change",
+    "1 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py\nindex 83a4f004a..e01148ab1 100755\n--- a/astropy/io/ascii/qdp.py\n+++ b/astropy/io/ascii/qdp.py\n@@ -60,7 +60,7 @@ def _line_type(line, delimiter=None):\n     ValueError: Unrecognized QDP line...\n     \"\"\"\n     _decimal_re = r\"[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?\"\n-    _command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n+    _command_re = r\"(?i:READ [TS]ERR(\\s+[0-9]+)+)\"\n \n     sep = delimiter\n     if delimiter is None:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

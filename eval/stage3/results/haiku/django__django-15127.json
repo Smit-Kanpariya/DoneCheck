@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15127",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.002688025,
+ "pull_seconds": 4.0,
+ "run_seconds": 19.0,
+ "grade_seconds": 43.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3812441544759007,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "1 test files in the change"
+   ],
+   "patch": "diff --git a/django/test/signals.py b/django/test/signals.py\nindex 4d8c43e917..5dcb9fa567 100644\n--- a/django/test/signals.py\n+++ b/django/test/signals.py\n@@ -207,3 +207,11 @@ def user_model_swapped(**kwargs):\n \n             from django.contrib.auth import views\n             views.UserModel = UserModel\n+\n+\n+@receiver(setting_changed)\n+def update_message_tags(**kwargs):\n+    if kwargs['setting'] == 'MESSAGE_TAGS':\n+        from django.contrib.messages import utils\n+        from django.contrib.messages.storage import base\n+        base.LEVEL_TAGS = utils.get_level_tags()\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

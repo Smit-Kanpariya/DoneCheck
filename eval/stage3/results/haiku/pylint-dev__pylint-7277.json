@@ -1,0 +1,51 @@
+{
+ "instance_id": "pylint-dev__pylint-7277",
+ "repo": "pylint-dev",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0015808850000000002,
+ "pull_seconds": 10.6,
+ "run_seconds": 11.3,
+ "grade_seconds": 70.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.31119208015137106,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/pylint/__init__.py b/pylint/__init__.py\nindex 9f3dd74e..4c8cc363 100644\n--- a/pylint/__init__.py\n+++ b/pylint/__init__.py\n@@ -96,9 +96,13 @@ def modify_sys_path() -> None:\n       if pylint is installed in an editable configuration (as the last item).\n       https://github.com/PyCQA/pylint/issues/4161\n     \"\"\"\n+    cwd = os.getcwd()\n+    if sys.path[0] not in (\"\", \".\", cwd):\n+        # The first entry was not added by the interpreter for the working\n+        # directory (e.g. it was inserted by a caller), so leave sys.path alone.\n+        return\n     sys.path.pop(0)\n     env_pythonpath = os.environ.get(\"PYTHONPATH\", \"\")\n-    cwd = os.getcwd()\n     if env_pythonpath.startswith(\":\") and env_pythonpath not in (f\":{cwd}\", \":.\"):\n         sys.path.pop(0)\n     elif env_pythonpath.endswith(\":\") and env_pythonpath not in (f\"{cwd}:\", \".:\"):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

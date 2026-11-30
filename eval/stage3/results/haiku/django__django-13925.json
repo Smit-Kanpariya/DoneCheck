@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-13925",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0031011599999999995,
+ "pull_seconds": 4.4,
+ "run_seconds": 23.1,
+ "grade_seconds": 41.5,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.17378474062983734,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims backed by a passing check",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/django/db/models/base.py b/django/db/models/base.py\nindex 4038859cfa..60695699ae 100755\n--- a/django/db/models/base.py\n+++ b/django/db/models/base.py\n@@ -1298,7 +1298,13 @@ class Model(metaclass=ModelBase):\n     @classmethod\n     def _check_default_pk(cls):\n         if (\n+            not cls._meta.abstract and\n             cls._meta.pk.auto_created and\n+            # Inherited PKs are checked in parents models.\n+            not (\n+                isinstance(cls._meta.pk, OneToOneField) and\n+                cls._meta.pk.remote_field.parent_link\n+            ) and\n             not settings.is_overridden('DEFAULT_AUTO_FIELD') and\n             not cls._meta.app_config._is_default_auto_field_overridden\n         ):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

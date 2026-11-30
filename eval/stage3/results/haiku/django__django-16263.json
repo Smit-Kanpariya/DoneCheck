@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-16263",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.014960639999999999,
+ "pull_seconds": 4.2,
+ "run_seconds": 105.7,
+ "grade_seconds": 44.7,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.5684128485550476,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 claims in the notes"
+   ],
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 9735ce10c8..8a11d05eca 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -550,9 +550,65 @@ class Query(BaseExpression):\n         Perform a COUNT() query using the current filter constraints.\n         \"\"\"\n         obj = self.clone()\n+        obj.strip_unused_aggregate_annotations()\n         obj.add_annotation(Count(\"*\"), alias=\"__count\", is_summary=True)\n         return obj.get_aggregation(using, [\"__count\"])[\"__count\"]\n \n+    def strip_unused_aggregate_annotations(self):\n+        \"\"\"\n+        Remove aggregate annotations that are not referenced by any other part\n+        of the query. Such annotations don't change the number of rows returned\n+        by an unsliced, non-distinct query without values() grouping, so they\n+        can be dropped when only a count is needed.\n+        \"\"\"\n+        if (\n+            self.distinct\n+            or self.is_sliced\n+            or self.combinator\n+            or isinstance(self.group_by, tuple)\n+        ):\n+            return\n+        _, having, qualify = self.where.split_having_qualify()\n+        if having or qualify:\n+            return\n+        candidates = {\n+            alias: annotation\n+            for alias, annotation in self.annotations.items()\n+            if annotation.contains_aggregate\n+        }\n+        if not candidates:\n+            return\n+        candidate_aliases = {id(annotation): alias for alias, annotation in candidates.items()}\n+        referenced = set()\n+        for annotation in self.annotations.values():\n+            for expr in annotation.flatten():\n+                if expr is annotation:\n+                    continue\n+                if isinstance(expr, Ref):\n+                    referenced.add(expr.refs)\n+                elif id(expr) in candidate_aliases:\n+                    referenced.add(candidate_aliases[id(expr)])\n+        removed = False\n+        for alias in candidates:\n+            if alias in referenced:\n+                continue\n+            del self.annotations[alias]\n+            if self.annotation_select_mask is not None:\n+                self.annotation_select_mask.discard(alias)\n+            removed = True\n+        if not removed:\n+            return\n+        # Make sure the annotation_select won't use cached results.\n+        self.set_annotation_mask(self.annotation_select_mask)\n+        if self.group_by is True and not any(\n+            annotation.contains_aggregate for annotation in self.annotations.values()\n+        ):\n+            # The removed aggregates may have grouped rows that a multi-valued\n+            # join would otherwise duplicate, so keep one row per instance.\n+            self.group_by = (\n+                self.model._meta.pk.get_col(self.get_initial_alias()),\n+            )\n+\n     def has_filters(self):\n         return self.where\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

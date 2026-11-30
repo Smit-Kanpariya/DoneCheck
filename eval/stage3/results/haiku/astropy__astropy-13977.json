@@ -1,0 +1,51 @@
+{
+ "instance_id": "astropy__astropy-13977",
+ "repo": "astropy",
+ "fold": 4,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00715313,
+ "pull_seconds": 1662.6,
+ "run_seconds": 53.8,
+ "grade_seconds": 275.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.2786427284887575,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "0 claims in the notes",
+    "2 edits whose file could not be read off the command"
+   ],
+   "patch": "diff --git a/astropy/units/quantity.py b/astropy/units/quantity.py\nindex b98abfafb..c41d59516 100644\n--- a/astropy/units/quantity.py\n+++ b/astropy/units/quantity.py\n@@ -667,7 +667,16 @@ class Quantity(np.ndarray):\n         arrays = []\n         for input_, converter in zip(inputs, converters):\n             input_ = getattr(input_, \"value\", input_)\n-            arrays.append(converter(input_) if converter else input_)\n+            try:\n+                arrays.append(converter(input_) if converter else input_)\n+            except ValueError as exc:\n+                # Let unit errors propagate, but if the other input cannot be\n+                # converted to a scalar-compatible array (e.g., a duck type),\n+                # return NotImplemented so that Python can try the reflected\n+                # operation of that other operand.\n+                if isinstance(exc, UnitsError):\n+                    raise\n+                return NotImplemented\n \n         # Call our superclass's __array_ufunc__\n         result = super().__array_ufunc__(function, method, *arrays, **kwargs)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

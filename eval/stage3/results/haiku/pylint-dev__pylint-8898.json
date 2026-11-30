@@ -1,0 +1,51 @@
+{
+ "instance_id": "pylint-dev__pylint-8898",
+ "repo": "pylint-dev",
+ "fold": 0,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0032966849999999997,
+ "pull_seconds": 0.9,
+ "run_seconds": 25.6,
+ "grade_seconds": 45.4,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.3418657429023727,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "no check passed after the last code edit",
+    "the last check after the last code edit: failed",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/pylint/config/argument.py b/pylint/config/argument.py\nindex 30a5fd175..3ef0b542b 100644\n--- a/pylint/config/argument.py\n+++ b/pylint/config/argument.py\n@@ -111,10 +111,23 @@ def _regex_transformer(value: str) -> Pattern[str]:\n         raise argparse.ArgumentTypeError(msg) from e\n \n \n+_REGEXP_QUANTIFIER_RE = re.compile(r\"\\{\\d*,\\d*\\}\")\n+\"\"\"Matches a quantifier such as ``{1,3}`` whose comma must not split a regex.\"\"\"\n+_REGEXP_COMMA_PLACEHOLDER = \"\\x00\"\n+\n+\n def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:\n-    \"\"\"Transforms a comma separated list of regular expressions.\"\"\"\n+    \"\"\"Transforms a comma separated list of regular expressions.\n+\n+    Commas that are part of a quantifier (e.g. ``{1,3}``) are not treated as\n+    separators.\n+    \"\"\"\n     patterns: list[Pattern[str]] = []\n-    for pattern in _csv_transformer(value):\n+    protected = _REGEXP_QUANTIFIER_RE.sub(\n+        lambda match: match.group(0).replace(\",\", _REGEXP_COMMA_PLACEHOLDER), value\n+    )\n+    for pattern in _csv_transformer(protected):\n+        pattern = pattern.replace(_REGEXP_COMMA_PLACEHOLDER, \",\")\n         patterns.append(_regex_transformer(pattern))\n     return patterns\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

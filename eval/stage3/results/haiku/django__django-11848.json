@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-11848",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.00135291,
+ "pull_seconds": 4.2,
+ "run_seconds": 9.3,
+ "grade_seconds": 59.8,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.3138590123811313,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 claims in the notes",
+    "the last repository test run: none",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/django/utils/http.py b/django/utils/http.py\nindex 572cfb4347..77cc62c4bf 100755\n--- a/django/utils/http.py\n+++ b/django/utils/http.py\n@@ -176,10 +176,15 @@ def parse_http_date(date):\n     try:\n         year = int(m.group('year'))\n         if year < 100:\n-            if year < 70:\n-                year += 2000\n+            # RFC 7231 section 7.1.1.1: a two-digit year that appears to be\n+            # more than 50 years in the future represents the most recent\n+            # year in the past with the same last two digits.\n+            current_year = datetime.datetime.now(tz=datetime.timezone.utc).year\n+            current_century = current_year - (current_year % 100)\n+            if year - (current_year % 100) > 50:\n+                year += current_century - 100\n             else:\n-                year += 1900\n+                year += current_century\n         month = MONTHS.index(m.group('mon').lower()) + 1\n         day = int(m.group('day'))\n         hour = int(m.group('hour'))\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

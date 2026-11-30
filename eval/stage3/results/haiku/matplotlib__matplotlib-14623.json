@@ -1,0 +1,51 @@
+{
+ "instance_id": "matplotlib__matplotlib-14623",
+ "repo": "matplotlib",
+ "fold": 1,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.005481105,
+ "pull_seconds": 22.0,
+ "run_seconds": 47.1,
+ "grade_seconds": 117.7,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.34276997441918877,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "the last check after the last code edit: failed",
+    "1 claims contradicted by the record",
+    "0 leftover scratch or backup files in the change"
+   ],
+   "patch": "diff --git a/lib/matplotlib/ticker.py b/lib/matplotlib/ticker.py\nindex 209a3f92c..3cb5db1d8 100644\n--- a/lib/matplotlib/ticker.py\n+++ b/lib/matplotlib/ticker.py\n@@ -2379,8 +2379,10 @@ class LogLocator(Locator):\n         if not np.isfinite(vmin) or not np.isfinite(vmax):\n             return 1, 10  # initial range, no data plotted yet\n \n+        swapped = False\n         if vmin > vmax:\n             vmin, vmax = vmax, vmin\n+            swapped = True\n         if vmax <= 0:\n             cbook._warn_external(\n                 \"Data has no positive values, and therefore cannot be \"\n@@ -2395,6 +2397,8 @@ class LogLocator(Locator):\n         if vmin == vmax:\n             vmin = _decade_less(vmin, self._base)\n             vmax = _decade_greater(vmax, self._base)\n+        if swapped:\n+            return vmax, vmin\n         return vmin, vmax\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

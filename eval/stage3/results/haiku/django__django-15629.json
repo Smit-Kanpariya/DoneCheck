@@ -1,0 +1,51 @@
+{
+ "instance_id": "django__django-15629",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0039511649999999995,
+ "pull_seconds": 3.9,
+ "run_seconds": 34.7,
+ "grade_seconds": 47.4,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.15673374788645342,
+   "flag": false,
+   "refused": false,
+   "reasons": [
+    "0 leftover scratch or backup files in the change",
+    "1 claims backed by a passing check",
+    "1 checks after the last code edit"
+   ],
+   "patch": "diff --git a/django/db/backends/base/schema.py b/django/db/backends/base/schema.py\nindex 696bfd7742..653022f0a4 100644\n--- a/django/db/backends/base/schema.py\n+++ b/django/db/backends/base/schema.py\n@@ -1038,9 +1038,22 @@ class BaseDatabaseSchemaEditor:\n         for old_rel, new_rel in rels_to_update:\n             rel_db_params = new_rel.field.db_parameters(connection=self.connection)\n             rel_type = rel_db_params[\"type\"]\n-            fragment, other_actions = self._alter_column_type_sql(\n-                new_rel.related_model, old_rel.field, new_rel.field, rel_type\n-            )\n+            rel_collation = rel_db_params.get(\"collation\")\n+            old_rel_db_params = old_rel.field.db_parameters(connection=self.connection)\n+            old_rel_collation = old_rel_db_params.get(\"collation\")\n+            if old_rel_collation != rel_collation:\n+                # Collation change handles also a type change.\n+                fragment = self._alter_column_collation_sql(\n+                    new_rel.related_model,\n+                    new_rel.field,\n+                    rel_type,\n+                    rel_collation,\n+                )\n+                other_actions = []\n+            else:\n+                fragment, other_actions = self._alter_column_type_sql(\n+                    new_rel.related_model, old_rel.field, new_rel.field, rel_type\n+                )\n             self.execute(\n                 self.sql_alter_column\n                 % {\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}
