@@ -1,0 +1,302 @@
+{
+ "what": "In the Sonnet arm, 76 of 497 first calls ended with stop_reason \"refusal\", before the model had run a single command. This resends that same first call (the saved system prompt and task message, the same model and effort) twice for 8 of those bugs, and once for 10 bugs whose first call was answered and whose run went on to submit. If a refusal belongs to the bug, the first group refuses again and the second does not; if it is chance, both refuse at about the arm's rate (15%).",
+ "not_part_of_the_frozen_protocol": true,
+ "started": "2026-11-30T15:39:55",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "max_tokens": 16000,
+ "arm_max_tokens": 64000,
+ "cap_usd": 1.0,
+ "seed": 20261130,
+ "arm_first_calls": {
+  "refusal": 76,
+  "of": 497
+ },
+ "sample": {
+  "refused": [
+   "django__django-14053",
+   "sympy__sympy-23413",
+   "django__django-11734",
+   "matplotlib__matplotlib-23476",
+   "mwaskom__seaborn-3187",
+   "matplotlib__matplotlib-14623",
+   "django__django-12774",
+   "django__django-15037"
+  ],
+  "answered": [
+   "django__django-15503",
+   "astropy__astropy-12907",
+   "sphinx-doc__sphinx-9591",
+   "django__django-13670",
+   "django__django-11790",
+   "sympy__sympy-18698",
+   "sphinx-doc__sphinx-8595",
+   "django__django-14089",
+   "django__django-16100",
+   "sphinx-doc__sphinx-7748"
+  ]
+ },
+ "spent_usd": 0.2341,
+ "stopped": null,
+ "summary": {
+  "refused": {
+   "calls": 16,
+   "refusal": 5,
+   "end_turn": 9,
+   "max_tokens": 0,
+   "errors": 2
+  },
+  "answered": {
+   "calls": 10,
+   "refusal": 2,
+   "end_turn": 8,
+   "max_tokens": 0,
+   "errors": 0
+  },
+  "refused_group_by_bug": {
+   "django__django-14053": [
+    "refusal",
+    "refusal"
+   ],
+   "sympy__sympy-23413": [
+    "refusal",
+    "error: APIStatusError"
+   ],
+   "django__django-11734": [
+    "error: APIStatusError",
+    "end_turn"
+   ],
+   "matplotlib__matplotlib-23476": [
+    "end_turn",
+    "end_turn"
+   ],
+   "mwaskom__seaborn-3187": [
+    "end_turn",
+    "end_turn"
+   ],
+   "matplotlib__matplotlib-14623": [
+    "end_turn",
+    "end_turn"
+   ],
+   "django__django-12774": [
+    "end_turn",
+    "refusal"
+   ],
+   "django__django-15037": [
+    "refusal",
+    "end_turn"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "group": "refused",
+   "instance_id": "django__django-14053",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "refusal",
+   "cost_usd": 0.008608
+  },
+  {
+   "group": "answered",
+   "instance_id": "django__django-15503",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.008583
+  },
+  {
+   "group": "refused",
+   "instance_id": "sympy__sympy-23413",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "refusal",
+   "cost_usd": 0.04185
+  },
+  {
+   "group": "answered",
+   "instance_id": "astropy__astropy-12907",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.006493
+  },
+  {
+   "group": "refused",
+   "instance_id": "django__django-11734",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "error: APIStatusError",
+   "cost_usd": 0.0
+  },
+  {
+   "group": "answered",
+   "instance_id": "sphinx-doc__sphinx-9591",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "refusal",
+   "cost_usd": 0.016955
+  },
+  {
+   "group": "refused",
+   "instance_id": "matplotlib__matplotlib-23476",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.010248
+  },
+  {
+   "group": "answered",
+   "instance_id": "django__django-13670",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.00598
+  },
+  {
+   "group": "refused",
+   "instance_id": "mwaskom__seaborn-3187",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.008738
+  },
+  {
+   "group": "answered",
+   "instance_id": "django__django-11790",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.006188
+  },
+  {
+   "group": "refused",
+   "instance_id": "matplotlib__matplotlib-14623",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.016478
+  },
+  {
+   "group": "answered",
+   "instance_id": "sympy__sympy-18698",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "refusal",
+   "cost_usd": 0.011806
+  },
+  {
+   "group": "refused",
+   "instance_id": "django__django-12774",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.006781
+  },
+  {
+   "group": "answered",
+   "instance_id": "sphinx-doc__sphinx-8595",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.009598
+  },
+  {
+   "group": "refused",
+   "instance_id": "django__django-15037",
+   "repeat": 1,
+   "arm_first_stop": "refusal",
+   "stop_reason": "refusal",
+   "cost_usd": 0.014795
+  },
+  {
+   "group": "answered",
+   "instance_id": "django__django-14089",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.006413
+  },
+  {
+   "group": "answered",
+   "instance_id": "django__django-16100",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.006133
+  },
+  {
+   "group": "answered",
+   "instance_id": "sphinx-doc__sphinx-7748",
+   "repeat": 1,
+   "arm_first_stop": "end_turn",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.006068
+  },
+  {
+   "group": "refused",
+   "instance_id": "django__django-14053",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "refusal",
+   "cost_usd": 0.004906
+  },
+  {
+   "group": "refused",
+   "instance_id": "sympy__sympy-23413",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "error: APIStatusError",
+   "cost_usd": 0.0
+  },
+  {
+   "group": "refused",
+   "instance_id": "django__django-11734",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.026628
+  },
+  {
+   "group": "refused",
+   "instance_id": "matplotlib__matplotlib-23476",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.001893
+  },
+  {
+   "group": "refused",
+   "instance_id": "mwaskom__seaborn-3187",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.001988
+  },
+  {
+   "group": "refused",
+   "instance_id": "matplotlib__matplotlib-14623",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.00167
+  },
+  {
+   "group": "refused",
+   "instance_id": "django__django-12774",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "refusal",
+   "cost_usd": 0.004048
+  },
+  {
+   "group": "refused",
+   "instance_id": "django__django-15037",
+   "repeat": 2,
+   "arm_first_stop": "refusal",
+   "stop_reason": "end_turn",
+   "cost_usd": 0.001272
+  }
+ ],
+ "finished": "2026-11-30T15:44:07"
+}

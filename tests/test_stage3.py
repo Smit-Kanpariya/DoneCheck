@@ -259,6 +259,32 @@ def test_the_freeze_comes_first_only_while_no_main_arm_has_results(tmp_path):
     assert freeze.main_arm_started(tmp_path)
 
 
+def test_the_refusal_check_resends_the_first_call_and_stops_before_its_cap(tmp_path):
+    from donecheck.stage3 import refusal_check as rc
+    arm_ledger, results, trajs = tmp_path / "ledger.jsonl", tmp_path / "results", tmp_path / "trajs"
+    results.mkdir()
+    trajs.mkdir()
+    for n in range(30):
+        iid, refused = f"r__r-{n}", n < 15
+        with arm_ledger.open("a") as fh:
+            fh.write(json.dumps({"arm": "sonnet", "instance_id": iid, "call": 1,
+                                 "stop_reason": "refusal" if refused else "end_turn"}) + "\n")
+        (results / f"{iid}.json").write_text(json.dumps({"instance_id": iid,
+                                                         "exit_status": "ModelRefused" if refused else "Submitted"}))
+        (trajs / f"{iid}.traj.json").write_text(json.dumps({"messages": conversation() + [{"role": "user"}]}))
+    client = FakeClient([reply("", stop="refusal", usage=(4, 2400, 0, 1200)) for _ in range(30)])
+    out = rc.run(client, cap=0.30, out=tmp_path / "out.json", ledger=tmp_path / "check.jsonl",
+                 arm_ledger=arm_ledger, results=results, trajs=trajs)
+    # each call costs $0.018 and could cost $0.16, so the ninth is never sent
+    assert len(out["calls"]) == 8 and out["stopped"] and out["spent_usd"] <= 0.30
+    assert [c["group"] for c in out["calls"]] == ["refused", "answered"] * 4
+    assert out["summary"]["refused"] == {"calls": 4, "refusal": 4, "end_turn": 0, "max_tokens": 0, "errors": 0}
+    req = client.requests[0]
+    assert (req["model"], req["max_tokens"], req["output_config"]) == ("claude-sonnet-5-5", 16_000, {"effort": "medium"})
+    assert req["system"] == conversation()[0]["content"] and req["messages"] == [conversation()[1]]
+    assert json.loads((tmp_path / "out.json").read_text())["calls"] == out["calls"]
+
+
 def test_calls_after_the_first_submission_skip_runs_that_never_submitted(tmp_path):
     """A run the model ended by refusing has no submission and must not shift the fired runs' counts."""
     from donecheck.stage3 import analysis
