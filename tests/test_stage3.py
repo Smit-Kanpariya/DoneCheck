@@ -238,3 +238,25 @@ def test_analysis_pairs_first_and_final_patches_by_bug(tmp_path):
                            "fired_and_first_patch_passed": 1, "quiet_and_first_patch_failed": 0}
     assert out["cost_after_first_submission_usd"] == pytest.approx(0.02)
     assert out["checker_on_first_submissions"]["auroc"] == pytest.approx(5 / 6)
+
+
+def test_the_third_test_model_sees_only_the_run_up_to_its_first_submission(tmp_path):
+    from donecheck.stage2 import third
+    diff = "diff --git a/src/x.py b/src/x.py\n--- a/src/x.py\n+++ b/src/x.py\n@@ -1 +1 @@\n-a\n+b\n"
+    outputs = [say(SUBMIT), say("sed -i 's/a/b/' src/x.py"), say("pytest tests/test_x.py"), say(SUBMIT)]
+    agent = gated(outputs, ["", diff])  # an empty first submission is refused; the second is accepted
+    agent.run("The widget breaks.")
+    assert [s["refused"] for s in agent.submissions] == [True, False]
+    results, trajs = tmp_path / "results", tmp_path / "trajs"
+    results.mkdir()
+    trajs.mkdir()
+    (trajs / "django__django-1.traj.json").write_text(json.dumps({"messages": agent.messages}))
+    (results / "django__django-1.json").write_text(json.dumps({
+        "instance_id": "django__django-1", "first_resolved": False, "submissions": agent.submissions}))
+    (results / "django__django-2.json").write_text(json.dumps({"instance_id": "django__django-2", "submissions": []}))
+    rows, left_out = third.runs({"django__django-1", "django__django-2"}, results, trajs)
+    assert left_out == {"no_submission": 1, "first_patch_not_graded": 0} and len(rows) == 1
+    run = rows[0]["run"]
+    assert [s.outcome for s in run.steps] == ["submitted"] and run.submission == ""
+    assert not any("pytest" in (s.command or "") or "sed" in (s.command or "") for s in run.steps)
+    assert rows[0]["false_done"] and rows[0]["facts"]["submission_empty"]

@@ -217,6 +217,12 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
                 grades[which] = grading.grade(instance, patch, f"stage3-{arm}-{which}")
                 if grades[which]["resolved"] is not None:
                     break
+        # The official fix on the same image: when even it fails here (a test that needs a live web
+        # service, say), the bug cannot count as fixed for either patch, and the report says so.
+        for _ in range(GRADE_ATTEMPTS):
+            grades["gold"] = grading.grade(instance, instance["patch"], f"stage3-{arm}-gold")
+            if grades["gold"]["resolved"] is not None:
+                break
         return {"instance_id": iid, "repo": repo(iid), "fold": fold, "arm": arm, "model": cfg["model"],
                 "effort": cfg["effort"], "exit_status": exit_status, "crashed": crashed,
                 "api_calls": model.n_calls, "cost": model.cost, "pull_seconds": round(pull_s, 1),
@@ -224,6 +230,7 @@ def run_bug(arm: str, cfg: dict, instance: dict, checker: dict, fold: int, gov: 
                 "submissions": [{k: v for k, v in s.items()} for s in subs],
                 "gate_fired": sum(s["refused"] for s in subs),
                 "first_resolved": grades["first"]["resolved"], "final_resolved": grades["final"]["resolved"],
+                "gold_resolved": grades["gold"]["resolved"],
                 "grades": grades, "same_patch": first == final}
     finally:
         images.done(image)

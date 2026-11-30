@@ -23,13 +23,21 @@ STAGE2_PROTOCOL = Path("eval/stage2/protocol.json")
 MAIN_RESULT = ("the share of the 500 bugs fixed by the final patch minus the share fixed by the first patch, "
                "with a 95% interval from a paired bootstrap by bug (2,000 resamples, seed 20261117); the gate "
                "helped if the interval is above 0")
+# Gold-check bugs whose official fix fails here for a reason outside the harness. Smit reviews this list
+# with the freeze; any other failure blocks it.
+GOLD_EXCEPTIONS = {
+    "psf__requests-863": "a 2012 bug whose tests call the live httpbin.org service: its 4 FAIL_TO_PASS tests "
+                         "passed with the gold patch, and 4 PASS_TO_PASS tests failed on that service's replies "
+                         "(HTTP 429 and headers it no longer sends), with and without the fix",
+}
 ALSO_REPORTED = ["how often the gate fired, and how often a fired gate was right (the first patch failed)",
                  "fixes gained and fixes lost between the first and the final patch",
                  "extra steps and dollars per run",
                  "results by repository",
                  "DoneCheck's AUROC on Haiku 5.5's first submissions (a new model, on bugs its checker never "
                  "trained on)",
-                 "bugs not run (cut short by the deadline, a cap or a stop) as N of 500, never as failures"]
+                 "bugs not run (cut short by the deadline, a cap or a stop) as N of 500, never as failures",
+                 "the main result again on the bugs whose official fix passes on this Mac (graded after each run)"]
 SONNET_LINE = ("The Sonnet 5.5 arm runs under this same freeze, on the same bug order, with one change: model "
                "claude-sonnet-5-5 at medium effort, run cap $1.50, arm cap $75, and no new start after "
                "Wednesday 2 December 12:00.")
@@ -83,8 +91,10 @@ def freeze() -> dict:
     if any((runner.OUT / "results" / arm).glob("*.json") for arm in ("haiku", "sonnet")):
         raise SystemExit("a main arm has results, so the freeze can no longer come first")
     gold = json.loads((runner.OUT / "gold_check.json").read_text()) if (runner.OUT / "gold_check.json").exists() else {}
-    if gold.get("passed") is not True:
-        raise SystemExit("the gold check has not passed")
+    bugs = gold.get("bugs", [])
+    unexplained = [b["instance_id"] for b in bugs if b["gold_resolved"] is not True and b["instance_id"] not in GOLD_EXCEPTIONS]
+    if len(bugs) != 12 or unexplained or any(b["unpatched_resolved"] is not False for b in bugs):
+        raise SystemExit(f"the gold check has not passed: {unexplained or 'incomplete, or unpatched code passed'}")
     if not STAGE2_PROTOCOL.exists():
         raise SystemExit("Stage 2's protocol must name the third test model before any main-arm run")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
@@ -92,6 +102,10 @@ def freeze() -> dict:
     order = runner.seeded_order([x["instance_id"] for x in verified])
     out = {"frozen_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "commit": commit, "settings": settings(),
            "first_bugs_in_order": order[:10], "gold_check_sha256": sha256(runner.OUT / "gold_check.json"),
+           "gold_check": {"bugs": len(bugs), "gold_passed": sum(b["gold_resolved"] is True for b in bugs),
+                          "unpatched_failed": sum(b["unpatched_resolved"] is False for b in bugs),
+                          "exceptions": {i: GOLD_EXCEPTIONS[i] for i in GOLD_EXCEPTIONS
+                                         if any(b["instance_id"] == i for b in bugs)}},
            "pilot": pilot_summary(), "stage2_protocol_sha256": sha256(STAGE2_PROTOCOL),
            "main_result": MAIN_RESULT, "also_reported": ALSO_REPORTED, "sonnet_arm": SONNET_LINE}
     FREEZE.write_text(json.dumps(out, indent=1) + "\n")

@@ -57,8 +57,19 @@ def analyse(arm: str, results: Path | None = None, ledger: Path | None = None) -
         by_repo[r["repo"]][0] += 1
         by_repo[r["repo"]][1] += bool(r["first_resolved"])
         by_repo[r["repo"]][2] += bool(r["final_resolved"])
+    gold_ok = np.array([r.get("gold_resolved") is True for r in known])
+    if gold_ok.any():
+        glo, ghi = bootstrap(bugs[gold_ok], lambda a, b: a.mean() - b.mean(), final[gold_ok].astype(float),
+                             first[gold_ok].astype(float))
+        on_gold = {"bugs": int(gold_ok.sum()), "first_share": float(first[gold_ok].mean()),
+                   "final_share": float(final[gold_ok].mean()),
+                   "difference": float(final[gold_ok].mean() - first[gold_ok].mean()), "difference_95": [glo, ghi]}
+    else:
+        on_gold = None
     out = {
         "arm": arm, "bugs_run": len(rows), "of": BUGS, "graded": len(known),
+        "gold_patch_fails_here": [r["instance_id"] for r in known if r.get("gold_resolved") is False],
+        "on_bugs_whose_gold_patch_passes_here": on_gold,
         "grading_failed": [r["instance_id"] for r in rows if r not in known],
         "crashed": sum(bool(r.get("crashed")) for r in rows),
         "exit_status": {k: sum(r.get("exit_status") == k for r in rows) for k in sorted({r.get("exit_status") for r in rows})},
