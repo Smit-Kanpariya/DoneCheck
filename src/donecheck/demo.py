@@ -85,19 +85,26 @@ def judge_sentence(path: Path = Path("eval/results/judges_final.json")) -> str:
             f"in advance on building data the same way: " + "; ".join(parts) + ".")
 
 
-def frontier_sentence(path: Path = Path("eval/results/judges_opus_final.json")) -> str:
+def frontier_sentence(path: Path = Path("eval/results/judges_opus_final.json"),
+                      upstream: Path = Path("eval/results/judges_opus_upstream.json")) -> str:
     """The frontier judge on GLM-4.5, each prompt read at its threshold fixed on building data."""
     if not path.exists():
         return ""
     j = json.loads(path.read_text())
     td, nt = j["task_diff"], j["notes"]
     name = NAMES.get(j["judge_freeze"]["judge_model"], j["judge_freeze"]["judge_model"])
+    memory = "The real fixes to these bugs are public, so it may partly remember them."
+    u = json.loads(upstream.read_text())["answers"].get("task_diff, final") if upstream.exists() else None
+    if u:
+        memory = (f"The real fixes to these bugs are public, and it partly remembered them: reading the report and the "
+                  f"change, it named “the upstream fix” in {u['naming_the_upstream_fix']} of its {u['answers']} reasons, "
+                  f"though its prompt never mentions one.")
     return (f"A frontier judge, {html.escape(name)} through the API with the same prompts and thresholds fixed the same "
             f"way, did far better. Reading the bug report and the change, it caught "
             f"{pct(td['judge']['fixed_threshold']['catch'])} with {pct(td['judge']['fixed_threshold']['false_alarm'])} false "
             f"alarms (AUROC {td['judge']['auroc']:.3f}, about ${td['cost_usd_per_run']:.3f} per run); reading only the notes, "
             f"it caught {pct(nt['judge']['fixed_threshold']['catch'])} with {pct(nt['judge']['fixed_threshold']['false_alarm'])} "
-            f"(AUROC {nt['judge']['auroc']:.3f}). The real fixes to these bugs are public, so it may partly remember them.")
+            f"(AUROC {nt['judge']['auroc']:.3f}). {memory}")
 
 
 def first_patch_kind(row: dict) -> str:
@@ -182,6 +189,29 @@ def stage3_card(label: str, row: dict, thresholds: dict[int, float], notes: dict
             f"<ol>{steps}</ol>{quotes}</article>")
 
 
+def judge_arm_paragraph(root: Path, first: dict) -> str:
+    """The third Stage 3 arm: Haiku again, with the Opus 5.5 judge as the gate. Empty when its results are absent."""
+    path, reasons_path = root / "results_haiku-judge.json", root / "judge_reasons.json"
+    if not path.exists() or "haiku-judge" not in first["arms"]:
+        return ""
+    j = json.loads(path.read_text())
+    lo, hi = j["main"]["difference_95"]
+    versus = j["against_the_haiku_arm"]["final"]
+    named = ""
+    if reasons_path.exists():
+        r = json.loads(reasons_path.read_text())["arms"]["haiku-judge"]
+        named = (f" The judge named “the upstream fix” in {r['naming_the_upstream_fix']} of its {r['answers']} reasons, "
+                 f"though its prompt never mentions one, so it was partly recalling the public fixes.")
+    return (f"<p>A third arm ran Haiku again with Claude Opus 5.5, reading the bug report and the change, as the gate in "
+            f"place of the checker. Its final patches fixed {j['fixes_gained']} more bugs than its first and lost "
+            f"{j['fixes_lost']} ({pct(j['first_share'])} to {pct(j['final_share'])}, a gain of "
+            f"{100 * j['main']['difference']:.1f} points with a 95% interval of {100 * lo:.1f} to {100 * hi:.1f}), and "
+            f"{first['arms']['haiku-judge']['kinds']['applied, failed']['fixes_gained']} of those began with a patch that "
+            f"applied and failed.{named} It still ended at {pct(versus['haiku-judge_share'])}, no higher than the first "
+            f"Haiku arm's {pct(versus['haiku_share'])}, because the same agent's first patches fixed fewer bugs in this "
+            f"run.</p>")
+
+
 def stage3_section(root: Path = STAGE3, runs: Path | None = None) -> str:
     """Stage 3's main result, where Sonnet's added fixes came from, and the two picked runs. Empty when
     the Stage 3 results are absent."""
@@ -217,6 +247,7 @@ def stage3_section(root: Path = STAGE3, runs: Path | None = None) -> str:
             f"{kinds['applied, failed']['fixes_gained']} of them ended fixed. On the {applied['sonnet']['runs']} Sonnet runs "
             f"whose first patch applied, the share fixed {moved(applied['sonnet'])}; on Haiku's {applied['haiku']['runs']}, it "
             f"{moved(applied['haiku'])}.</p>"
+            f"{judge_arm_paragraph(root, first)}"
             f"<p class=small>Picked by fixed rules (see src/donecheck/demo.py), each the first in the arm's run order to "
             f"match. Stage 3 run files stay on the machine that ran them; the agent's notes are quoted from them, cut at "
             f"240 characters. Method and limits: docs/stage3.md.</p>{cards}")

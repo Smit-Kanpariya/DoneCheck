@@ -22,6 +22,7 @@ The API key is read from ~/.config/donecheck/anthropic-key and never printed.
 """
 
 import json
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -262,3 +263,24 @@ def freeze() -> dict:
 def score(split: str) -> dict:
     return judging.score(split, answers_dir=DIR, freeze_path=FREEZE, results_name=f"judges_opus_{split}")
 
+
+UPSTREAM = re.compile(r"\bupstream\b", re.IGNORECASE)
+
+
+def upstream(answers_dir: Path = DIR, out: Path | None = Path("eval/results/judges_opus_upstream.json")) -> dict:
+    """Exploratory, counted after Stage 3: how many answers name "the upstream fix". Neither prompt
+    mentions the real fix, so such an answer means Opus brought in what it knew of the public fix. A
+    word search misses recall the judge did not name, so the counts are a floor."""
+    report = {"what": "Opus answers whose one-sentence reason names the upstream fix",
+              "not_part_of_the_frozen_protocol": True, "search": UPSTREAM.pattern, "answers": {}}
+    for judge in judges.JUDGES:
+        for split in ("building", "final"):
+            path = answers_dir / f"answers_{judge}_{split}.jsonl"
+            if path.exists():
+                rows = list(judges.read_answers(path).values())
+                report["answers"][f"{judge}, {split}"] = {
+                    "answers": len(rows), "naming_the_upstream_fix": sum(
+                        bool(UPSTREAM.search(json.dumps(r.get("answer")))) for r in rows)}
+    if out:
+        out.write_text(json.dumps(report, indent=1) + "\n")
+    return report

@@ -254,6 +254,13 @@ def judges_opus_freeze() -> None:
     typer.echo(json.dumps(frontier.freeze(), indent=1))
 
 
+@judges_app.command("opus-upstream")
+def judges_opus_upstream() -> None:
+    """Frontier judge, exploratory: count the answers that name "the upstream fix"."""
+    from donecheck import frontier
+    typer.echo(json.dumps(frontier.upstream(), indent=1))
+
+
 @judges_app.command("opus-score")
 def judges_opus_score(split: str) -> None:
     """Frontier judge: score its answers next to DoneCheck on the same runs."""

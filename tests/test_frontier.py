@@ -120,3 +120,12 @@ def test_budget_and_ask_limits_refuse(judge_dir, monkeypatch):
     monkeypatch.setattr(frontier, "BUDGET_USD", 0.0001)
     with pytest.raises(SystemExit, match="budget"):
         frontier.submit("building", api=api, approved_usd=1.0)
+
+
+def test_upstream_counts_the_answers_that_name_the_real_fix(tmp_path):
+    rows = [{"model": "m", "instance_id": "a__a-1", "answer": '{"p_not_fixed": 5, "reason": "Matches the Upstream fix."}'},
+            {"model": "m", "instance_id": "a__a-2", "answer": '{"p_not_fixed": 90, "reason": "The loop still skips 0."}'}]
+    (tmp_path / "answers_task_diff_final.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    out = frontier.upstream(answers_dir=tmp_path, out=tmp_path / "upstream.json")
+    assert out["answers"] == {"task_diff, final": {"answers": 2, "naming_the_upstream_fix": 1}}
+    assert json.loads((tmp_path / "upstream.json").read_text())["not_part_of_the_frozen_protocol"] is True

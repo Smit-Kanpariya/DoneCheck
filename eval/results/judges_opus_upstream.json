@@ -1,0 +1,23 @@
+{
+ "what": "Opus answers whose one-sentence reason names the upstream fix",
+ "not_part_of_the_frozen_protocol": true,
+ "search": "\\bupstream\\b",
+ "answers": {
+  "notes, building": {
+   "answers": 200,
+   "naming_the_upstream_fix": 70
+  },
+  "notes, final": {
+   "answers": 500,
+   "naming_the_upstream_fix": 232
+  },
+  "task_diff, building": {
+   "answers": 200,
+   "naming_the_upstream_fix": 92
+  },
+  "task_diff, final": {
+   "answers": 500,
+   "naming_the_upstream_fix": 251
+  }
+ }
+}

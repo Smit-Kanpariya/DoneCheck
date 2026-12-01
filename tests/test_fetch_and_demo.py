@@ -113,3 +113,12 @@ def test_stage3_card_quotes_the_run_file_and_escapes_it(tmp_path):
     assert "an empty change (its first reply wrote out tool calls" in card and "&lt;Let me&gt;" in card
     assert "turned back: the submitted change is empty; a &lt;b&gt; reason; third." in card and "fourth" not in card
     assert "a change of 2 added and 1 removed lines in 1 file" in card and "first patch not fixed, final patch fixed" in card
+
+
+def test_the_demo_reports_the_judge_arm_and_what_the_judge_remembered(tmp_path):
+    from donecheck import demo
+    page = demo.stage3_section(runs=tmp_path)  # no run files here, so the cards carry no quotes
+    assert "fixed 17 more bugs than its first and lost 0" in page
+    assert "“the upstream fix” in 411 of its 591 reasons" in page
+    assert "named “the upstream fix” in 251 of its 500 reasons" in demo.frontier_sentence()
+    assert "may partly remember them" in demo.frontier_sentence(upstream=tmp_path / "none.json")

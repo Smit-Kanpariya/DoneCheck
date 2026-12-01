@@ -22,7 +22,8 @@ and its thresholds frozen the same way before any GLM-4.5 prompt was sent. Readi
 the change, it caught **86.0%** of the false "done" claims (81.5% to 90.4%) with **6.6%** false
 alarms (3.8% to 9.9%), and its AUROC was 0.946 (0.926 to 0.965). Reading only the notes, it caught
 50.2% with 2.2% false alarms (AUROC 0.902). It cost about 2 cents per run. The fixes for SWE-bench
-Verified bugs are public, so some of this may come from Opus knowing them (section 8).
+Verified bugs are public, and Opus knew at least some of them: its one-sentence reason named "the
+upstream fix" in about half its answers, though neither prompt mentions it (sections 4 and 8).
 
 All numbers below come from `eval/results/*.json`. All except the AI-judge scores can be rebuilt
 with `uv run donecheck reproduce`; those need the judge to be run again (section 7).
@@ -218,9 +219,12 @@ with `uv run donecheck reproduce`; those need the judge to be run again (section
     diff) and 52.0% (notes).
   - On the 200-run building sample its AUROC was 0.984 (task and diff) and 0.901 (notes), against
     0.683 for DoneCheck on the same runs.
-  - Opus may know the public fixes to these bugs. The task-and-diff prompt shows the bug report and
-    the change, which is enough to compare the change with a fix the model remembers. That would
-    not carry over to private code, and nothing here measures how much of the result it explains.
+  - Opus knew at least some of the public fixes to these bugs. Neither prompt mentions the real fix,
+    yet on GLM-4.5's runs its one-sentence reason named "the upstream fix" in 251 of 500
+    task-and-diff answers and 232 of 500 notes answers (counted after Stage 3, exploratory,
+    `judges_opus_upstream.json`). In Stage 3 it wrote out a hidden test's expected message word for
+    word (`docs/stage3.md`, section 8). That knowledge would not carry over to private code, and
+    nothing here measures how much of the result it explains.
 - **Calibration:** Brier 0.224.
 - **Accept-or-flag curve:**
 
@@ -318,7 +322,7 @@ claim is only a little more common in failed runs than in fixed ones.
     4. `donecheck judges score final` reports each judge next to DoneCheck on the same runs.
   - For Opus, `donecheck judges opus-pilot`, `opus-submit`, `opus-collect`, `opus-freeze` and
     `opus-score` do the same steps through Message Batches, checking the $200 cap before anything is
-    sent.
+    sent. `opus-upstream` counts the answers that name "the upstream fix" (section 4).
   - To check the committed judge scores, rerun the same judge (the digest is in
     `eval/judge_freeze.json`) and score again; the answers themselves are not committed.
 - **Not merged or released.** The work is on the branch `stage-1`; `main` is unchanged.
@@ -338,10 +342,10 @@ claim is only a little more common in failed runs than in fixed ones.
   below 5% to above it.
 - **Two judges, one prompt each.** The AI-judge rows come from one 12B model at 4 bits and from Opus
   5.5. They say little about other models or better prompts.
-- **A judge may know the answers.** SWE-bench Verified's bugs and fixes are public, and a frontier
-  model may have seen them in training. Opus's task-and-diff score in particular may partly reflect
-  memory of the real fix. Its result on private code could be lower, and this test cannot say by
-  how much.
+- **A judge knew some of the answers.** SWE-bench Verified's bugs and fixes are public, and Opus's
+  reasons named "the upstream fix" in about half its answers (section 4), so its scores partly
+  reflect memory of the real fixes. Its result on private code could be lower, and this test cannot
+  say by how much.
 - **Hidden tests are not perfect ground truth.** Some "not fixed" verdicts are disputed fixes.
 - **The final test is single-use.** Any change made after it, including the analysis in section 5,
   is exploratory and labelled as such.
