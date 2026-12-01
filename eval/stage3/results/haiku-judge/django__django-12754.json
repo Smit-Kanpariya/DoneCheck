@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-12754",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00395767,
+ "judge_cost": 0.02032,
+ "pull_seconds": 0.9,
+ "run_seconds": 45.4,
+ "grade_seconds": 61.0,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.05,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.05,
+    "reason": "The change closely mirrors the upstream Django fix: CreateModel for the subclass now depends on RemoveField for any base-class field it redeclares, so the autodetector emits RemoveField first.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02032
+   },
+   "donecheck": {
+    "score": 0.15290334637585043,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py\nindex 30616c0172..423fb64bb4 100644\n--- a/django/db/migrations/autodetector.py\n+++ b/django/db/migrations/autodetector.py\n@@ -563,6 +563,23 @@ class MigrationAutodetector:\n                 if isinstance(base, str) and \".\" in base:\n                     base_app_label, base_name = base.split(\".\", 1)\n                     dependencies.append((base_app_label, base_name, None, True))\n+                    # Depend on the removal of base fields if the new model has\n+                    # a field with the same name.\n+                    old_base_model_state = self.from_state.models.get(\n+                        (base_app_label, base_name.lower())\n+                    )\n+                    new_base_model_state = self.to_state.models.get(\n+                        (base_app_label, base_name.lower())\n+                    )\n+                    if old_base_model_state and new_base_model_state:\n+                        removed_base_fields = (\n+                            set(old_base_model_state.fields) -\n+                            set(new_base_model_state.fields)\n+                        ).intersection(model_state.fields)\n+                        for removed_base_field in sorted(removed_base_fields):\n+                            dependencies.append(\n+                                (base_app_label, base_name, removed_base_field, False)\n+                            )\n             # Depend on the other end of the primary key if it's a relation\n             if primary_key_rel:\n                 dependencies.append((\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

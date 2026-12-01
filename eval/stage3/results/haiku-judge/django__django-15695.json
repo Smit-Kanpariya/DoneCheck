@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15695",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00351086,
+ "judge_cost": 0.011176,
+ "pull_seconds": 3.9,
+ "run_seconds": 31.1,
+ "grade_seconds": 48.9,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The patch matches the upstream Django fix: when the unnamed index already has the new name, `database_forwards` returns early, so it no longer tries to create a duplicate index on re-apply.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.011176
+   },
+   "donecheck": {
+    "score": 0.13061160876405847,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py\nindex d17232e4ec..75a3b8b030 100755\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -960,6 +960,9 @@ class RenameIndex(IndexOperation):\n         else:\n             from_model_state = from_state.models[app_label, self.model_name_lower]\n             old_index = from_model_state.get_index_by_name(self.old_name)\n+        # Don't alter when the index name is not changed.\n+        if old_index.name == self.new_name:\n+            return\n \n         to_model_state = to_state.models[app_label, self.model_name_lower]\n         new_index = to_model_state.get_index_by_name(self.new_name)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

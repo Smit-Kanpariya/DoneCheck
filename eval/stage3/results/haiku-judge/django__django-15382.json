@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15382",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0029314500000000004,
+ "judge_cost": 0.014796,
+ "pull_seconds": 9.8,
+ "run_seconds": 49.3,
+ "grade_seconds": 85.9,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change catches the EmptyResultSet in Exists.as_sql and compiles a negated Exists as an always-true expression, which matches the upstream Django fix; EmptyResultSet and Value are already available in expressions.py.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.014796
+   },
+   "donecheck": {
+    "score": 0.16468160015349978,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex 81f8f79c71..9f69b0e47f 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -1211,13 +1211,21 @@ class Exists(Subquery):\n \n     def as_sql(self, compiler, connection, template=None, **extra_context):\n         query = self.query.exists(using=connection.alias)\n-        sql, params = super().as_sql(\n-            compiler,\n-            connection,\n-            template=template,\n-            query=query,\n-            **extra_context,\n-        )\n+        try:\n+            sql, params = super().as_sql(\n+                compiler,\n+                connection,\n+                template=template,\n+                query=query,\n+                **extra_context,\n+            )\n+        except EmptyResultSet:\n+            if self.negated:\n+                features = compiler.connection.features\n+                if not features.supports_boolean_expr_in_select_clause:\n+                    return '1=1', ()\n+                return compiler.compile(Value(True))\n+            raise\n         if self.negated:\n             sql = 'NOT {}'.format(sql)\n         return sql, params\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

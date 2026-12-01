@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-4094",
+ "repo": "pydata",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00337654,
+ "judge_cost": 0.023128,
+ "pull_seconds": 57.1,
+ "run_seconds": 43.1,
+ "grade_seconds": 66.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "Selecting on the single-level MultiIndex leaves a scalar `y` coordinate whose value differs per variable, and dropping it has the same effect as the upstream `sel(..., drop=True)` fix, so the roundtrip should no longer hit the MergeError.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023128
+   },
+   "donecheck": {
+    "score": 0.15799632421599638,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/dataarray.py b/xarray/core/dataarray.py\nindex b0df8749..27bc9f3e 100755\n--- a/xarray/core/dataarray.py\n+++ b/xarray/core/dataarray.py\n@@ -1961,7 +1961,12 @@ class DataArray(AbstractArray, DataWithCoords):\n         # pull variables out of datarray\n         data_dict = {}\n         for k in variables:\n-            data_dict[k] = self.sel({variable_dim: k}).squeeze(drop=True)\n+            da = self.sel({variable_dim: k}).squeeze(drop=True)\n+            # for single-dimension variables, the stacked coordinate collapses\n+            # to a scalar that differs between variables; drop it\n+            if dim in da.coords and dim not in da.dims:\n+                da = da.drop_vars(dim)\n+            data_dict[k] = da\n \n         # unstacked dataset\n         return Dataset(data_dict)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

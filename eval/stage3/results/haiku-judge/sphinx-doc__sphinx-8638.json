@@ -1,0 +1,66 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8638",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.01760127,
+ "judge_cost": 0.030196,
+ "pull_seconds": 3.0,
+ "run_seconds": 223.6,
+ "grade_seconds": 42.4,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "Making `refspecific` conditional only narrows the fuzzy lookup: the `:ivar:`/`:var:` field still emits a cross-reference for the variable name, and the module-scoped lookup can still resolve it to a same-named global, whereas the fix needed is to stop variable fields from linking their names at all.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.030196
+   },
+   "donecheck": {
+    "score": 0.14481862782776386,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py\nindex 000e2e8d3..2591fe19e 100644\n--- a/sphinx/domains/python.py\n+++ b/sphinx/domains/python.py\n@@ -270,13 +270,13 @@ class PyXrefMixin:\n                   contnode: Node = None, env: BuildEnvironment = None) -> Node:\n         result = super().make_xref(rolename, domain, target,  # type: ignore\n                                    innernode, contnode, env)\n-        result['refspecific'] = True\n         result['py:module'] = env.ref_context.get('py:module')\n         result['py:class'] = env.ref_context.get('py:class')\n         if target.startswith(('.', '~')):\n             prefix, result['reftarget'] = target[0], target[1:]\n             if prefix == '.':\n                 text = target[1:]\n+                result['refspecific'] = True\n             elif prefix == '~':\n                 text = target.split('.')[-1]\n             for node in result.traverse(nodes.Text):\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

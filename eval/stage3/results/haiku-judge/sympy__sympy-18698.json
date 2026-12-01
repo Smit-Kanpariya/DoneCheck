@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-18698",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.008918879999999999,
+ "judge_cost": 0.049516,
+ "pull_seconds": 3.4,
+ "run_seconds": 91.1,
+ "grade_seconds": 57.6,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.22,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.22,
+    "reason": "It fixes the reported example, because the combined Mul is later expanded into the Poly `x**2 - 5*x + 6`; but unlike the likely upstream fix it does not merge multiplicity-1 factors, so hidden tests expecting those merged could fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.049516
+   },
+   "donecheck": {
+    "score": 0.27878048602500854,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "0 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py\nindex c9e77a901f..6bf705f97d 100755\n--- a/sympy/polys/polytools.py\n+++ b/sympy/polys/polytools.py\n@@ -5895,6 +5895,26 @@ def _factors_product(factors):\n     return Mul(*[f.as_expr()**k for f, k in factors])\n \n \n+def _combine_sqf_factors(factors):\n+    \"\"\"Multiply square-free factors that share the same multiplicity. \"\"\"\n+    combined, others = {}, []\n+\n+    for f, k in factors:\n+        # multiplicity-one factors are left as they are\n+        if not f.is_Poly or k == 1:\n+            others.append((f, k))\n+            continue\n+\n+        if k in combined:\n+            prev = combined[k]\n+            prev = prev.as_expr() if prev.is_Poly else prev\n+            combined[k] = prev * f.as_expr()\n+        else:\n+            combined[k] = f\n+\n+    return [(f, k) for k, f in combined.items()] + others\n+\n+\n def _symbolic_factor_list(expr, opt, method):\n     \"\"\"Helper function for :func:`_symbolic_factor`. \"\"\"\n     coeff, factors = S.One, []\n@@ -5950,6 +5970,9 @@ def _symbolic_factor_list(expr, opt, method):\n \n                 factors.append((_factors_product(other), exp))\n \n+    if method == 'sqf':\n+        factors = _combine_sqf_factors(factors)\n+\n     return coeff, factors\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

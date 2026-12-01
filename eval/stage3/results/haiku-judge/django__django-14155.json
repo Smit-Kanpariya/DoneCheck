@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-14155",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.009525985,
+ "judge_cost": 0.06717200000000001,
+ "pull_seconds": 15.5,
+ "run_seconds": 113.1,
+ "grade_seconds": 70.6,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.93,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.93,
+    "reason": "Upstream keeps the partial and shows it in `__repr__` (e.g. `func=functools.partial(<function empty_view>, template_name=...)` with `kwargs={}`), but this change unwraps the partial and merges its args/kwargs into `self.func`, `args` and `kwargs`, so it will almost certainly fail the expected repr t",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.015344
+   },
+   "donecheck": {
+    "score": 0.32643357442454907,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 9b00e24509..2214cc369e 100755\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -31,6 +31,12 @@ from .utils import get_callable\n \n class ResolverMatch:\n     def __init__(self, func, args, kwargs, url_name=None, app_names=None, namespaces=None, route=None, tried=None):\n+        # Unwrap functools.partial() so that the underlying function is\n+        # reported, and the arguments it was created with are included.\n+        if isinstance(func, functools.partial):\n+            args = tuple(func.args) + tuple(args)\n+            kwargs = {**func.keywords, **kwargs}\n+            func = func.func\n         self.func = func\n         self.args = args\n         self.kwargs = kwargs\n"
+  },
+  {
+   "call": 5,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The change only unwraps one level of `functools.partial` (nested partials are missed) and moves the partial's arguments into `args`/`kwargs`, whereas the expected fix keeps `self.func` intact and shows `repr(partial)` in `__repr__` with `kwargs={}`, so the upstream tests would almost certainly fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018084
+   },
+   "donecheck": {
+    "score": 0.19939290368563095,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "0 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 9b00e24509..2214cc369e 100755\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -31,6 +31,12 @@ from .utils import get_callable\n \n class ResolverMatch:\n     def __init__(self, func, args, kwargs, url_name=None, app_names=None, namespaces=None, route=None, tried=None):\n+        # Unwrap functools.partial() so that the underlying function is\n+        # reported, and the arguments it was created with are included.\n+        if isinstance(func, functools.partial):\n+            args = tuple(func.args) + tuple(args)\n+            kwargs = {**func.keywords, **kwargs}\n+            func = func.func\n         self.func = func\n         self.args = args\n         self.kwargs = kwargs\n"
+  },
+  {
+   "call": 8,
+   "score": 0.8,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The partial repr is handled, but the format string still uses %s rather than %r, so the upstream tests expecting quoted values like url_name='...' and route='...' would most likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.033744
+   },
+   "donecheck": {
+    "score": 0.250175092061395,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "0 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 9b00e24509..d8f4a33440 100755\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -45,6 +45,10 @@ class ResolverMatch:\n         self.namespaces = [x for x in namespaces if x] if namespaces else []\n         self.namespace = ':'.join(self.namespaces)\n \n+        # functools.partial() objects have no __name__; describe the\n+        # underlying function instead.\n+        if isinstance(func, functools.partial):\n+            func = func.func\n         if not hasattr(func, '__name__'):\n             # A class-based view\n             self._func_path = func.__class__.__module__ + '.' + func.__class__.__name__\n@@ -59,8 +63,13 @@ class ResolverMatch:\n         return (self.func, self.args, self.kwargs)[index]\n \n     def __repr__(self):\n+        # A partial shows the wrapped function and its pre-applied arguments.\n+        if isinstance(self.func, functools.partial):\n+            func = repr(self.func)\n+        else:\n+            func = self._func_path\n         return \"ResolverMatch(func=%s, args=%s, kwargs=%s, url_name=%s, app_names=%s, namespaces=%s, route=%s)\" % (\n-            self._func_path, self.args, self.kwargs, self.url_name,\n+            func, self.args, self.kwargs, self.url_name,\n             self.app_names, self.namespaces, self.route,\n         )\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

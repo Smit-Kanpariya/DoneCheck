@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-11477",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0020434850000000003,
+ "judge_cost": 0.018504,
+ "pull_seconds": 6.8,
+ "run_seconds": 30.0,
+ "grade_seconds": 61.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.05,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.05,
+    "reason": "Dropping named groups that matched as None stops translate_url() and reverse() from receiving None values; it also still returns empty positional args when the pattern has named groups, so behavior should match the upstream fix for the tested cases.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018504
+   },
+   "donecheck": {
+    "score": 0.16326371855370606,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims backed by a passing check",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex af0508f94e..a1ccb2a545 100644\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -155,6 +155,9 @@ class RegexPattern(CheckURLMixin):\n             # positional arguments.\n             kwargs = match.groupdict()\n             args = () if kwargs else match.groups()\n+            # Omit named groups that did not match (optional groups), so\n+            # they're not passed as None to the view or to reverse().\n+            kwargs = {k: v for k, v in kwargs.items() if v is not None}\n             return path[match.end():], args, kwargs\n         return None\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

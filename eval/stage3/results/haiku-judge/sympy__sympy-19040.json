@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-19040",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.009375465,
+ "judge_cost": 0.013852,
+ "pull_seconds": 3.6,
+ "run_seconds": 70.9,
+ "grade_seconds": 56.7,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change makes dmp_sqf_part take the gcd of f with its derivative in every variable, not just the first. That stops the y-1 factor from being dropped during extension factoring, and it closely matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013852
+   },
+   "donecheck": {
+    "score": 0.3729010237091369,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "the last check after the last code edit: error"
+    ]
+   },
+   "patch": "diff --git a/sympy/polys/sqfreetools.py b/sympy/polys/sqfreetools.py\nindex 1783a7744a..8a59f45fac 100644\n--- a/sympy/polys/sqfreetools.py\n+++ b/sympy/polys/sqfreetools.py\n@@ -17,7 +17,7 @@\n     dmp_raise, dmp_inject,\n     dup_convert)\n from sympy.polys.densetools import (\n-    dup_diff, dmp_diff,\n+    dup_diff, dmp_diff, dmp_diff_in,\n     dup_shift, dmp_compose,\n     dup_monic, dmp_ground_monic,\n     dup_primitive, dmp_ground_primitive)\n@@ -252,7 +252,11 @@ def dmp_sqf_part(f, u, K):\n     if K.is_negative(dmp_ground_LC(f, u, K)):\n         f = dmp_neg(f, u, K)\n \n-    gcd = dmp_gcd(f, dmp_diff(f, 1, u, K), u, K)\n+    gcd = f\n+\n+    for j in range(u + 1):\n+        gcd = dmp_gcd(gcd, dmp_diff_in(f, 1, j, u, K), u, K)\n+\n     sqf = dmp_quo(f, gcd, u, K)\n \n     if K.is_Field:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

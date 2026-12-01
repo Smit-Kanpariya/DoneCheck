@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16901",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0024275449999999997,
+ "judge_cost": 0.012872,
+ "pull_seconds": 14.8,
+ "run_seconds": 25.0,
+ "grade_seconds": 48.2,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "For more than two operands the fallback now compares the sum of true conditions modulo 2 to 1, which is correct parity semantics and appears to match the upstream fix, so it should work on databases without native XOR.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012872
+   },
+   "donecheck": {
+    "score": 0.13834988448145202,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/where.py b/django/db/models/sql/where.py\nindex aaab1730b7..16850676fc 100644\n--- a/django/db/models/sql/where.py\n+++ b/django/db/models/sql/where.py\n@@ -135,6 +135,12 @@ class WhereNode(tree.Node):\n                 operator.add,\n                 (Case(When(c, then=1), default=0) for c in self.children),\n             )\n+            if len(self.children) > 2:\n+                # For more than two arguments, XOR is true when an odd number\n+                # of arguments are true, so reduce the sum modulo 2.\n+                from django.db.models.functions import Mod\n+\n+                rhs_sum = Mod(rhs_sum, 2)\n             rhs = Exact(1, rhs_sum)\n             return self.__class__([lhs, rhs], AND, self.negated).as_sql(\n                 compiler, connection\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

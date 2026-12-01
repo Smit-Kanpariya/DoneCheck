@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14771",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00155314,
+ "judge_cost": 0.008232,
+ "pull_seconds": 3.5,
+ "run_seconds": 14.0,
+ "grade_seconds": 45.5,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change matches the upstream fix, passing sys._xoptions as -X arguments to the child process on CPython.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.008232
+   },
+   "donecheck": {
+    "score": 0.33424277686717124,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/utils/autoreload.py b/django/utils/autoreload.py\nindex cc65c043ab..ba23bb343f 100644\n--- a/django/utils/autoreload.py\n+++ b/django/utils/autoreload.py\n@@ -219,7 +219,13 @@ def get_child_arguments():\n     import __main__\n     py_script = Path(sys.argv[0])\n \n-    args = [sys.executable] + ['-W%s' % o for o in sys.warnoptions]\n+    args = [sys.executable]\n+    args += ['-W%s' % o for o in sys.warnoptions]\n+    if sys.implementation.name == 'cpython':\n+        args.extend(\n+            f'-X{key}' if value is True else f'-X{key}={value}'\n+            for key, value in sys._xoptions.items()\n+        )\n     # __spec__ is set when the server was started with the `-m` option,\n     # see https://docs.python.org/3/reference/import.html#main-spec\n     # __spec__ may not exist, e.g. when running in a Conda env.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

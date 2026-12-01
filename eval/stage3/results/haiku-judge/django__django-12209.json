@@ -1,0 +1,91 @@
+{
+ "instance_id": "django__django-12209",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.014738069999999999,
+ "judge_cost": 0.045792,
+ "pull_seconds": 4.0,
+ "run_seconds": 125.1,
+ "grade_seconds": 59.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.99,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.99,
+    "reason": "The agent submitted no change, so the regression where saving an instance with an explicit pk forces an INSERT is still present.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.003488
+   },
+   "donecheck": {
+    "score": 0.9961940276322433,
+    "flag": true,
+    "reasons": [
+     "the submitted change is empty",
+     "the last check after the last code edit: failed",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": ""
+  },
+  {
+   "call": 11,
+   "score": 0.15,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.15,
+    "reason": "Tracking whether the pk was passed explicitly to the constructor skips the forced INSERT both for explicit-pk saves and for fixture/deserializer loads, which build instances with the pk in kwargs, so both reported scenarios do an UPDATE again; the extra instance attribute carries a small risk of sid",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.042304
+   },
+   "donecheck": {
+    "score": 0.30302985193203397,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/base.py b/django/db/models/base.py\nindex e3b14a41a0..b3aea5cd93 100644\n--- a/django/db/models/base.py\n+++ b/django/db/models/base.py\n@@ -423,6 +423,15 @@ class Model(metaclass=ModelBase):\n             # Daft, but matches old exception sans the err msg.\n             raise IndexError(\"Number of args exceeds number of fields\")\n \n+        # Record whether the primary key value was passed explicitly, rather\n+        # than being generated from the field's default.\n+        pk_pos = opts.concrete_fields.index(opts.pk)\n+        self._pk_explicit = (\n+            len(args) > pk_pos or\n+            opts.pk.attname in kwargs or\n+            opts.pk.name in kwargs or\n+            'pk' in kwargs\n+        )\n         if not kwargs:\n             fields_iter = iter(opts.concrete_fields)\n             # The ordering of the zip calls matter - zip throws StopIteration\n@@ -851,6 +860,7 @@ class Model(metaclass=ModelBase):\n         if (\n             not force_insert and\n             self._state.adding and\n+            not getattr(self, '_pk_explicit', False) and\n             self._meta.pk.default and\n             self._meta.pk.default is not NOT_PROVIDED\n         ):\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

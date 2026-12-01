@@ -18,8 +18,17 @@ changed.
   patch applied, the gate added nothing, and the checker's AUROC on those patches was 0.562. A rule
   that only turns back empty or unappliable patches would have turned back the same 12 submissions.
   This breakdown was made after the results were in (section 3).
-- Haiku 5.5 gated by the Opus 5.5 judge instead of the checker: running at the time of writing
-  (section 8).
+- Haiku 5.5 gated by the Opus 5.5 judge instead of the checker, 500 bugs: the gate added 17 fixes and
+  lost none, from 71.4% to 74.8%, a gain of 3.4 points (2.0 to 5.0). Sixteen of the 17 started from a
+  first patch that applied and failed, a kind DoneCheck's gate never turned into a fix. On the same
+  first submissions the judge's AUROC was 0.933 and DoneCheck's 0.481. The judge cost $12.64 of the
+  arm's $15.18.
+- Two findings limit that result (section 8). The judge's one-sentence reason named "the upstream
+  fix" in 411 of its 591 answers, though its prompt shows only the bug report and the change, and on
+  one bug it wrote out a hidden test's expected message word for word. It was often recalling the
+  public fix. And the same agent's first patches fixed 4.2 points fewer bugs in this arm than in the
+  Haiku arm (95% interval 1.4 to 7.2), so this arm's final share ended no higher than the Haiku arm's
+  75.6%.
 
 Every number below comes from a file in `eval/stage3/`, named in each section.
 
@@ -214,38 +223,127 @@ bug and a refusal cannot be ruled out.
   the submission back; that threshold was frozen on stage-1 on the 200-run building sample, and on
   GLM-4.5's 500 held-out runs this judge had an AUROC of 0.946.
 - The refusal message is the Haiku arm's, with one fixed reason line. The judge's own words are
-  recorded and never shown, so nothing from a judge that may know the public SWE-bench fixes reaches
-  the agent. DoneCheck's verdict on every submission is recorded as well.
+  recorded and never shown to the agent. DoneCheck's verdict on every submission is recorded as well.
 - It is compared with the Haiku arm on the bugs graded in both: the final-patch shares, and the
   first-patch shares as a check of run-to-run noise, since the agent is the same up to its first
   submission.
 
-Results will be added here when the arm finishes.
+### Results (`results_haiku-judge.json`)
+
+| Arm | Bugs graded | Fixed by first patch | Fixed by final patch | Difference, points (95% interval) | Gained | Lost |
+|---|---|---|---|---|---|---|
+| Haiku 5.5, judge gate | 500 | 357 (71.4%) | 374 (74.8%) | 3.4 (2.0 to 5.0) | 17 | 0 |
+
+- By the frozen rule the gate helped. On the 495 bugs whose official fix passes here, the share went
+  from 72.1% to 75.6%, a gain of 3.4 points (2.0 to 5.1).
+- The judge turned back 78 runs, 134 submissions in all. 72 of those runs had a failing first patch,
+  and 17 of them ended fixed; 6 had a passing first patch, and none lost it. Another 34 failing first
+  patches went through, and 37 runs never submitted.
+- 457 runs ended with a submission. 43 ended on a model refusal: 37 before any submission (25 in the
+  Haiku arm) and 6 after the judge had turned a submission back. No run crashed.
+- The arm stopped once, at 283 bugs, when the Mac switched to battery power (the runner's power
+  rule). The runs in flight were dropped and, after the restart, run again from the start.
+
+| Scorer, on this arm's first submissions | Runs | False "done" | AUROC | Caught at the gate threshold | False alarms | Flagged |
+|---|---|---|---|---|---|---|
+| Opus 5.5 judge (the gate) | 463 | 106 | 0.933 | 67.9% | 1.7% | 16.8% |
+| DoneCheck (recorded, not used) | 463 | 106 | 0.481 | 9.4% | 2.0% | 3.7% |
+
+- DoneCheck uses its fold checkers and thresholds here, as in the Haiku arm, where its AUROC was 0.473.
+- The agent spent $2.53, $0.48 of it after the first submission (450 model calls, 5.8 more in each
+  run turned back). The judge's 591 answers cost $12.64, about 2.1 cents each. With the judge counted,
+  each added fix cost about $0.77, against $0.11 for Sonnet's under DoneCheck's gate, which runs
+  locally. The ledger shows $15.18 for the arm, which includes the dropped runs.
+
+### Where the 17 fixes came from (exploratory, `first_patches.json`)
+
+| Kind of first patch | Runs | Turned back | Fixes gained | Fixes lost |
+|---|---|---|---|---|
+| empty | 4 | 4 | 1 | 0 |
+| not applied | 1 | 0 | 0 | 0 |
+| applied, hidden tests failed | 101 | 68 | 16 | 0 |
+| applied, hidden tests passed | 357 | 6 | 0 | 0 |
+
+- On the 458 runs whose first patch applied, the share fixed went from 77.9% to 81.4%, a gain of 3.5
+  points (2.0 to 5.2). Under DoneCheck's gate the 470 such Haiku runs stayed at 80.4%.
+- On those 458 first patches (101 false "done"), the judge's AUROC was 0.931, catching 67.3% at 1.7%
+  false alarms. DoneCheck's recorded scores on the same patches had an AUROC of 0.463, catching 5.9%
+  at 2.0%.
+
+### What the judge's reasons say (exploratory, `judge_reasons.json`)
+
+- The judge's prompt shows the bug report and the change and asks for the probability that the
+  change does not fix the bug. It never mentions the real fix or any tests.
+- Even so, 411 of its 591 reasons (70%) named "the upstream fix". Most of them approved a change for
+  matching it, as in "The change matches the upstream fix, copying the right separability matrix into
+  the block instead of filling it with ones" (astropy__astropy-12907).
+- On astropy__astropy-13033, two of its three reasons predicted that the hidden tests check an exact
+  message and wrote it out: "expected ['time', 'a'] as the first columns but found ['time', 'b']".
+  That text is in the hidden tests and in neither the bug report nor any change the agent submitted.
+- 61 of the 134 turned-back submissions had a reason that named the upstream fix, and 4 of the 17
+  added fixes followed one of them. A word search misses recall the judge did not name, so these
+  counts are a floor.
+- The agent never saw a reason, but each refusal passed on the judge's verdict, and the verdict could
+  rest on the remembered fix. So the gains here, and this judge's AUROC of 0.933 here and 0.946 in
+  Stage 1, describe bugs whose fixes are public. Nothing here measures the judge on a bug whose fix
+  it has not seen.
+
+### Against the Haiku arm (`against_the_haiku_arm`, `first_patch_gaps`)
+
+| 500 bugs graded in both | Judge gate | DoneCheck gate (Haiku arm) | Difference, points (95% interval) |
+|---|---|---|---|
+| Fixed by first patch | 357 (71.4%) | 378 (75.6%) | -4.2 (-7.2 to -1.4) |
+| Fixed by final patch | 374 (74.8%) | 378 (75.6%) | -0.8 (-3.6 to 2.0) |
+
+- The first-patch row was planned as a check of run-to-run noise, since the agent is the same up to
+  its first submission. It failed: the two arms' first patches differed by more than the judge gate's
+  own gain.
+- Where the gap came from (exploratory): 39 bugs were fixed by the Haiku arm's first patch and not by
+  this arm's, and 18 the other way. Sixteen of the 39 were runs here that never submitted, and 9 of
+  the 18 were Haiku-arm runs that never submitted. On the 451
+  bugs where both arms submitted, this arm's first patches passed 77.2% of the time against 80.3%, a
+  difference of -3.1 points (-5.5 to -0.7).
+- Checked and ruled out: the system prompt and task message were identical, as were the model and
+  effort, and on the 179 bugs where both arms submitted byte-for-byte the same first patch, the
+  grades agreed every time. The gap comes from the agent writing different patches. The arms started
+  about 14 hours apart (01:13 and 15:32 AST on 30 November), and what made this arm's first patches
+  worse is not known.
 
 ## 9. What this shows and what it does not
 
 - With Sonnet 5.5, a gate that reads only the run record added 12 fixes in 497 bugs and lost none,
   for $1.38 of extra calls, and the interval excludes 0. All 12 came from empty or unappliable first
   submissions (section 3), which a much simpler rule would also turn back.
-- On first patches that applied, the gate changed no result in either arm, and the checker ranked
-  those patches only a little better than chance (AUROC 0.562 on Sonnet, 0.444 on Haiku).
+- On first patches that applied, DoneCheck's gate changed no result in either arm, and the checker
+  ranked those patches only a little better than chance (AUROC 0.562 on Sonnet, 0.444 on Haiku).
 - With Haiku 5.5 it added nothing. The checker could not rank Haiku's runs, and none of the runs it
   turned back on a failing patch ended with a fix.
-- Final minus first compares a run with itself. It cannot say whether the checker's choice of runs
+- A gate that reads the bug report and the change through Opus 5.5 added 17 fixes to Haiku's runs,
+  16 of them on patches that applied and were wrong, the case where DoneCheck's gate added none. The
+  judge often compared the change with the public fix it remembered, so this arm is closer to a gate
+  that knows part of the answer. How such a judge does on bugs whose fixes it has never seen is not
+  measured here.
+- Final minus first compares a run with itself. It cannot say whether the gate's choice of runs
   mattered, or whether turning back any submission at the same rate would have helped as much. An arm
   that turns back random submissions would answer that, and it was not run.
-- Each arm ran each model once on each bug, so run-to-run noise within an arm is not measured. The
-  judge-gated arm's first patches give one check of it against the Haiku arm.
+- The one check of run-to-run noise failed. The same Haiku agent, with the same prompt, model and
+  effort, fixed 4.2 points fewer bugs with its first patches in the judge arm than in the Haiku arm,
+  and grading was not the cause (section 8). That gap is larger than any gate effect measured here, so
+  comparing final shares across arms cannot settle a difference of a few points.
 - The results hold for these two models at these effort settings, this agent and these bugs. The
   SWE-bench Verified fixes are public, so the models may have seen some of them.
 
 ## 10. Rebuilding the numbers
 
 ```
-uv run python -m donecheck.stage3.analysis haiku     # results_haiku.json
-uv run python -m donecheck.stage3.analysis sonnet    # results_sonnet.json
+uv run --group agent python -m donecheck.stage3.analysis haiku          # results_haiku.json
+uv run --group agent python -m donecheck.stage3.analysis sonnet         # results_sonnet.json
+uv run --group agent python -m donecheck.stage3.analysis haiku-judge    # results_haiku-judge.json
+uv run --group agent python -m donecheck.stage3.first_patches haiku sonnet haiku-judge   # first_patches.json
+uv run --group agent python -m donecheck.stage3.judge_reasons haiku-judge                # judge_reasons.json
 ```
 
 These read the committed per-bug results in `results/`. The dollars after the first submission also
-need the run ledger, which stays local. Running an arm again needs Docker (Colima), an Anthropic API
-key and money: the Haiku arm cost $2.26 and the Sonnet arm $29.05.
+need the run ledger, and the count of made-up tool-call replies needs the run files; both stay local.
+Running an arm again needs Docker (Colima), an Anthropic API key and money: the Haiku arm cost $2.26,
+the Sonnet arm $29.05 and the judge-gated arm $15.18.

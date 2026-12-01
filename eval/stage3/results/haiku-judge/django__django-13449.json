@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13449",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.006685045,
+ "judge_cost": 0.0451,
+ "pull_seconds": 3.8,
+ "run_seconds": 58.3,
+ "grade_seconds": 56.2,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.15,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.15,
+    "reason": "Adding SQLiteNumericMixin to Window puts the CAST around the whole `LAG(...) OVER (...)` expression, which fixes the reported syntax error. Calling the inner expression's `as_sql` directly also drops the inner CAST, but it skips vendor-specific compilation for every backend, a risk to other window f",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.0451
+   },
+   "donecheck": {
+    "score": 0.38404485217218437,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex 90d90119d0..29d6bb3898 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -1253,7 +1253,7 @@ class OrderBy(BaseExpression):\n         self.descending = True\n \n \n-class Window(Expression):\n+class Window(SQLiteNumericMixin, Expression):\n     template = '%(expression)s OVER (%(window)s)'\n     # Although the main expression may either be an aggregate or an\n     # expression with an aggregate function, the GROUP BY that will\n@@ -1302,7 +1302,7 @@ class Window(Expression):\n         connection.ops.check_expression_support(self)\n         if not connection.features.supports_over_clause:\n             raise NotSupportedError('This backend does not support window expressions.')\n-        expr_sql, params = compiler.compile(self.source_expression)\n+        expr_sql, params = self.source_expression.as_sql(compiler, connection)\n         window_sql, window_params = [], []\n \n         if self.partition_by is not None:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

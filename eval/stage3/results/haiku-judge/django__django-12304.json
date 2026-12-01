@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-12304",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.001820725,
+ "judge_cost": 0.010568,
+ "pull_seconds": 4.6,
+ "run_seconds": 19.8,
+ "grade_seconds": 60.9,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "Setting `cls.do_not_call_in_templates = True` in `ChoicesMeta.__new__` matches the upstream Django fix and stops templates from calling Choices classes.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.010568
+   },
+   "donecheck": {
+    "score": 0.3271638066533841,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/enums.py b/django/db/models/enums.py\nindex f48143ddaf..41aaa07e1e 100644\n--- a/django/db/models/enums.py\n+++ b/django/db/models/enums.py\n@@ -31,6 +31,9 @@ class ChoicesMeta(enum.EnumMeta):\n         # that is passed in as \"self\" as the value to use when looking up the\n         # label in the choices.\n         cls.label = property(lambda self: cls._value2label_map_.get(self.value))\n+        # Choices classes are callable, but templates should not call them\n+        # (they would fail with a missing \"value\" argument).\n+        cls.do_not_call_in_templates = True\n         return enum.unique(cls)\n \n     def __contains__(cls, member):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

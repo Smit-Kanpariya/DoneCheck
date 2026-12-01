@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-11964",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.002233215,
+ "judge_cost": 0.009768,
+ "pull_seconds": 4.3,
+ "run_seconds": 23.1,
+ "grade_seconds": 58.2,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change matches the upstream fix, adding a `__str__` that returns `str(self.value)` on `Choices`.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.009768
+   },
+   "donecheck": {
+    "score": 0.766202322540692,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/enums.py b/django/db/models/enums.py\nindex bbe362a6ab..ae20ef6d93 100755\n--- a/django/db/models/enums.py\n+++ b/django/db/models/enums.py\n@@ -60,7 +60,13 @@ class ChoicesMeta(enum.EnumMeta):\n \n class Choices(enum.Enum, metaclass=ChoicesMeta):\n     \"\"\"Class for creating enumerated choices.\"\"\"\n-    pass\n+\n+    def __str__(self):\n+        \"\"\"\n+        Use value when cast to str, so that Choices set as model instance\n+        attributes are rendered as expected in templates and similar contexts.\n+        \"\"\"\n+        return str(self.value)\n \n \n class IntegerChoices(int, Choices):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

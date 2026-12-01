@@ -1,0 +1,64 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-25973",
+ "repo": "scikit-learn",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0033608600000000002,
+ "judge_cost": 0.016428,
+ "pull_seconds": 37.5,
+ "run_seconds": 37.6,
+ "grade_seconds": 55.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change wraps `cv` with `check_cv` and materializes the splits into a list once, so a generator is no longer exhausted after the first candidate evaluation; this matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016428
+   },
+   "donecheck": {
+    "score": 0.14153822973272218,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sklearn/feature_selection/_sequential.py b/sklearn/feature_selection/_sequential.py\nindex e983c55de..9f9828dae 100644\n--- a/sklearn/feature_selection/_sequential.py\n+++ b/sklearn/feature_selection/_sequential.py\n@@ -8,12 +8,12 @@ import numpy as np\n import warnings\n \n from ._base import SelectorMixin\n-from ..base import BaseEstimator, MetaEstimatorMixin, clone\n+from ..base import BaseEstimator, MetaEstimatorMixin, clone, is_classifier\n from ..utils._param_validation import HasMethods, Hidden, Interval, StrOptions\n from ..utils._param_validation import RealNotInt\n from ..utils._tags import _safe_tags\n from ..utils.validation import check_is_fitted\n-from ..model_selection import cross_val_score\n+from ..model_selection import check_cv, cross_val_score\n from ..metrics import get_scorer_names\n \n \n@@ -261,6 +261,11 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator\n \n         cloned_estimator = clone(self.estimator)\n \n+        # Materialize the splits once: `self.cv` may be an iterable/generator of\n+        # splits that would be exhausted after the first candidate evaluation.\n+        cv = check_cv(self.cv, y, classifier=is_classifier(self.estimator))\n+        cv_splits = list(cv.split(X, y))\n+\n         # the current mask corresponds to the set of features:\n         # - that we have already *selected* if we do forward selection\n         # - that we have already *excluded* if we do backward selection\n@@ -275,7 +280,7 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator\n         is_auto_select = self.tol is not None and self.n_features_to_select == \"auto\"\n         for _ in range(n_iterations):\n             new_feature_idx, new_score = self._get_best_new_feature_score(\n-                cloned_estimator, X, y, current_mask\n+                cloned_estimator, X, y, cv_splits, current_mask\n             )\n             if is_auto_select and ((new_score - old_score) < self.tol):\n                 break\n@@ -291,7 +296,7 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator\n \n         return self\n \n-    def _get_best_new_feature_score(self, estimator, X, y, current_mask):\n+    def _get_best_new_feature_score(self, estimator, X, y, cv, current_mask):\n         # Return the best new feature and its score to add to the current_mask,\n         # i.e. return the best new feature and its score to add (resp. remove)\n         # when doing forward selection (resp. backward selection).\n@@ -309,7 +314,7 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator\n                 estimator,\n                 X_new,\n                 y,\n-                cv=self.cv,\n+                cv=cv,\n                 scoring=self.scoring,\n                 n_jobs=self.n_jobs,\n             ).mean()\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

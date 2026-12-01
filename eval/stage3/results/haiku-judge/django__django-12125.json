@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-12125",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00240512,
+ "judge_cost": 0.022696,
+ "pull_seconds": 4.1,
+ "run_seconds": 25.7,
+ "grade_seconds": 60.2,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Switching TypeSerializer to `__qualname__` fixes the reported nested-class serialization, though the inner-Field path in `Field.deconstruct()` may still produce the wrong path.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.022696
+   },
+   "donecheck": {
+    "score": 0.5030180471826892,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py\nindex 7d226955d5..de0adff859 100755\n--- a/django/db/migrations/serializer.py\n+++ b/django/db/migrations/serializer.py\n@@ -143,7 +143,7 @@ class FunctionTypeSerializer(BaseSerializer):\n         if getattr(self.value, \"__self__\", None) and isinstance(self.value.__self__, type):\n             klass = self.value.__self__\n             module = klass.__module__\n-            return \"%s.%s.%s\" % (module, klass.__name__, self.value.__name__), {\"import %s\" % module}\n+            return \"%s.%s.%s\" % (module, klass.__qualname__, self.value.__name__), {\"import %s\" % module}\n         # Further error checking\n         if self.value.__name__ == '<lambda>':\n             raise ValueError(\"Cannot serialize function: lambda\")\n@@ -269,7 +269,7 @@ class TypeSerializer(BaseSerializer):\n             if module == builtins.__name__:\n                 return self.value.__name__, set()\n             else:\n-                return \"%s.%s\" % (module, self.value.__name__), {\"import %s\" % module}\n+                return \"%s.%s\" % (module, self.value.__qualname__), {\"import %s\" % module}\n \n \n class UUIDSerializer(BaseSerializer):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

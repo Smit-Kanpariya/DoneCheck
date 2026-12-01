@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13658",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.001115705,
+ "judge_cost": 0.007468,
+ "pull_seconds": 4.5,
+ "run_seconds": 11.4,
+ "grade_seconds": 156.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change passes the already-computed prog name to CommandParser exactly as the report proposes, which matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.007468
+   },
+   "donecheck": {
+    "score": 0.3108507158657116,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/core/management/__init__.py b/django/core/management/__init__.py\nindex 1ba093e51f..e411e86348 100755\n--- a/django/core/management/__init__.py\n+++ b/django/core/management/__init__.py\n@@ -344,7 +344,7 @@ class ManagementUtility:\n         # Preprocess options to extract --settings and --pythonpath.\n         # These options could affect the commands that are available, so they\n         # must be processed early.\n-        parser = CommandParser(usage='%(prog)s subcommand [options] [args]', add_help=False, allow_abbrev=False)\n+        parser = CommandParser(prog=self.prog_name, usage='%(prog)s subcommand [options] [args]', add_help=False, allow_abbrev=False)\n         parser.add_argument('--settings')\n         parser.add_argument('--pythonpath')\n         parser.add_argument('args', nargs='*')  # catch-all\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15569",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0008930250000000001,
+ "judge_cost": 0.004776,
+ "pull_seconds": 1.0,
+ "run_seconds": 8.8,
+ "grade_seconds": 49.2,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change adds the cache clear to _unregister_lookup, which matches the upstream fix exactly.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.004776
+   },
+   "donecheck": {
+    "score": 0.4839065627700158,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py\nindex 0caa165e15..6917820604 100644\n--- a/django/db/models/query_utils.py\n+++ b/django/db/models/query_utils.py\n@@ -217,6 +217,7 @@ class RegisterLookupMixin:\n         if lookup_name is None:\n             lookup_name = lookup.lookup_name\n         del cls.class_lookups[lookup_name]\n+        cls._clear_cached_lookups()\n \n \n def select_related_descend(field, restricted, requested, load_fields, reverse=False):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

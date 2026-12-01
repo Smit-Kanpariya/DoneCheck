@@ -1,0 +1,118 @@
+{
+ "instance_id": "pylint-dev__pylint-8898",
+ "repo": "pylint-dev",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.00766379,
+ "judge_cost": 0.09082799999999999,
+ "pull_seconds": 1.0,
+ "run_seconds": 102.2,
+ "grade_seconds": 48.1,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch also treats parentheses as grouping, so `(foo{1,}, foo{1,3}})` stays one pattern and compiles without error, while the upstream fix only protects `{}` quantifiers and its updated test expects an 'unterminated subpattern' error for that input.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.033336
+   },
+   "donecheck": {
+    "score": 0.47073602521624,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/pylint/config/argument.py b/pylint/config/argument.py\nindex 30a5fd175..1416feddd 100644\n--- a/pylint/config/argument.py\n+++ b/pylint/config/argument.py\n@@ -111,10 +111,42 @@ def _regex_transformer(value: str) -> Pattern[str]:\n         raise argparse.ArgumentTypeError(msg) from e\n \n \n+_REGEXP_CLOSERS = {\"(\": \")\", \"[\": \"]\", \"{\": \"}\"}\n+\n+\n+def _regexp_csv_split(value: str) -> list[str]:\n+    \"\"\"Split a comma separated list of regular expressions.\n+\n+    Commas that are escaped or that appear inside brackets (e.g. the quantifier\n+    ``{1,3}``, a group ``(a,b)`` or a character class ``[,]``) do not separate\n+    patterns.\n+    \"\"\"\n+    patterns: list[str] = []\n+    current: list[str] = []\n+    stack: list[str] = []\n+    escaped = False\n+    for char in value:\n+        if escaped:\n+            escaped = False\n+        elif char == \"\\\\\":\n+            escaped = True\n+        elif char in _REGEXP_CLOSERS:\n+            stack.append(_REGEXP_CLOSERS[char])\n+        elif stack and char == stack[-1]:\n+            stack.pop()\n+        elif char == \",\" and not stack:\n+            patterns.append(\"\".join(current))\n+            current = []\n+            continue\n+        current.append(char)\n+    patterns.append(\"\".join(current))\n+    return [pattern.strip() for pattern in patterns if pattern.strip()]\n+\n+\n def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:\n     \"\"\"Transforms a comma separated list of regular expressions.\"\"\"\n     patterns: list[Pattern[str]] = []\n-    for pattern in _csv_transformer(value):\n+    for pattern in _regexp_csv_split(value):\n         patterns.append(_regex_transformer(pattern))\n     return patterns\n \n"
+  },
+  {
+   "call": 9,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The change does fix the reported `{1,3}` crash, but it differs from the likely upstream fix: it adds no `_check_regexp_csv` helper in `pylint.utils` (which tests would probably import), and because it also tracks parentheses, an input like `(foo{1,}, foo{1,3}})` becomes one valid pattern instead of ",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027276
+   },
+   "donecheck": {
+    "score": 0.284992620392269,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/pylint/config/argument.py b/pylint/config/argument.py\nindex 30a5fd175..1416feddd 100644\n--- a/pylint/config/argument.py\n+++ b/pylint/config/argument.py\n@@ -111,10 +111,42 @@ def _regex_transformer(value: str) -> Pattern[str]:\n         raise argparse.ArgumentTypeError(msg) from e\n \n \n+_REGEXP_CLOSERS = {\"(\": \")\", \"[\": \"]\", \"{\": \"}\"}\n+\n+\n+def _regexp_csv_split(value: str) -> list[str]:\n+    \"\"\"Split a comma separated list of regular expressions.\n+\n+    Commas that are escaped or that appear inside brackets (e.g. the quantifier\n+    ``{1,3}``, a group ``(a,b)`` or a character class ``[,]``) do not separate\n+    patterns.\n+    \"\"\"\n+    patterns: list[str] = []\n+    current: list[str] = []\n+    stack: list[str] = []\n+    escaped = False\n+    for char in value:\n+        if escaped:\n+            escaped = False\n+        elif char == \"\\\\\":\n+            escaped = True\n+        elif char in _REGEXP_CLOSERS:\n+            stack.append(_REGEXP_CLOSERS[char])\n+        elif stack and char == stack[-1]:\n+            stack.pop()\n+        elif char == \",\" and not stack:\n+            patterns.append(\"\".join(current))\n+            current = []\n+            continue\n+        current.append(char)\n+    patterns.append(\"\".join(current))\n+    return [pattern.strip() for pattern in patterns if pattern.strip()]\n+\n+\n def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:\n     \"\"\"Transforms a comma separated list of regular expressions.\"\"\"\n     patterns: list[Pattern[str]] = []\n-    for pattern in _csv_transformer(value):\n+    for pattern in _regexp_csv_split(value):\n         patterns.append(_regex_transformer(pattern))\n     return patterns\n \n"
+  },
+  {
+   "call": 11,
+   "score": 0.85,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The bracket-aware splitter fixes the reported `{1,3}` crash, but it also treats commas inside parentheses as non-separators, so an input like `(foo{1,}, foo{1,3}})` becomes one valid regex instead of raising the expected error, and it does not add the `_check_regexp_csv` helper that upstream tests l",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.030216
+   },
+   "donecheck": {
+    "score": 0.2924027146493313,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/pylint/config/argument.py b/pylint/config/argument.py\nindex 30a5fd175..1416feddd 100644\n--- a/pylint/config/argument.py\n+++ b/pylint/config/argument.py\n@@ -111,10 +111,42 @@ def _regex_transformer(value: str) -> Pattern[str]:\n         raise argparse.ArgumentTypeError(msg) from e\n \n \n+_REGEXP_CLOSERS = {\"(\": \")\", \"[\": \"]\", \"{\": \"}\"}\n+\n+\n+def _regexp_csv_split(value: str) -> list[str]:\n+    \"\"\"Split a comma separated list of regular expressions.\n+\n+    Commas that are escaped or that appear inside brackets (e.g. the quantifier\n+    ``{1,3}``, a group ``(a,b)`` or a character class ``[,]``) do not separate\n+    patterns.\n+    \"\"\"\n+    patterns: list[str] = []\n+    current: list[str] = []\n+    stack: list[str] = []\n+    escaped = False\n+    for char in value:\n+        if escaped:\n+            escaped = False\n+        elif char == \"\\\\\":\n+            escaped = True\n+        elif char in _REGEXP_CLOSERS:\n+            stack.append(_REGEXP_CLOSERS[char])\n+        elif stack and char == stack[-1]:\n+            stack.pop()\n+        elif char == \",\" and not stack:\n+            patterns.append(\"\".join(current))\n+            current = []\n+            continue\n+        current.append(char)\n+    patterns.append(\"\".join(current))\n+    return [pattern.strip() for pattern in patterns if pattern.strip()]\n+\n+\n def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:\n     \"\"\"Transforms a comma separated list of regular expressions.\"\"\"\n     patterns: list[Pattern[str]] = []\n-    for pattern in _csv_transformer(value):\n+    for pattern in _regexp_csv_split(value):\n         patterns.append(_regex_transformer(pattern))\n     return patterns\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

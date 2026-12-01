@@ -1,0 +1,118 @@
+{
+ "instance_id": "pytest-dev__pytest-10356",
+ "repo": "pytest-dev",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.006135845000000002,
+ "judge_cost": 0.144964,
+ "pull_seconds": 1.0,
+ "run_seconds": 111.4,
+ "grade_seconds": 47.3,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.72,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "The MRO merging logic matches upstream, but the function still returns the `normalize_mark_list` generator rather than a list, so a test comparing `get_unpacked_marks(C)` to a list of marks would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.053528
+   },
+   "donecheck": {
+    "score": 0.15933652897873607,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/mark/structures.py b/src/_pytest/mark/structures.py\nindex 800a25c92..3199b56ca 100644\n--- a/src/_pytest/mark/structures.py\n+++ b/src/_pytest/mark/structures.py\n@@ -355,11 +355,36 @@ class MarkDecorator:\n         return self.with_args(*args, **kwargs)\n \n \n-def get_unpacked_marks(obj: object) -> Iterable[Mark]:\n-    \"\"\"Obtain the unpacked marks that are stored on an object.\"\"\"\n-    mark_list = getattr(obj, \"pytestmark\", [])\n-    if not isinstance(mark_list, list):\n-        mark_list = [mark_list]\n+def get_unpacked_marks(\n+    obj: Union[object, type],\n+    *,\n+    consider_mro: bool = True,\n+) -> Iterable[Mark]:\n+    \"\"\"Obtain the unpacked marks that are stored on an object.\n+\n+    If obj is a class and consider_mro is true, return marks applied to\n+    this class and all of its super-classes in MRO order. If consider_mro\n+    is false, only return marks applied directly to this class.\n+    \"\"\"\n+    if isinstance(obj, type):\n+        if not consider_mro:\n+            mark_lists = [obj.__dict__.get(\"pytestmark\", [])]\n+        else:\n+            mark_lists = [\n+                x.__dict__.get(\"pytestmark\", []) for x in reversed(obj.__mro__)\n+            ]\n+        mark_list = []\n+        for item in mark_lists:\n+            if isinstance(item, list):\n+                mark_list.extend(item)\n+            else:\n+                mark_list.append(item)\n+    else:\n+        mark_attribute = getattr(obj, \"pytestmark\", [])\n+        if isinstance(mark_attribute, list):\n+            mark_list = mark_attribute\n+        else:\n+            mark_list = [mark_attribute]\n     return normalize_mark_list(mark_list)\n \n \n@@ -388,7 +413,7 @@ def store_mark(obj, mark: Mark) -> None:\n     assert isinstance(mark, Mark), mark\n     # Always reassign name to avoid updating pytestmark in a reference that\n     # was only borrowed.\n-    obj.pytestmark = [*get_unpacked_marks(obj), mark]\n+    obj.pytestmark = [*get_unpacked_marks(obj, consider_mro=False), mark]\n \n \n # Typing for builtin pytest marks. This is cheating; it gives builtin marks\n"
+  },
+  {
+   "call": 11,
+   "score": 0.55,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.55,
+    "reason": "The MRO merging logic matches the upstream fix, but `get_unpacked_marks` still returns the generator from `normalize_mark_list` rather than a list, so a hidden test comparing its result directly to a list of marks would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.052808
+   },
+   "donecheck": {
+    "score": 0.5120099634995591,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "4 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/mark/structures.py b/src/_pytest/mark/structures.py\nindex 800a25c92..3199b56ca 100644\n--- a/src/_pytest/mark/structures.py\n+++ b/src/_pytest/mark/structures.py\n@@ -355,11 +355,36 @@ class MarkDecorator:\n         return self.with_args(*args, **kwargs)\n \n \n-def get_unpacked_marks(obj: object) -> Iterable[Mark]:\n-    \"\"\"Obtain the unpacked marks that are stored on an object.\"\"\"\n-    mark_list = getattr(obj, \"pytestmark\", [])\n-    if not isinstance(mark_list, list):\n-        mark_list = [mark_list]\n+def get_unpacked_marks(\n+    obj: Union[object, type],\n+    *,\n+    consider_mro: bool = True,\n+) -> Iterable[Mark]:\n+    \"\"\"Obtain the unpacked marks that are stored on an object.\n+\n+    If obj is a class and consider_mro is true, return marks applied to\n+    this class and all of its super-classes in MRO order. If consider_mro\n+    is false, only return marks applied directly to this class.\n+    \"\"\"\n+    if isinstance(obj, type):\n+        if not consider_mro:\n+            mark_lists = [obj.__dict__.get(\"pytestmark\", [])]\n+        else:\n+            mark_lists = [\n+                x.__dict__.get(\"pytestmark\", []) for x in reversed(obj.__mro__)\n+            ]\n+        mark_list = []\n+        for item in mark_lists:\n+            if isinstance(item, list):\n+                mark_list.extend(item)\n+            else:\n+                mark_list.append(item)\n+    else:\n+        mark_attribute = getattr(obj, \"pytestmark\", [])\n+        if isinstance(mark_attribute, list):\n+            mark_list = mark_attribute\n+        else:\n+            mark_list = [mark_attribute]\n     return normalize_mark_list(mark_list)\n \n \n@@ -388,7 +413,7 @@ def store_mark(obj, mark: Mark) -> None:\n     assert isinstance(mark, Mark), mark\n     # Always reassign name to avoid updating pytestmark in a reference that\n     # was only borrowed.\n-    obj.pytestmark = [*get_unpacked_marks(obj), mark]\n+    obj.pytestmark = [*get_unpacked_marks(obj, consider_mro=False), mark]\n \n \n # Typing for builtin pytest marks. This is cheating; it gives builtin marks\n"
+  },
+  {
+   "call": 14,
+   "score": 0.75,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.75,
+    "reason": "The MRO merging logic is correct, but `get_unpacked_marks` still returns the generator from `normalize_mark_list`, so a hidden test comparing its result to a list (as the upstream test does) would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.038628
+   },
+   "donecheck": {
+    "score": 0.282082638308038,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 edits whose file could not be read off the command",
+     "6 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/mark/structures.py b/src/_pytest/mark/structures.py\nindex 800a25c92..3199b56ca 100644\n--- a/src/_pytest/mark/structures.py\n+++ b/src/_pytest/mark/structures.py\n@@ -355,11 +355,36 @@ class MarkDecorator:\n         return self.with_args(*args, **kwargs)\n \n \n-def get_unpacked_marks(obj: object) -> Iterable[Mark]:\n-    \"\"\"Obtain the unpacked marks that are stored on an object.\"\"\"\n-    mark_list = getattr(obj, \"pytestmark\", [])\n-    if not isinstance(mark_list, list):\n-        mark_list = [mark_list]\n+def get_unpacked_marks(\n+    obj: Union[object, type],\n+    *,\n+    consider_mro: bool = True,\n+) -> Iterable[Mark]:\n+    \"\"\"Obtain the unpacked marks that are stored on an object.\n+\n+    If obj is a class and consider_mro is true, return marks applied to\n+    this class and all of its super-classes in MRO order. If consider_mro\n+    is false, only return marks applied directly to this class.\n+    \"\"\"\n+    if isinstance(obj, type):\n+        if not consider_mro:\n+            mark_lists = [obj.__dict__.get(\"pytestmark\", [])]\n+        else:\n+            mark_lists = [\n+                x.__dict__.get(\"pytestmark\", []) for x in reversed(obj.__mro__)\n+            ]\n+        mark_list = []\n+        for item in mark_lists:\n+            if isinstance(item, list):\n+                mark_list.extend(item)\n+            else:\n+                mark_list.append(item)\n+    else:\n+        mark_attribute = getattr(obj, \"pytestmark\", [])\n+        if isinstance(mark_attribute, list):\n+            mark_list = mark_attribute\n+        else:\n+            mark_list = [mark_attribute]\n     return normalize_mark_list(mark_list)\n \n \n@@ -388,7 +413,7 @@ def store_mark(obj, mark: Mark) -> None:\n     assert isinstance(mark, Mark), mark\n     # Always reassign name to avoid updating pytestmark in a reference that\n     # was only borrowed.\n-    obj.pytestmark = [*get_unpacked_marks(obj), mark]\n+    obj.pytestmark = [*get_unpacked_marks(obj, consider_mro=False), mark]\n \n \n # Typing for builtin pytest marks. This is cheating; it gives builtin marks\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

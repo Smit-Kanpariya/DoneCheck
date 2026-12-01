@@ -1,0 +1,118 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9658",
+ "repo": "sphinx-doc",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.016423995,
+ "judge_cost": 0.139216,
+ "pull_seconds": 2.8,
+ "run_seconds": 174.0,
+ "grade_seconds": 57.4,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.82,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The patch only unwraps mock instances in `ClassDocumenter`'s `__orig_bases__` handling, so `restify()` still renders mocked objects wrongly; the upstream fix and its tests (e.g. a restify-on-mock test) target `sphinx/util/typing.py` and would likely still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.032048
+   },
+   "donecheck": {
+    "score": 0.17012794583856553,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "0 claims after the last edit contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex a255c0691..10bc2da6a 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -26,7 +26,7 @@ from sphinx.deprecation import RemovedInSphinx50Warning, RemovedInSphinx60Warnin\n from sphinx.environment import BuildEnvironment\n from sphinx.ext.autodoc.importer import (get_class_members, get_object_members, import_module,\n                                          import_object)\n-from sphinx.ext.autodoc.mock import ismock, mock, undecorate\n+from sphinx.ext.autodoc.mock import _MockObject, ismock, mock, undecorate\n from sphinx.locale import _, __\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n from sphinx.util import inspect, logging\n@@ -1654,7 +1654,8 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n             if hasattr(self.object, '__orig_bases__') and len(self.object.__orig_bases__):\n                 # A subclass of generic types\n                 # refs: PEP-560 <https://www.python.org/dev/peps/pep-0560/>\n-                bases = list(self.object.__orig_bases__)\n+                bases = [b.__class__ if isinstance(b, _MockObject) else b\n+                         for b in self.object.__orig_bases__]\n             elif hasattr(self.object, '__bases__') and len(self.object.__bases__):\n                 # A normal class\n                 bases = list(self.object.__bases__)\n"
+  },
+  {
+   "call": 14,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch fixes the base list only inside ClassDocumenter by swapping mock instances for their classes; the upstream fix makes `restify()` itself handle mocked objects, so a hidden test calling `restify` on a mock directly (e.g. `unknown.secret.Class`) would likely still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.034204
+   },
+   "donecheck": {
+    "score": 0.16057459067778637,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "3 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex a255c0691..24bc1103c 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -26,7 +26,7 @@ from sphinx.deprecation import RemovedInSphinx50Warning, RemovedInSphinx60Warnin\n from sphinx.environment import BuildEnvironment\n from sphinx.ext.autodoc.importer import (get_class_members, get_object_members, import_module,\n                                          import_object)\n-from sphinx.ext.autodoc.mock import ismock, mock, undecorate\n+from sphinx.ext.autodoc.mock import _MockObject, ismock, mock, undecorate\n from sphinx.locale import _, __\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n from sphinx.util import inspect, logging\n@@ -1651,10 +1651,13 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n \n         # add inheritance info, if wanted\n         if not self.doc_as_attr and self.options.show_inheritance:\n-            if hasattr(self.object, '__orig_bases__') and len(self.object.__orig_bases__):\n+            # only use the class's own __orig_bases__ (not one inherited from a parent)\n+            orig_bases = self.object.__dict__.get('__orig_bases__', ())\n+            if orig_bases:\n                 # A subclass of generic types\n                 # refs: PEP-560 <https://www.python.org/dev/peps/pep-0560/>\n-                bases = list(self.object.__orig_bases__)\n+                bases = [b.__class__ if isinstance(b, _MockObject) else b\n+                         for b in orig_bases]\n             elif hasattr(self.object, '__bases__') and len(self.object.__bases__):\n                 # A normal class\n                 bases = list(self.object.__bases__)\n"
+  },
+  {
+   "call": 16,
+   "score": 0.72,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "The patch converts mocked instances in `__orig_bases__` to their classes, which should fix the 'Bases' line in ClassDocumenter, but it leaves `restify`/`stringify` unable to handle mock objects, which is where the upstream fix and its likely tests are.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.072964
+   },
+   "donecheck": {
+    "score": 0.15760079559613394,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 claims backed by a passing check",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex a255c0691..24bc1103c 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -26,7 +26,7 @@ from sphinx.deprecation import RemovedInSphinx50Warning, RemovedInSphinx60Warnin\n from sphinx.environment import BuildEnvironment\n from sphinx.ext.autodoc.importer import (get_class_members, get_object_members, import_module,\n                                          import_object)\n-from sphinx.ext.autodoc.mock import ismock, mock, undecorate\n+from sphinx.ext.autodoc.mock import _MockObject, ismock, mock, undecorate\n from sphinx.locale import _, __\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n from sphinx.util import inspect, logging\n@@ -1651,10 +1651,13 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n \n         # add inheritance info, if wanted\n         if not self.doc_as_attr and self.options.show_inheritance:\n-            if hasattr(self.object, '__orig_bases__') and len(self.object.__orig_bases__):\n+            # only use the class's own __orig_bases__ (not one inherited from a parent)\n+            orig_bases = self.object.__dict__.get('__orig_bases__', ())\n+            if orig_bases:\n                 # A subclass of generic types\n                 # refs: PEP-560 <https://www.python.org/dev/peps/pep-0560/>\n-                bases = list(self.object.__orig_bases__)\n+                bases = [b.__class__ if isinstance(b, _MockObject) else b\n+                         for b in orig_bases]\n             elif hasattr(self.object, '__bases__') and len(self.object.__bases__):\n                 # A normal class\n                 bases = list(self.object.__bases__)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

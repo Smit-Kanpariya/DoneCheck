@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15525",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0016456649999999997,
+ "judge_cost": 0.013708,
+ "pull_seconds": 4.3,
+ "run_seconds": 13.3,
+ "grade_seconds": 46.5,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change matches the upstream fix: setting obj._state.db makes the foreign-key descriptor query the target database when computing the natural key.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013708
+   },
+   "donecheck": {
+    "score": 0.4839065627700158,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/core/serializers/base.py b/django/core/serializers/base.py\nindex da85cb4b92..517d2cad85 100644\n--- a/django/core/serializers/base.py\n+++ b/django/core/serializers/base.py\n@@ -336,7 +336,9 @@ def build_instance(Model, data, db):\n         and hasattr(default_manager, \"get_by_natural_key\")\n         and hasattr(Model, \"natural_key\")\n     ):\n-        natural_key = Model(**data).natural_key()\n+        obj = Model(**data)\n+        obj._state.db = db\n+        natural_key = obj.natural_key()\n         try:\n             data[Model._meta.pk.attname] = Model._meta.pk.to_python(\n                 default_manager.db_manager(db).get_by_natural_key(*natural_key).pk\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-11163",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0011571449999999998,
+ "judge_cost": 0.003304,
+ "pull_seconds": 3.8,
+ "run_seconds": 10.3,
+ "grade_seconds": 54.9,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change applies exactly the fix the report proposes, so model_to_dict() with fields=[] now skips every field and returns an empty dict.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.003304
+   },
+   "donecheck": {
+    "score": 0.25045125025116044,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/forms/models.py b/django/forms/models.py\nindex d157c291ef..5edbbd376f 100644\n--- a/django/forms/models.py\n+++ b/django/forms/models.py\n@@ -83,7 +83,7 @@ def model_to_dict(instance, fields=None, exclude=None):\n     for f in chain(opts.concrete_fields, opts.private_fields, opts.many_to_many):\n         if not getattr(f, 'editable', False):\n             continue\n-        if fields and f.name not in fields:\n+        if fields is not None and f.name not in fields:\n             continue\n         if exclude and f.name in exclude:\n             continue\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15268",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.00692778,
+ "judge_cost": 0.033908,
+ "pull_seconds": 4.9,
+ "run_seconds": 68.7,
+ "grade_seconds": 44.6,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.07,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.07,
+    "reason": "Making different AlterFooTogether operations on the same model reduce to True lets the optimizer step through them, so each pair collapses to the single final operation, matching the upstream approach.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.033908
+   },
+   "donecheck": {
+    "score": 0.5504947104304155,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py\nindex c120f5d32d..4dd03b31f2 100644\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -491,6 +491,17 @@ class AlterTogetherOptionOperation(ModelOptionOperation):\n             kwargs\n         )\n \n+    def reduce(self, operation, app_label):\n+        if (\n+            isinstance(operation, AlterTogetherOptionOperation) and\n+            self.name_lower == operation.name_lower and\n+            self.option_name != operation.option_name\n+        ):\n+            # Different AlterFooTogether options don't interact, so this\n+            # operation can be optimized through.\n+            return True\n+        return super().reduce(operation, app_label)\n+\n     def state_forwards(self, app_label, state):\n         state.alter_model_options(\n             app_label,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

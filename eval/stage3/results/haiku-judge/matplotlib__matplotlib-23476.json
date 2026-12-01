@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-23476",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0028330700000000005,
+ "judge_cost": 0.016724,
+ "pull_seconds": 57.0,
+ "run_seconds": 34.4,
+ "grade_seconds": 66.4,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change is identical to the upstream fix: it restores the original dpi when pickling, so unpickled figures no longer carry the pixel-ratio-scaled dpi.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016724
+   },
+   "donecheck": {
+    "score": 0.35449937381601765,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py\nindex c55864243a..6516816ed6 100755\n--- a/lib/matplotlib/figure.py\n+++ b/lib/matplotlib/figure.py\n@@ -3023,6 +3023,9 @@ class Figure(FigureBase):\n         # Set cached renderer to None -- it can't be pickled.\n         state[\"_cachedRenderer\"] = None\n \n+        # discard any changes to the dpi due to pixel ratio changes\n+        state[\"_dpi\"] = state.get('_original_dpi', state['_dpi'])\n+\n         # add version information to the state\n         state['__mpl_version__'] = mpl.__version__\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

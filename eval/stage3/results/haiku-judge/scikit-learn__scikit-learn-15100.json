@@ -1,0 +1,64 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-15100",
+ "repo": "scikit-learn",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00199681,
+ "judge_cost": 0.006472,
+ "pull_seconds": 1.0,
+ "run_seconds": 23.9,
+ "grade_seconds": 41.6,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.01,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.01,
+    "reason": "The change removes the early return for strings already in NFKD form, so combining characters are now always stripped; this matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.006472
+   },
+   "donecheck": {
+    "score": 0.15704230692697901,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sklearn/feature_extraction/text.py b/sklearn/feature_extraction/text.py\nindex bb5a9d646..11236d958 100644\n--- a/sklearn/feature_extraction/text.py\n+++ b/sklearn/feature_extraction/text.py\n@@ -130,10 +130,7 @@ def strip_accents_unicode(s):\n         ASCII equivalent.\n     \"\"\"\n     normalized = unicodedata.normalize('NFKD', s)\n-    if normalized == s:\n-        return s\n-    else:\n-        return ''.join([c for c in normalized if not unicodedata.combining(c)])\n+    return ''.join([c for c in normalized if not unicodedata.combining(c)])\n \n \n def strip_accents_ascii(s):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

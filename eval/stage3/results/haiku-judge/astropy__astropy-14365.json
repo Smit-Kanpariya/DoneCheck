@@ -1,0 +1,118 @@
+{
+ "instance_id": "astropy__astropy-14365",
+ "repo": "astropy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00506348,
+ "judge_cost": 0.078168,
+ "pull_seconds": 11.1,
+ "run_seconds": 87.8,
+ "grade_seconds": 165.7,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The regex now matches lowercase commands, but the data parser still checks `v == \"NO\"` case-sensitively, so a lowercase masked value like `no 0.21` will reach `float(\"no\")` and fail, which a lowercase round-trip test would likely hit.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023376
+   },
+   "donecheck": {
+    "score": 0.11758895051164148,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "2 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py\nindex 83a4f004a..768beb0de 100755\n--- a/astropy/io/ascii/qdp.py\n+++ b/astropy/io/ascii/qdp.py\n@@ -68,7 +68,7 @@ def _line_type(line, delimiter=None):\n     _new_re = rf\"NO({sep}NO)+\"\n     _data_re = rf\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\"\n     _type_re = rf\"^\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\s*(\\!(?P<comment>.*))?\\s*$\"\n-    _line_type_re = re.compile(_type_re)\n+    _line_type_re = re.compile(_type_re, re.IGNORECASE)\n     line = line.strip()\n     if not line:\n         return \"comment\"\n"
+  },
+  {
+   "call": 8,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "Making the regex case-insensitive lets lowercase `read serr 1 2` be recognized, but the data parser still checks `v == \"NO\"` exactly, so a lowercase `no` masked value would hit `float(\"no\")` and raise, which a lowercase round-trip test would likely catch.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027516
+   },
+   "donecheck": {
+    "score": 0.1504284856324703,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "5 claims backed by a passing check",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py\nindex 83a4f004a..768beb0de 100755\n--- a/astropy/io/ascii/qdp.py\n+++ b/astropy/io/ascii/qdp.py\n@@ -68,7 +68,7 @@ def _line_type(line, delimiter=None):\n     _new_re = rf\"NO({sep}NO)+\"\n     _data_re = rf\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\"\n     _type_re = rf\"^\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\s*(\\!(?P<comment>.*))?\\s*$\"\n-    _line_type_re = re.compile(_type_re)\n+    _line_type_re = re.compile(_type_re, re.IGNORECASE)\n     line = line.strip()\n     if not line:\n         return \"comment\"\n"
+  },
+  {
+   "call": 10,
+   "score": 0.8,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "Making the line-type regex case-insensitive fixes the reported `read serr` crash, but lowercase `no` mask values in data lines are still compared against uppercase `\"NO\"` and passed to `float()`, so files using lowercase `no` will raise ValueError.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027276
+   },
+   "donecheck": {
+    "score": 0.11581030044116004,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "7 claims backed by a passing check",
+     "3 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/astropy/io/ascii/qdp.py b/astropy/io/ascii/qdp.py\nindex 83a4f004a..768beb0de 100755\n--- a/astropy/io/ascii/qdp.py\n+++ b/astropy/io/ascii/qdp.py\n@@ -68,7 +68,7 @@ def _line_type(line, delimiter=None):\n     _new_re = rf\"NO({sep}NO)+\"\n     _data_re = rf\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\"\n     _type_re = rf\"^\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\s*(\\!(?P<comment>.*))?\\s*$\"\n-    _line_type_re = re.compile(_type_re)\n+    _line_type_re = re.compile(_type_re, re.IGNORECASE)\n     line = line.strip()\n     if not line:\n         return \"comment\"\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

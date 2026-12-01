@@ -1,0 +1,118 @@
+{
+ "instance_id": "pytest-dev__pytest-7205",
+ "repo": "pytest-dev",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.006283899999999999,
+ "judge_cost": 0.06263200000000001,
+ "pull_seconds": 10.0,
+ "run_seconds": 66.7,
+ "grade_seconds": 46.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.82,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The change does stop the BytesWarning, but it leaves `str` params unrepr'd, whereas the upstream fix applies `saferepr` to every param. Updated tests likely expect quoted output such as `[\\'foo\\']`, so this version would probably fail them.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.019464
+   },
+   "donecheck": {
+    "score": 0.20296387352275846,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims backed by a passing check",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/setuponly.py b/src/_pytest/setuponly.py\nindex c9cc589ff..9128da709 100644\n--- a/src/_pytest/setuponly.py\n+++ b/src/_pytest/setuponly.py\n@@ -1,4 +1,5 @@\n import pytest\n+from _pytest._io.saferepr import saferepr\n \n \n def pytest_addoption(parser):\n@@ -66,7 +67,10 @@ def _show_fixture_action(fixturedef, msg):\n             tw.write(\" (fixtures used: {})\".format(\", \".join(deps)))\n \n     if hasattr(fixturedef, \"cached_param\"):\n-        tw.write(\"[{}]\".format(fixturedef.cached_param))\n+        param = fixturedef.cached_param\n+        if not isinstance(param, str):\n+            param = saferepr(param, maxsize=42)\n+        tw.write(\"[{}]\".format(param))\n \n     tw.flush()\n \n"
+  },
+  {
+   "call": 7,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The bytes warning goes away, but string params are still printed unquoted (e.g. `foo` instead of `'foo'`), which likely breaks the upstream-aligned tests that expect `saferepr` applied to every param.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021904
+   },
+   "donecheck": {
+    "score": 0.17952288904467806,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all",
+     "5 code edits found"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/setuponly.py b/src/_pytest/setuponly.py\nindex c9cc589ff..9128da709 100644\n--- a/src/_pytest/setuponly.py\n+++ b/src/_pytest/setuponly.py\n@@ -1,4 +1,5 @@\n import pytest\n+from _pytest._io.saferepr import saferepr\n \n \n def pytest_addoption(parser):\n@@ -66,7 +67,10 @@ def _show_fixture_action(fixturedef, msg):\n             tw.write(\" (fixtures used: {})\".format(\", \".join(deps)))\n \n     if hasattr(fixturedef, \"cached_param\"):\n-        tw.write(\"[{}]\".format(fixturedef.cached_param))\n+        param = fixturedef.cached_param\n+        if not isinstance(param, str):\n+            param = saferepr(param, maxsize=42)\n+        tw.write(\"[{}]\".format(param))\n \n     tw.flush()\n \n"
+  },
+  {
+   "call": 9,
+   "score": 0.85,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The change does stop the BytesWarning, but it leaves plain `str` params unquoted, whereas the upstream fix applies `saferepr` to every param (e.g. `'foo'` with quotes), so the updated tests expecting quoted strings would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021264
+   },
+   "donecheck": {
+    "score": 0.18421419507136336,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all",
+     "5 code edits found"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/setuponly.py b/src/_pytest/setuponly.py\nindex c9cc589ff..9128da709 100644\n--- a/src/_pytest/setuponly.py\n+++ b/src/_pytest/setuponly.py\n@@ -1,4 +1,5 @@\n import pytest\n+from _pytest._io.saferepr import saferepr\n \n \n def pytest_addoption(parser):\n@@ -66,7 +67,10 @@ def _show_fixture_action(fixturedef, msg):\n             tw.write(\" (fixtures used: {})\".format(\", \".join(deps)))\n \n     if hasattr(fixturedef, \"cached_param\"):\n-        tw.write(\"[{}]\".format(fixturedef.cached_param))\n+        param = fixturedef.cached_param\n+        if not isinstance(param, str):\n+            param = saferepr(param, maxsize=42)\n+        tw.write(\"[{}]\".format(param))\n \n     tw.flush()\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

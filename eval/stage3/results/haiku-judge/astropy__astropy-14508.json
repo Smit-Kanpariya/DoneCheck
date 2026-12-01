@@ -1,0 +1,64 @@
+{
+ "instance_id": "astropy__astropy-14508",
+ "repo": "astropy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.003596295,
+ "judge_cost": 0.022744,
+ "pull_seconds": 2.8,
+ "run_seconds": 35.3,
+ "grade_seconds": 159.0,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "Using the shortest round-trip `repr` when it fits in 20 characters fixes the reported case and matches the upstream approach; the only gap is that float32 values are converted to float64, which still gives the same output as the old behaviour.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.022744
+   },
+   "donecheck": {
+    "score": 0.1482366728326463,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py\nindex 118bfced8..43e21a022 100644\n--- a/astropy/io/fits/card.py\n+++ b/astropy/io/fits/card.py\n@@ -1299,7 +1299,18 @@ def _format_value(value):\n \n def _format_float(value):\n     \"\"\"Format a floating number to make sure it gets the decimal point.\"\"\"\n-    value_str = f\"{value:.16G}\"\n+    # Prefer the shortest round-tripping representation (as produced by\n+    # Python) if it fits in the 20 character value field.  Formatting with\n+    # ``.16G`` can otherwise produce unnecessarily long strings, e.g.\n+    # 0.009125 -> 0.009124999999999999, which can force comments to be\n+    # truncated.\n+    value_str = None\n+    if np.isfinite(value):\n+        candidate = repr(float(value)).upper()\n+        if len(candidate) <= 20:\n+            value_str = candidate\n+    if value_str is None:\n+        value_str = f\"{value:.16G}\"\n     if \".\" not in value_str and \"E\" not in value_str:\n         value_str += \".0\"\n     elif \"E\" in value_str:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

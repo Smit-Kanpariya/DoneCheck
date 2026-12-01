@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16136",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.004378260000000001,
+ "judge_cost": 0.008972,
+ "pull_seconds": 1455.0,
+ "run_seconds": 32.8,
+ "grade_seconds": 45.2,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change mirrors the upstream Django fix by returning a coroutine from http_method_not_allowed when the view is async, which resolves the await error.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.008972
+   },
+   "donecheck": {
+    "score": 0.3913633037108115,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/views/generic/base.py b/django/views/generic/base.py\nindex db1842e3e5..3a3afb0c73 100644\n--- a/django/views/generic/base.py\n+++ b/django/views/generic/base.py\n@@ -148,7 +148,16 @@ class View:\n             request.path,\n             extra={\"status_code\": 405, \"request\": request},\n         )\n-        return HttpResponseNotAllowed(self._allowed_methods())\n+        response = HttpResponseNotAllowed(self._allowed_methods())\n+\n+        if self.view_is_async:\n+\n+            async def func():\n+                return response\n+\n+            return func()\n+        else:\n+            return response\n \n     def options(self, request, *args, **kwargs):\n         \"\"\"Handle responding to requests for the OPTIONS HTTP verb.\"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

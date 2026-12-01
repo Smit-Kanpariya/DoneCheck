@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13512",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0015401500000000001,
+ "judge_cost": 0.012116,
+ "pull_seconds": 4.1,
+ "run_seconds": 23.4,
+ "grade_seconds": 59.8,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "Adding `ensure_ascii=False` to `JSONField.prepare_value` makes the admin edit form show unicode characters directly, which is the core of the reported bug and likely matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012116
+   },
+   "donecheck": {
+    "score": 0.7812274715240678,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/forms/fields.py b/django/forms/fields.py\nindex 9de2c60b35..17c7956b53 100644\n--- a/django/forms/fields.py\n+++ b/django/forms/fields.py\n@@ -1258,7 +1258,7 @@ class JSONField(CharField):\n     def prepare_value(self, value):\n         if isinstance(value, InvalidJSONInput):\n             return value\n-        return json.dumps(value, cls=self.encoder)\n+        return json.dumps(value, ensure_ascii=False, cls=self.encoder)\n \n     def has_changed(self, initial, data):\n         if super().has_changed(initial, data):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

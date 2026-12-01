@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14580",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0019338950000000001,
+ "judge_cost": 0.00668,
+ "pull_seconds": 24.1,
+ "run_seconds": 18.0,
+ "grade_seconds": 48.7,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.02,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.02,
+    "reason": "The change exactly matches the upstream fix, adding the missing 'from django.db import models' import for the models.Model special case.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00668
+   },
+   "donecheck": {
+    "score": 0.29420606444302033,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py\nindex e19c881cda..072a2efc14 100755\n--- a/django/db/migrations/serializer.py\n+++ b/django/db/migrations/serializer.py\n@@ -273,7 +273,7 @@ class TupleSerializer(BaseSequenceSerializer):\n class TypeSerializer(BaseSerializer):\n     def serialize(self):\n         special_cases = [\n-            (models.Model, \"models.Model\", []),\n+            (models.Model, \"models.Model\", [\"from django.db import models\"]),\n             (type(None), 'type(None)', []),\n         ]\n         for case, string, imports in special_cases:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

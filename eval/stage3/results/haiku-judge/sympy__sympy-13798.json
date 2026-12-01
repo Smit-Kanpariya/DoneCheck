@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-13798",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0025452400000000003,
+ "judge_cost": 0.015776,
+ "pull_seconds": 11.3,
+ "run_seconds": 29.9,
+ "grade_seconds": 44.4,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change makes `latex()` pass any `mul_symbol` outside the four built-in choices straight through as the multiplication symbol, so `mul_symbol='\\,'` now works. It also falls back to `\\cdot` between numbers when the custom symbol is whitespace-like, which keeps output such as `1.5 \\cdot 3^{x}` read",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.015776
+   },
+   "donecheck": {
+    "score": 0.3463139916243702,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex ad4d7d961..d91f3b0a3 100644\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -156,11 +156,24 @@ def __init__(self, settings=None):\n             \"times\": r\" \\times \"\n         }\n \n-        self._settings['mul_symbol_latex'] = \\\n-            mul_symbol_table[self._settings['mul_symbol']]\n+        try:\n+            self._settings['mul_symbol_latex'] = \\\n+                mul_symbol_table[self._settings['mul_symbol']]\n+        except KeyError:\n+            self._settings['mul_symbol_latex'] = \\\n+                self._settings['mul_symbol']\n \n-        self._settings['mul_symbol_latex_numbers'] = \\\n-            mul_symbol_table[self._settings['mul_symbol'] or 'dot']\n+        try:\n+            self._settings['mul_symbol_latex_numbers'] = \\\n+                mul_symbol_table[self._settings['mul_symbol'] or 'dot']\n+        except KeyError:\n+            if (self._settings['mul_symbol'].strip() in\n+                    ['', ' ', '\\\\', '\\\\,', '\\\\:', '\\\\;', '\\\\quad']):\n+                self._settings['mul_symbol_latex_numbers'] = \\\n+                    mul_symbol_table['dot']\n+            else:\n+                self._settings['mul_symbol_latex_numbers'] = \\\n+                    self._settings['mul_symbol']\n \n         self._delim_dict = {'(': ')', '[': ']'}\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-24627",
+ "repo": "matplotlib",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00607334,
+ "judge_cost": 0.04564,
+ "pull_seconds": 2026.3,
+ "run_seconds": 121.9,
+ "grade_seconds": 277.8,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.25,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.25,
+    "reason": "The change unsets `.axes` and `.figure` on cleared children as upstream does, and clf reaches those artists via `ax.clear()`, but it will crash on every Axes creation if `self._children` is not already set before `__init__` first calls clear, which I could not confirm.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.04564
+   },
+   "donecheck": {
+    "score": 0.20420936859164376,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "a check that failed before the last edit passed after it",
+     "0 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/axes/_base.py b/lib/matplotlib/axes/_base.py\nindex 90b0bf117e..b51263b6d4 100644\n--- a/lib/matplotlib/axes/_base.py\n+++ b/lib/matplotlib/axes/_base.py\n@@ -1308,6 +1308,9 @@ class _AxesBase(martist.Artist):\n         self._get_patches_for_fill = _process_plot_var_args(self, 'fill')\n \n         self._gridOn = mpl.rcParams['axes.grid']\n+        for child in self._children:\n+            child.axes = None\n+            child.figure = None\n         self._children = []\n         self._mouseover_set = _OrderedSet()\n         self.child_axes = []\ndiff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py\nindex 6c18ba1a64..0d2bfaf750 100644\n--- a/lib/matplotlib/figure.py\n+++ b/lib/matplotlib/figure.py\n@@ -949,6 +949,9 @@ default: %(va)s\n             ax.clear()\n             self.delaxes(ax)  # Remove ax from self._axstack.\n \n+        for artist in [*self.artists, *self.lines, *self.patches,\n+                       *self.texts, *self.images, *self.legends]:\n+            artist.figure = None\n         self.artists = []\n         self.lines = []\n         self.patches = []\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

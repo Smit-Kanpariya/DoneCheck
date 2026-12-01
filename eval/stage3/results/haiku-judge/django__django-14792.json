@@ -1,0 +1,66 @@
+{
+ "instance_id": "django__django-14792",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.01015899,
+ "judge_cost": 0.031984,
+ "pull_seconds": 16.7,
+ "run_seconds": 124.6,
+ "grade_seconds": 45.7,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch fixes only the PostgreSQL `_prepare_tzname_delta`, but SQLite's datetime parsing still splits 'Etc/GMT-10' on the sign and applies a wrong offset, and the MySQL and Oracle backends are unchanged, so tests on those backends would likely still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.031984
+   },
+   "donecheck": {
+    "score": 0.5163142434519156,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/postgresql/operations.py b/django/db/backends/postgresql/operations.py\nindex 8d19872bea..f586b9bd1f 100644\n--- a/django/db/backends/postgresql/operations.py\n+++ b/django/db/backends/postgresql/operations.py\n@@ -44,10 +44,13 @@ class DatabaseOperations(BaseDatabaseOperations):\n         return \"DATE_TRUNC('%s', %s)\" % (lookup_type, field_name)\n \n     def _prepare_tzname_delta(self, tzname):\n-        if '+' in tzname:\n-            return tzname.replace('+', '-')\n-        elif '-' in tzname:\n-            return tzname.replace('-', '+')\n+        # Only fixed offsets (e.g. '+10') need their sign inverted, since\n+        # Postgres interprets them POSIX-style. Named zones such as\n+        # 'Etc/GMT-10' are passed through unchanged.\n+        if tzname.startswith('+'):\n+            return '-' + tzname[1:]\n+        elif tzname.startswith('-'):\n+            return '+' + tzname[1:]\n         return tzname\n \n     def _convert_field_to_tz(self, field_name, tzname):\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

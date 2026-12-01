@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16819",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.03954698,
+ "judge_cost": 0.017088,
+ "pull_seconds": 15.3,
+ "run_seconds": 199.8,
+ "grade_seconds": 44.9,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Adding an `AddIndex.reduce` that cancels a matching `RemoveIndex` should match the upstream fix, but tests that also expect `RemoveIndex`\u2192`AddIndex` or `AddIndex`\u2192`RenameIndex` reductions would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.017088
+   },
+   "donecheck": {
+    "score": 0.3655858902272261,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py\nindex 967a91fdc8..8219c07ce7 100644\n--- a/django/db/migrations/operations/models.py\n+++ b/django/db/migrations/operations/models.py\n@@ -833,6 +833,11 @@ class AddIndex(IndexOperation):\n         if self.allow_migrate_model(schema_editor.connection.alias, model):\n             schema_editor.remove_index(model, self.index)\n \n+    def reduce(self, operation, app_label):\n+        if isinstance(operation, RemoveIndex) and self.index.name == operation.name:\n+            return []\n+        return super().reduce(operation, app_label)\n+\n     def deconstruct(self):\n         kwargs = {\n             \"model_name\": self.model_name,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

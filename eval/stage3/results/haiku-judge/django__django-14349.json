@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14349",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00317955,
+ "judge_cost": 0.00814,
+ "pull_seconds": 118.8,
+ "run_seconds": 23.2,
+ "grade_seconds": 47.7,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.02,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.02,
+    "reason": "The change mirrors the official Django fix, rejecting tab, CR and LF characters before the URL is split.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00814
+   },
+   "donecheck": {
+    "score": 0.3736504765521858,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/core/validators.py b/django/core/validators.py\nindex a385819510..f9abec602c 100644\n--- a/django/core/validators.py\n+++ b/django/core/validators.py\n@@ -92,6 +92,7 @@ class URLValidator(RegexValidator):\n         r'\\Z', re.IGNORECASE)\n     message = _('Enter a valid URL.')\n     schemes = ['http', 'https', 'ftp', 'ftps']\n+    unsafe_chars = frozenset('\\t\\r\\n')\n \n     def __init__(self, schemes=None, **kwargs):\n         super().__init__(**kwargs)\n@@ -101,6 +102,8 @@ class URLValidator(RegexValidator):\n     def __call__(self, value):\n         if not isinstance(value, str):\n             raise ValidationError(self.message, code=self.code, params={'value': value})\n+        if self.unsafe_chars.intersection(value):\n+            raise ValidationError(self.message, code=self.code, params={'value': value})\n         # Check if the scheme is valid.\n         scheme = value.split('://')[0].lower()\n         if scheme not in self.schemes:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-24213",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00188592,
+ "judge_cost": 0.00868,
+ "pull_seconds": 3.1,
+ "run_seconds": 17.6,
+ "grade_seconds": 43.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change matches the upstream fix: comparing dimensional dependencies is exactly what equivalent_dims does.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00868
+   },
+   "donecheck": {
+    "score": 0.3271638066533841,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py\nindex a436880c4b..311a93c256 100755\n--- a/sympy/physics/units/unitsystem.py\n+++ b/sympy/physics/units/unitsystem.py\n@@ -175,7 +175,9 @@ def _collect_factor_and_dimension(self, expr):\n             for addend in expr.args[1:]:\n                 addend_factor, addend_dim = \\\n                     self._collect_factor_and_dimension(addend)\n-                if dim != addend_dim:\n+                dimsys = self.get_dimension_system()\n+                if dimsys.get_dimensional_dependencies(dim) != \\\n+                        dimsys.get_dimensional_dependencies(addend_dim):\n                     raise ValueError(\n                         'Dimension of \"{}\" is {}, '\n                         'but it should be {}'.format(\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

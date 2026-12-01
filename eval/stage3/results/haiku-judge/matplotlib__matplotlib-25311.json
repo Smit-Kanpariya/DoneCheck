@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-25311",
+ "repo": "matplotlib",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.008278564999999998,
+ "judge_cost": 0.026332,
+ "pull_seconds": 53.5,
+ "run_seconds": 169.4,
+ "grade_seconds": 222.8,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "Dropping `_draggable` in `Legend.__getstate__` and `Annotation.__getstate__` removes the only path from these artists to the unpicklable canvas, so `pickle.dumps(fig)` should succeed; the only cost is that draggability is lost after unpickling, which a rendering-comparison test would not catch.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.026332
+   },
+   "donecheck": {
+    "score": 0.2233180936832138,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "8 checks (tests or scripts) in all",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/legend.py b/lib/matplotlib/legend.py\nindex ff6abdb958..a511a5b521 100755\n--- a/lib/matplotlib/legend.py\n+++ b/lib/matplotlib/legend.py\n@@ -1170,6 +1170,13 @@ class Legend(Artist):\n             return inside, info\n         return self.legendPatch.contains(event)\n \n+    def __getstate__(self):\n+        state = super().__getstate__()\n+        # The draggable helper holds a reference to the figure canvas, which\n+        # cannot be pickled, so it is dropped (the legend becomes non-draggable).\n+        state['_draggable'] = None\n+        return state\n+\n     def set_draggable(self, state, use_blit=False, update='loc'):\n         \"\"\"\n         Enable or disable mouse dragging support of the legend.\ndiff --git a/lib/matplotlib/text.py b/lib/matplotlib/text.py\nindex 0f874ba33d..4f340df8b0 100755\n--- a/lib/matplotlib/text.py\n+++ b/lib/matplotlib/text.py\n@@ -1666,6 +1666,14 @@ class Annotation(Text, _AnnotationBase):\n         A `.FancyArrowPatch` to point from *xytext* to *xy*.\n     \"\"\"\n \n+    def __getstate__(self):\n+        state = super().__getstate__()\n+        # The draggable helper holds a reference to the figure canvas, which\n+        # cannot be pickled, so it is dropped (the annotation becomes\n+        # non-draggable).\n+        state['_draggable'] = None\n+        return state\n+\n     def __str__(self):\n         return f\"Annotation({self.xy[0]:g}, {self.xy[1]:g}, {self._text!r})\"\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

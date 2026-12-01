@@ -1,0 +1,118 @@
+{
+ "instance_id": "pydata__xarray-6599",
+ "repo": "pydata",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 18,
+ "cost": 0.09899368499999998,
+ "judge_cost": 0.098688,
+ "pull_seconds": 36.6,
+ "run_seconds": 2114.3,
+ "grade_seconds": 60.0,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "Removing the offset makes `datetime_to_numeric` subtract the array minimum for both datetimes and timedeltas, so a timedelta input like [1000, 2000, 3000] ns becomes [0, 1000, 2000] instead of being converted directly to floats as it should be.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.035576
+   },
+   "donecheck": {
+    "score": 0.20965005924545882,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 replies held no runnable command"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex 823cbe02..92ff4095 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -1937,7 +1937,6 @@ def _ensure_numeric(data: T_Xarray) -> T_Xarray:\n             return x.copy(\n                 data=datetime_to_numeric(\n                     x.data,\n-                    offset=np.datetime64(\"1970-01-01\"),\n                     datetime_unit=\"ns\",\n                 ),\n             )\n"
+  },
+  {
+   "call": 15,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "Removing the explicit offset makes `datetime_to_numeric` subtract each array's own minimum, so timedelta coordinates that don't start at zero are still shifted and give wrong results, and datetimes are no longer measured from the 1970 epoch that polyfit uses.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.030536
+   },
+   "donecheck": {
+    "score": 0.4006274800649589,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex 823cbe02..92ff4095 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -1937,7 +1937,6 @@ def _ensure_numeric(data: T_Xarray) -> T_Xarray:\n             return x.copy(\n                 data=datetime_to_numeric(\n                     x.data,\n-                    offset=np.datetime64(\"1970-01-01\"),\n                     datetime_unit=\"ns\",\n                 ),\n             )\n"
+  },
+  {
+   "call": 18,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "Removing the offset makes `datetime_to_numeric` fall back to subtracting the array minimum, so timedeltas (and datetimes) become shifted relative values rather than their absolute numeric values; for example, a timedelta range starting at 1 day would give wrong polynomial results.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.032576
+   },
+   "donecheck": {
+    "score": 0.31855736830875026,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex 823cbe02..92ff4095 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -1937,7 +1937,6 @@ def _ensure_numeric(data: T_Xarray) -> T_Xarray:\n             return x.copy(\n                 data=datetime_to_numeric(\n                     x.data,\n-                    offset=np.datetime64(\"1970-01-01\"),\n                     datetime_unit=\"ns\",\n                 ),\n             )\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

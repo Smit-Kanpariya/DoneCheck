@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-22871",
+ "repo": "matplotlib",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00428173,
+ "judge_cost": 0.03138,
+ "pull_seconds": 51.1,
+ "run_seconds": 48.7,
+ "grade_seconds": 53.0,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The patch keeps the year offset when month-level ticks contain no January within a single year, matching the upstream fix on likely test cases; it differs only in a rare edge case where years change but no tick falls in January.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.03138
+   },
+   "donecheck": {
+    "score": 0.12135358811808114,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/dates.py b/lib/matplotlib/dates.py\nindex 4d8ddf3ee5..df1080ae63 100644\n--- a/lib/matplotlib/dates.py\n+++ b/lib/matplotlib/dates.py\n@@ -798,7 +798,12 @@ class ConciseDateFormatter(ticker.Formatter):\n         for level in range(5, -1, -1):\n             if len(np.unique(tickdate[:, level])) > 1:\n                 if level < 2:\n-                    show_offset = False\n+                    # The year is only omitted from the offset if it is\n+                    # already shown in the labels (i.e. the years change, or\n+                    # a tick is labelled January and so carries the year).\n+                    if (level == 0 or np.any(tickdate[:, 1] == 1)\n+                            or len(np.unique(tickdate[:, 0])) > 1):\n+                        show_offset = False\n                 break\n             elif level == 0:\n                 # all tickdate are the same, so only micros might be different\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

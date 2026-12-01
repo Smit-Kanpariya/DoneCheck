@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13820",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0012893249999999998,
+ "judge_cost": 0.016376,
+ "pull_seconds": 12.0,
+ "run_seconds": 21.5,
+ "grade_seconds": 62.9,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change applies the proposed check, rejecting a module only when it lacks both __file__ and a list-typed __path__, which matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016376
+   },
+   "donecheck": {
+    "score": 0.45938420262277635,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/loader.py b/django/db/migrations/loader.py\nindex 95a5062ec9..a582eedeb4 100644\n--- a/django/db/migrations/loader.py\n+++ b/django/db/migrations/loader.py\n@@ -88,9 +88,14 @@ class MigrationLoader:\n                     continue\n                 raise\n             else:\n-                # Empty directories are namespaces.\n-                # getattr() needed on PY36 and older (replace w/attribute access).\n-                if getattr(module, '__file__', None) is None:\n+                # Empty directories are namespaces. Namespace packages have no\n+                # __file__ and do not use a list for __path__ (PEP 420). Frozen\n+                # environments may omit __file__ from regular packages, so only\n+                # reject modules that also lack a list-based __path__.\n+                if (\n+                    getattr(module, '__file__', None) is None and\n+                    not isinstance(getattr(module, '__path__', None), list)\n+                ):\n                     self.unmigrated_apps.add(app_config.label)\n                     continue\n                 # Module is not a package (e.g. migrations.py).\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

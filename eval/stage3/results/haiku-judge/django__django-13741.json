@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13741",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0015379900000000001,
+ "judge_cost": 0.011144,
+ "pull_seconds": 4.1,
+ "run_seconds": 29.7,
+ "grade_seconds": 107.2,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change matches the upstream fix: it defaults `disabled=True` on `ReadOnlyPasswordHashField` and removes the now-unnecessary `clean_password` from `UserChangeForm`.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.011144
+   },
+   "donecheck": {
+    "score": 0.14381539257726075,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/django/contrib/auth/forms.py b/django/contrib/auth/forms.py\nindex b9eb33329f..e6c88df167 100644\n--- a/django/contrib/auth/forms.py\n+++ b/django/contrib/auth/forms.py\n@@ -56,6 +56,7 @@ class ReadOnlyPasswordHashField(forms.Field):\n \n     def __init__(self, *args, **kwargs):\n         kwargs.setdefault(\"required\", False)\n+        kwargs.setdefault(\"disabled\", True)\n         super().__init__(*args, **kwargs)\n \n     def bound_data(self, data, initial):\n@@ -163,12 +164,6 @@ class UserChangeForm(forms.ModelForm):\n         if user_permissions:\n             user_permissions.queryset = user_permissions.queryset.select_related('content_type')\n \n-    def clean_password(self):\n-        # Regardless of what the user provides, return the initial value.\n-        # This is done here, rather than on the field, because the\n-        # field does not have access to the initial value\n-        return self.initial.get('password')\n-\n \n class AuthenticationForm(forms.Form):\n     \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

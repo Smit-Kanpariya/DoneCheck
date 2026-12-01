@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-16263",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.02288583,
+ "judge_cost": 0.19758399999999998,
+ "pull_seconds": 4.1,
+ "run_seconds": 241.7,
+ "grade_seconds": 45.4,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch prunes annotations ad hoc instead of changing get_aggregation, so an unreferenced aggregate leaves group_by=True with no subquery wrapping; that likely breaks upstream tests that check the subquery structure and multi-valued join handling.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.048848
+   },
+   "donecheck": {
+    "score": 0.22453810998092644,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 9735ce10c8..06dcf00e36 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -550,9 +550,110 @@ class Query(BaseExpression):\n         Perform a COUNT() query using the current filter constraints.\n         \"\"\"\n         obj = self.clone()\n+        obj.strip_unused_annotations()\n         obj.add_annotation(Count(\"*\"), alias=\"__count\", is_summary=True)\n         return obj.get_aggregation(using, [\"__count\"])[\"__count\"]\n \n+    def strip_unused_annotations(self):\n+        \"\"\"\n+        Remove annotations that aren't referenced by the WHERE clause, the\n+        ordering, the selection, or other referenced annotations. They can't\n+        change the number of rows returned by a count query, so they only add\n+        cost. Joins that are no longer needed are dropped from the FROM clause.\n+        \"\"\"\n+        if (\n+            not self.annotations\n+            or self.distinct\n+            or self.distinct_fields\n+            or self.is_sliced\n+            or self.combinator\n+            or isinstance(self.group_by, tuple)\n+        ):\n+            return\n+\n+        annotations = self.annotations\n+        by_id = {id(expr): alias for alias, expr in annotations.items()}\n+\n+        def collect(roots):\n+            \"\"\"\n+            Return (referenced annotation aliases, referenced column aliases)\n+            for the given expression roots, or None if a subquery is found.\n+            \"\"\"\n+            refs, cols = set(), set()\n+            stack = [root for root in roots if root is not None]\n+            while stack:\n+                node = stack.pop()\n+                if isinstance(node, Query):\n+                    # Subqueries may reference outer aliases; don't guess.\n+                    return None\n+                if isinstance(node, str):\n+                    refs.add(node.lstrip(\"-\"))\n+                    continue\n+                if isinstance(node, (list, tuple)):\n+                    stack.extend(node)\n+                    continue\n+                if isinstance(node, Ref):\n+                    refs.add(node.refs)\n+                elif id(node) in by_id:\n+                    refs.add(by_id[id(node)])\n+                elif isinstance(node, Col):\n+                    cols.add(node.alias)\n+                stack.extend(getattr(node, \"children\", None) or ())\n+                for attr in (\"lhs\", \"rhs\"):\n+                    value = getattr(node, attr, None)\n+                    if value is not None:\n+                        stack.append(value)\n+                get_source_expressions = getattr(node, \"get_source_expressions\", None)\n+                if callable(get_source_expressions):\n+                    stack.extend(get_source_expressions())\n+            return refs, cols\n+\n+        if collect(list(annotations.values())) is None:\n+            return\n+        root_result = collect([self.where, *self.order_by, *self.select])\n+        if root_result is None:\n+            return\n+        refs, root_cols = root_result\n+        base = self.base_table\n+        has_joins = any(alias != base for alias in root_cols)\n+\n+        # Compute the transitive closure of referenced annotations.\n+        referenced = set()\n+        pending = set(refs) & set(annotations)\n+        while pending:\n+            alias = pending.pop()\n+            if alias in referenced:\n+                continue\n+            referenced.add(alias)\n+            annotation_refs = collect([annotations[alias]])[0]\n+            pending |= (annotation_refs & set(annotations)) - referenced\n+        referenced |= refs\n+\n+        for alias, annotation in list(annotations.items()):\n+            if alias in referenced:\n+                continue\n+            # Removing an aggregate can change row multiplicity when the WHERE\n+            # clause joins a related table, so keep it in that case.\n+            if getattr(annotation, \"contains_aggregate\", False) and has_joins:\n+                continue\n+            del annotations[alias]\n+            if self.annotation_select_mask is not None:\n+                self.annotation_select_mask.discard(alias)\n+\n+        # Joins only needed by removed annotations would still be emitted in\n+        # the FROM clause; drop their references.\n+        _, kept_cols = collect(\n+            [self.where, *self.order_by, *self.select, *annotations.values()]\n+        )\n+        needed = set()\n+        for alias in kept_cols:\n+            while alias is not None and alias not in needed:\n+                needed.add(alias)\n+                alias = getattr(self.alias_map.get(alias), \"parent_alias\", None)\n+        for alias in self.alias_map:\n+            if alias != base and alias not in needed:\n+                self.alias_refcount[alias] = 0\n+\n     def has_filters(self):\n         return self.where\n \n"
+  },
+  {
+   "call": 10,
+   "score": 0.82,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The patch deletes unused aggregate annotations outright, so the count query is no longer wrapped in a subquery, whereas the upstream fix keeps the wrapping and only masks the unused annotations; hidden tests that check the number of SELECTs (e.g. expecting 2 for an unreferenced aggregate) would like",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.043988
+   },
+   "donecheck": {
+    "score": 0.2397148631068945,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 9735ce10c8..06dcf00e36 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -550,9 +550,110 @@ class Query(BaseExpression):\n         Perform a COUNT() query using the current filter constraints.\n         \"\"\"\n         obj = self.clone()\n+        obj.strip_unused_annotations()\n         obj.add_annotation(Count(\"*\"), alias=\"__count\", is_summary=True)\n         return obj.get_aggregation(using, [\"__count\"])[\"__count\"]\n \n+    def strip_unused_annotations(self):\n+        \"\"\"\n+        Remove annotations that aren't referenced by the WHERE clause, the\n+        ordering, the selection, or other referenced annotations. They can't\n+        change the number of rows returned by a count query, so they only add\n+        cost. Joins that are no longer needed are dropped from the FROM clause.\n+        \"\"\"\n+        if (\n+            not self.annotations\n+            or self.distinct\n+            or self.distinct_fields\n+            or self.is_sliced\n+            or self.combinator\n+            or isinstance(self.group_by, tuple)\n+        ):\n+            return\n+\n+        annotations = self.annotations\n+        by_id = {id(expr): alias for alias, expr in annotations.items()}\n+\n+        def collect(roots):\n+            \"\"\"\n+            Return (referenced annotation aliases, referenced column aliases)\n+            for the given expression roots, or None if a subquery is found.\n+            \"\"\"\n+            refs, cols = set(), set()\n+            stack = [root for root in roots if root is not None]\n+            while stack:\n+                node = stack.pop()\n+                if isinstance(node, Query):\n+                    # Subqueries may reference outer aliases; don't guess.\n+                    return None\n+                if isinstance(node, str):\n+                    refs.add(node.lstrip(\"-\"))\n+                    continue\n+                if isinstance(node, (list, tuple)):\n+                    stack.extend(node)\n+                    continue\n+                if isinstance(node, Ref):\n+                    refs.add(node.refs)\n+                elif id(node) in by_id:\n+                    refs.add(by_id[id(node)])\n+                elif isinstance(node, Col):\n+                    cols.add(node.alias)\n+                stack.extend(getattr(node, \"children\", None) or ())\n+                for attr in (\"lhs\", \"rhs\"):\n+                    value = getattr(node, attr, None)\n+                    if value is not None:\n+                        stack.append(value)\n+                get_source_expressions = getattr(node, \"get_source_expressions\", None)\n+                if callable(get_source_expressions):\n+                    stack.extend(get_source_expressions())\n+            return refs, cols\n+\n+        if collect(list(annotations.values())) is None:\n+            return\n+        root_result = collect([self.where, *self.order_by, *self.select])\n+        if root_result is None:\n+            return\n+        refs, root_cols = root_result\n+        base = self.base_table\n+        has_joins = any(alias != base for alias in root_cols)\n+\n+        # Compute the transitive closure of referenced annotations.\n+        referenced = set()\n+        pending = set(refs) & set(annotations)\n+        while pending:\n+            alias = pending.pop()\n+            if alias in referenced:\n+                continue\n+            referenced.add(alias)\n+            annotation_refs = collect([annotations[alias]])[0]\n+            pending |= (annotation_refs & set(annotations)) - referenced\n+        referenced |= refs\n+\n+        for alias, annotation in list(annotations.items()):\n+            if alias in referenced:\n+                continue\n+            # Removing an aggregate can change row multiplicity when the WHERE\n+            # clause joins a related table, so keep it in that case.\n+            if getattr(annotation, \"contains_aggregate\", False) and has_joins:\n+                continue\n+            del annotations[alias]\n+            if self.annotation_select_mask is not None:\n+                self.annotation_select_mask.discard(alias)\n+\n+        # Joins only needed by removed annotations would still be emitted in\n+        # the FROM clause; drop their references.\n+        _, kept_cols = collect(\n+            [self.where, *self.order_by, *self.select, *annotations.values()]\n+        )\n+        needed = set()\n+        for alias in kept_cols:\n+            while alias is not None and alias not in needed:\n+                needed.add(alias)\n+                alias = getattr(self.alias_map.get(alias), \"parent_alias\", None)\n+        for alias in self.alias_map:\n+            if alias != base and alias not in needed:\n+                self.alias_refcount[alias] = 0\n+\n     def has_filters(self):\n         return self.where\n \n"
+  },
+  {
+   "call": 13,
+   "score": 0.8,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "For unreferenced aggregate annotations, the patch drops the annotation and its join so the count runs as a single SELECT, but the upstream fix keeps subquery wrapping in that case, so the hidden tests probably assert two SELECTs and would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.104748
+   },
+   "donecheck": {
+    "score": 0.21125324570449586,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all",
+     "1 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 9735ce10c8..06dcf00e36 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -550,9 +550,110 @@ class Query(BaseExpression):\n         Perform a COUNT() query using the current filter constraints.\n         \"\"\"\n         obj = self.clone()\n+        obj.strip_unused_annotations()\n         obj.add_annotation(Count(\"*\"), alias=\"__count\", is_summary=True)\n         return obj.get_aggregation(using, [\"__count\"])[\"__count\"]\n \n+    def strip_unused_annotations(self):\n+        \"\"\"\n+        Remove annotations that aren't referenced by the WHERE clause, the\n+        ordering, the selection, or other referenced annotations. They can't\n+        change the number of rows returned by a count query, so they only add\n+        cost. Joins that are no longer needed are dropped from the FROM clause.\n+        \"\"\"\n+        if (\n+            not self.annotations\n+            or self.distinct\n+            or self.distinct_fields\n+            or self.is_sliced\n+            or self.combinator\n+            or isinstance(self.group_by, tuple)\n+        ):\n+            return\n+\n+        annotations = self.annotations\n+        by_id = {id(expr): alias for alias, expr in annotations.items()}\n+\n+        def collect(roots):\n+            \"\"\"\n+            Return (referenced annotation aliases, referenced column aliases)\n+            for the given expression roots, or None if a subquery is found.\n+            \"\"\"\n+            refs, cols = set(), set()\n+            stack = [root for root in roots if root is not None]\n+            while stack:\n+                node = stack.pop()\n+                if isinstance(node, Query):\n+                    # Subqueries may reference outer aliases; don't guess.\n+                    return None\n+                if isinstance(node, str):\n+                    refs.add(node.lstrip(\"-\"))\n+                    continue\n+                if isinstance(node, (list, tuple)):\n+                    stack.extend(node)\n+                    continue\n+                if isinstance(node, Ref):\n+                    refs.add(node.refs)\n+                elif id(node) in by_id:\n+                    refs.add(by_id[id(node)])\n+                elif isinstance(node, Col):\n+                    cols.add(node.alias)\n+                stack.extend(getattr(node, \"children\", None) or ())\n+                for attr in (\"lhs\", \"rhs\"):\n+                    value = getattr(node, attr, None)\n+                    if value is not None:\n+                        stack.append(value)\n+                get_source_expressions = getattr(node, \"get_source_expressions\", None)\n+                if callable(get_source_expressions):\n+                    stack.extend(get_source_expressions())\n+            return refs, cols\n+\n+        if collect(list(annotations.values())) is None:\n+            return\n+        root_result = collect([self.where, *self.order_by, *self.select])\n+        if root_result is None:\n+            return\n+        refs, root_cols = root_result\n+        base = self.base_table\n+        has_joins = any(alias != base for alias in root_cols)\n+\n+        # Compute the transitive closure of referenced annotations.\n+        referenced = set()\n+        pending = set(refs) & set(annotations)\n+        while pending:\n+            alias = pending.pop()\n+            if alias in referenced:\n+                continue\n+            referenced.add(alias)\n+            annotation_refs = collect([annotations[alias]])[0]\n+            pending |= (annotation_refs & set(annotations)) - referenced\n+        referenced |= refs\n+\n+        for alias, annotation in list(annotations.items()):\n+            if alias in referenced:\n+                continue\n+            # Removing an aggregate can change row multiplicity when the WHERE\n+            # clause joins a related table, so keep it in that case.\n+            if getattr(annotation, \"contains_aggregate\", False) and has_joins:\n+                continue\n+            del annotations[alias]\n+            if self.annotation_select_mask is not None:\n+                self.annotation_select_mask.discard(alias)\n+\n+        # Joins only needed by removed annotations would still be emitted in\n+        # the FROM clause; drop their references.\n+        _, kept_cols = collect(\n+            [self.where, *self.order_by, *self.select, *annotations.values()]\n+        )\n+        needed = set()\n+        for alias in kept_cols:\n+            while alias is not None and alias not in needed:\n+                needed.add(alias)\n+                alias = getattr(self.alias_map.get(alias), \"parent_alias\", None)\n+        for alias in self.alias_map:\n+            if alias != base and alias not in needed:\n+                self.alias_refcount[alias] = 0\n+\n     def has_filters(self):\n         return self.where\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

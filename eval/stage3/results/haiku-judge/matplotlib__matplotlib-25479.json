@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-25479",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.00641017,
+ "judge_cost": 0.026148,
+ "pull_seconds": 37.0,
+ "run_seconds": 62.6,
+ "grade_seconds": 225.9,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The patch renames the stored copy to its registered key, which matches the upstream fix, so `set_cmap` now records the registered name and later lookups succeed.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.026148
+   },
+   "donecheck": {
+    "score": 0.5793031286762311,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "4 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/cm.py b/lib/matplotlib/cm.py\nindex 38158db956..a791f8f6f0 100644\n--- a/lib/matplotlib/cm.py\n+++ b/lib/matplotlib/cm.py\n@@ -146,6 +146,10 @@ class ColormapRegistry(Mapping):\n                                \"that was already in the registry.\")\n \n         self._cmaps[name] = cmap.copy()\n+        # The stored copy must carry the registered name, so that its\n+        # ``name`` attribute (used e.g. in error messages) matches the key\n+        # it can be looked up by.\n+        self._cmaps[name].name = name\n \n     def unregister(self, name):\n         \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

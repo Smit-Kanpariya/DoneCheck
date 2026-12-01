@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14089",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.001140395,
+ "judge_cost": 0.006988,
+ "pull_seconds": 12.7,
+ "run_seconds": 15.6,
+ "grade_seconds": 43.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.02,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.02,
+    "reason": "The change adds a `__reversed__` method that returns `reversed(self.dict)`, which matches the upstream fix and works on Python 3.8+.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.006988
+   },
+   "donecheck": {
+    "score": 0.3015420585972207,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/utils/datastructures.py b/django/utils/datastructures.py\nindex 871b016715..99f9ff2a72 100644\n--- a/django/utils/datastructures.py\n+++ b/django/utils/datastructures.py\n@@ -25,6 +25,9 @@ class OrderedSet:\n     def __iter__(self):\n         return iter(self.dict)\n \n+    def __reversed__(self):\n+        return reversed(self.dict)\n+\n     def __contains__(self, item):\n         return item in self.dict\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

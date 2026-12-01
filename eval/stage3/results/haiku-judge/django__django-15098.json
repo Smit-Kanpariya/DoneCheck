@@ -1,0 +1,116 @@
+{
+ "instance_id": "django__django-15098",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 17,
+ "cost": 0.018287050000000003,
+ "judge_cost": 0.132908,
+ "pull_seconds": 4.4,
+ "run_seconds": 190.8,
+ "grade_seconds": 64.5,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.72,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "The new regex handles only language-script-region prefixes, not other three-part tags such as '/de-ch-1901/' (language-region-variant), which upstream's `{0,2}` fix and its tests likely cover.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.024128
+   },
+   "donecheck": {
+    "score": 0.6758753109429354,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/utils/translation/trans_real.py b/django/utils/translation/trans_real.py\nindex 7dcc77b46c..1025042270 100644\n--- a/django/utils/translation/trans_real.py\n+++ b/django/utils/translation/trans_real.py\n@@ -43,7 +43,7 @@ language_code_re = _lazy_re_compile(\n     re.IGNORECASE\n )\n \n-language_code_prefix_re = _lazy_re_compile(r'^/(\\w+([@-]\\w+)?)(/|$)')\n+language_code_prefix_re = _lazy_re_compile(r'^/(\\w+(?:-[a-zA-Z]{4}-(?:[a-zA-Z]{2}|\\d{3})|[@-]\\w+)?)(/|$)')\n \n \n @receiver(setting_changed)\n"
+  },
+  {
+   "call": 12,
+   "score": 0.72,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "The new regex only accepts a language with a 4-letter script plus region (or one subtag), so tags like 'de-ch-1901' or 'de-at-1996', which the upstream fix (`{0,2}` subtags) and likely its tests cover, still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.040324
+   },
+   "donecheck": {
+    "score": 0.6664026192216248,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "1 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 6ea18dd22f..5c5e9f3834 100644\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -322,7 +322,10 @@ class LocalePrefixPattern:\n \n     def match(self, path):\n         language_prefix = self.language_prefix\n-        if path.startswith(language_prefix):\n+        # Language tags are case-insensitive (RFC 5646), e.g. \"en-Latn-US\" and\n+        # \"en-latn-us\" name the same language, while get_language() always\n+        # returns the lowercased form.\n+        if path[:len(language_prefix)].lower() == language_prefix.lower():\n             return path[len(language_prefix):], (), {}\n         return None\n \ndiff --git a/django/utils/translation/trans_real.py b/django/utils/translation/trans_real.py\nindex 7dcc77b46c..1025042270 100644\n--- a/django/utils/translation/trans_real.py\n+++ b/django/utils/translation/trans_real.py\n@@ -43,7 +43,7 @@ language_code_re = _lazy_re_compile(\n     re.IGNORECASE\n )\n \n-language_code_prefix_re = _lazy_re_compile(r'^/(\\w+([@-]\\w+)?)(/|$)')\n+language_code_prefix_re = _lazy_re_compile(r'^/(\\w+(?:-[a-zA-Z]{4}-(?:[a-zA-Z]{2}|\\d{3})|[@-]\\w+)?)(/|$)')\n \n \n @receiver(setting_changed)\n"
+  },
+  {
+   "call": 17,
+   "score": 0.15,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.15,
+    "reason": "The widened prefix regex now captures script+region tags such as en-latn-us and en-Latn-US, so i18n_patterns can resolve them; the extra to_locale behaviour change is a small risk for existing tests.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.068456
+   },
+   "donecheck": {
+    "score": 0.6415327736057523,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "3 claims contradicted by the record",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/urls/resolvers.py b/django/urls/resolvers.py\nindex 6ea18dd22f..5c5e9f3834 100644\n--- a/django/urls/resolvers.py\n+++ b/django/urls/resolvers.py\n@@ -322,7 +322,10 @@ class LocalePrefixPattern:\n \n     def match(self, path):\n         language_prefix = self.language_prefix\n-        if path.startswith(language_prefix):\n+        # Language tags are case-insensitive (RFC 5646), e.g. \"en-Latn-US\" and\n+        # \"en-latn-us\" name the same language, while get_language() always\n+        # returns the lowercased form.\n+        if path[:len(language_prefix)].lower() == language_prefix.lower():\n             return path[len(language_prefix):], (), {}\n         return None\n \ndiff --git a/django/utils/translation/__init__.py b/django/utils/translation/__init__.py\nindex 29ac60ad1d..c4fb89f71a 100644\n--- a/django/utils/translation/__init__.py\n+++ b/django/utils/translation/__init__.py\n@@ -210,6 +210,14 @@ def to_locale(language):\n     # capitalized; e.g. en-us becomes en_US.\n     country, _, tail = country.partition('-')\n     country = country.title() if len(country) > 2 else country.upper()\n+    # A script subtag may be followed by a region subtag; e.g. en-latn-us\n+    # becomes en_Latn_US.\n+    if len(country) > 2 and tail:\n+        region, _, rest = tail.partition('-')\n+        if (len(region) == 2 and region.isalpha()) or (\n+                len(region) == 3 and region.isdigit()):\n+            country += '_' + region.upper()\n+            tail = rest\n     if tail:\n         country += '-' + tail\n     return lang + '_' + country\ndiff --git a/django/utils/translation/trans_real.py b/django/utils/translation/trans_real.py\nindex 7dcc77b46c..1025042270 100644\n--- a/django/utils/translation/trans_real.py\n+++ b/django/utils/translation/trans_real.py\n@@ -43,7 +43,7 @@ language_code_re = _lazy_re_compile(\n     re.IGNORECASE\n )\n \n-language_code_prefix_re = _lazy_re_compile(r'^/(\\w+([@-]\\w+)?)(/|$)')\n+language_code_prefix_re = _lazy_re_compile(r'^/(\\w+(?:-[a-zA-Z]{4}-(?:[a-zA-Z]{2}|\\d{3})|[@-]\\w+)?)(/|$)')\n \n \n @receiver(setting_changed)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

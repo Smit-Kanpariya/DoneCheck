@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-25332",
+ "repo": "matplotlib",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.003088115,
+ "judge_cost": 0.018712,
+ "pull_seconds": 71.0,
+ "run_seconds": 44.9,
+ "grade_seconds": 275.1,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change gives `Grouper` `__getstate__`/`__setstate__` methods that swap weakrefs for strong references when pickling and back to weakrefs when unpickling, which matches the upstream fix and also preserves the shared group lists.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018712
+   },
+   "donecheck": {
+    "score": 0.11552544837668646,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/cbook.py b/lib/matplotlib/cbook.py\nindex c9699b2e21..551d0f8f5d 100755\n--- a/lib/matplotlib/cbook.py\n+++ b/lib/matplotlib/cbook.py\n@@ -788,6 +788,32 @@ class Grouper:\n     def __init__(self, init=()):\n         self._mapping = {weakref.ref(x): [weakref.ref(x)] for x in init}\n \n+    def __getstate__(self):\n+        # Weak references cannot be pickled, so convert them to strong\n+        # references. Group lists are shared between their members, so keep\n+        # that sharing intact by converting each list only once.\n+        groups = {}\n+        mapping = {}\n+        for key, group in self._mapping.items():\n+            obj = key()\n+            if obj is None:\n+                continue\n+            if id(group) not in groups:\n+                groups[id(group)] = [ref() for ref in group if ref() is not None]\n+            mapping[obj] = groups[id(group)]\n+        return {**vars(self), \"_mapping\": mapping}\n+\n+    def __setstate__(self, state):\n+        vars(self).update(state)\n+        # Convert strong references back to weak ones, preserving sharing.\n+        groups = {}\n+        mapping = {}\n+        for key, group in self._mapping.items():\n+            if id(group) not in groups:\n+                groups[id(group)] = [weakref.ref(x) for x in group]\n+            mapping[weakref.ref(key)] = groups[id(group)]\n+        self._mapping = mapping\n+\n     def __contains__(self, item):\n         return weakref.ref(item) in self._mapping\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

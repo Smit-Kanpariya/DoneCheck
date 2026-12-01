@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-13023",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 14,
+ "cost": 0.005418030000000001,
+ "judge_cost": 0.047507999999999995,
+ "pull_seconds": 3.6,
+ "run_seconds": 82.9,
+ "grade_seconds": 57.6,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch catches TypeError but not ValueError, and `decimal.Decimal(())` and `decimal.Decimal([])` raise ValueError, so likely tests covering empty tuples and lists would still fail to get a ValidationError.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013116
+   },
+   "donecheck": {
+    "score": 0.36172963126795143,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py\nindex 0fd69059ee..693eee36a7 100644\n--- a/django/db/models/fields/__init__.py\n+++ b/django/db/models/fields/__init__.py\n@@ -1501,7 +1501,7 @@ class DecimalField(Field):\n             return self.context.create_decimal_from_float(value)\n         try:\n             return decimal.Decimal(value)\n-        except decimal.InvalidOperation:\n+        except (decimal.InvalidOperation, TypeError):\n             raise exceptions.ValidationError(\n                 self.error_messages['invalid'],\n                 code='invalid',\n"
+  },
+  {
+   "call": 9,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch catches only `TypeError`, but `decimal.Decimal(())` and `decimal.Decimal([])` raise `ValueError`, so tuple or list inputs would still escape instead of becoming a `ValidationError`, and the upstream tests likely cover those cases.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.017976
+   },
+   "donecheck": {
+    "score": 0.17578114453530616,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py\nindex 0fd69059ee..693eee36a7 100644\n--- a/django/db/models/fields/__init__.py\n+++ b/django/db/models/fields/__init__.py\n@@ -1501,7 +1501,7 @@ class DecimalField(Field):\n             return self.context.create_decimal_from_float(value)\n         try:\n             return decimal.Decimal(value)\n-        except decimal.InvalidOperation:\n+        except (decimal.InvalidOperation, TypeError):\n             raise exceptions.ValidationError(\n                 self.error_messages['invalid'],\n                 code='invalid',\n"
+  },
+  {
+   "call": 14,
+   "score": 0.62,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.62,
+    "reason": "Catching TypeError covers dicts, but empty or malformed tuples and lists make Decimal() raise ValueError, which is still uncaught; the upstream fix also catches ValueError and its tests likely include such values.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016416
+   },
+   "donecheck": {
+    "score": 0.4863366936944253,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "5 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py\nindex 0fd69059ee..693eee36a7 100644\n--- a/django/db/models/fields/__init__.py\n+++ b/django/db/models/fields/__init__.py\n@@ -1501,7 +1501,7 @@ class DecimalField(Field):\n             return self.context.create_decimal_from_float(value)\n         try:\n             return decimal.Decimal(value)\n-        except decimal.InvalidOperation:\n+        except (decimal.InvalidOperation, TypeError):\n             raise exceptions.ValidationError(\n                 self.error_messages['invalid'],\n                 code='invalid',\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

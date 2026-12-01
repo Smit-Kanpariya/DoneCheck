@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-14976",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00189713,
+ "judge_cost": 0.023852,
+ "pull_seconds": 3.1,
+ "run_seconds": 29.6,
+ "grade_seconds": 41.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change adds an MpmathPrinter._print_Rational that emits mpmath.mpf(p)/mpmath.mpf(q), which is essentially the upstream fix, so lambdify's mpmath output now evaluates rationals at full precision.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023852
+   },
+   "donecheck": {
+    "score": 0.11996042932854187,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex d06901425..fc7b586f5 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -332,6 +332,12 @@ def _print_Float(self, e):\n         return '{func}({args})'.format(func=self._module_format('mpmath.mpf'), args=args)\n \n \n+    def _print_Rational(self, e):\n+        return \"{0}({1})/{0}({2})\".format(\n+            self._module_format(\"mpmath.mpf\"),\n+            self._print(e.p),\n+            self._print(e.q))\n+\n     def _print_uppergamma(self, e):\n         return \"{0}({1}, {2}, {3})\".format(\n             self._module_format('mpmath.gammainc'),\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-18211",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.002816275,
+ "judge_cost": 0.018052,
+ "pull_seconds": 3.5,
+ "run_seconds": 44.1,
+ "grade_seconds": 55.7,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change catches the `NotImplementedError` raised by `solve_univariate_inequality` in `Relational._eval_as_set` and returns `ConditionSet(x, self, S.Reals)` instead, which is exactly what `as_set()` should give for this example.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018052
+   },
+   "donecheck": {
+    "score": 0.17979000436396744,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "1 existing files changed"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/relational.py b/sympy/core/relational.py\nindex f581bfa3c4..1dd4f44463 100644\n--- a/sympy/core/relational.py\n+++ b/sympy/core/relational.py\n@@ -389,10 +389,17 @@ def __nonzero__(self):\n     def _eval_as_set(self):\n         # self is univariate and periodicity(self, x) in (0, None)\n         from sympy.solvers.inequalities import solve_univariate_inequality\n+        from sympy.sets.conditionset import ConditionSet\n         syms = self.free_symbols\n         assert len(syms) == 1\n         x = syms.pop()\n-        return solve_univariate_inequality(self, x, relational=False)\n+        try:\n+            xset = solve_univariate_inequality(self, x, relational=False)\n+        except NotImplementedError:\n+            # solve_univariate_inequality raises NotImplementedError for\n+            # unsolvable equations/inequalities.\n+            xset = ConditionSet(x, self, S.Reals)\n+        return xset\n \n     @property\n     def binary_symbols(self):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

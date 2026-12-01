@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-15732",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.00790434,
+ "judge_cost": 0.045316,
+ "pull_seconds": 5.7,
+ "run_seconds": 97.4,
+ "grade_seconds": 61.4,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "Adding `primary_key=False` filters out the PK constraint, but a field with its own `unique=True` constraint still matches alongside the unique_together constraint, so the 'expected one constraint' error persists in that case.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016132
+   },
+   "donecheck": {
+    "score": 0.5131010529617791,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/base/schema.py b/django/db/backends/base/schema.py\nindex f2ca8c8df9..594b155c93 100644\n--- a/django/db/backends/base/schema.py\n+++ b/django/db/backends/base/schema.py\n@@ -528,7 +528,10 @@ class BaseDatabaseSchemaEditor:\n         # Deleted uniques\n         for fields in olds.difference(news):\n             self._delete_composed_index(\n-                model, fields, {\"unique\": True}, self.sql_delete_unique\n+                model,\n+                fields,\n+                {\"unique\": True, \"primary_key\": False},\n+                self.sql_delete_unique,\n             )\n         # Created uniques\n         for field_names in news.difference(olds):\n"
+  },
+  {
+   "call": 9,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "Excluding primary-key constraints fixes the exact pk case in the report, but a field declared with unique=True plus a matching unique_together still yields two non-pk unique constraints, so the deletion still fails; the upstream fix also picks the constraint whose name matches the default unique_tog",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016312
+   },
+   "donecheck": {
+    "score": 0.14447870262898777,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "2 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/base/schema.py b/django/db/backends/base/schema.py\nindex f2ca8c8df9..594b155c93 100644\n--- a/django/db/backends/base/schema.py\n+++ b/django/db/backends/base/schema.py\n@@ -528,7 +528,10 @@ class BaseDatabaseSchemaEditor:\n         # Deleted uniques\n         for fields in olds.difference(news):\n             self._delete_composed_index(\n-                model, fields, {\"unique\": True}, self.sql_delete_unique\n+                model,\n+                fields,\n+                {\"unique\": True, \"primary_key\": False},\n+                self.sql_delete_unique,\n             )\n         # Created uniques\n         for field_names in news.difference(olds):\n"
+  },
+  {
+   "call": 12,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "Excluding primary-key constraints only covers the PK case; the title's case, a field with its own unique=True constraint, still leaves two non-PK unique constraints on the column, so `_delete_composed_index` will still find more than one and raise.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012872
+   },
+   "donecheck": {
+    "score": 0.16591356194638585,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "2 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/base/schema.py b/django/db/backends/base/schema.py\nindex f2ca8c8df9..594b155c93 100644\n--- a/django/db/backends/base/schema.py\n+++ b/django/db/backends/base/schema.py\n@@ -528,7 +528,10 @@ class BaseDatabaseSchemaEditor:\n         # Deleted uniques\n         for fields in olds.difference(news):\n             self._delete_composed_index(\n-                model, fields, {\"unique\": True}, self.sql_delete_unique\n+                model,\n+                fields,\n+                {\"unique\": True, \"primary_key\": False},\n+                self.sql_delete_unique,\n             )\n         # Created uniques\n         for field_names in news.difference(olds):\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13568",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00166254,
+ "judge_cost": 0.00954,
+ "pull_seconds": 4.2,
+ "run_seconds": 18.7,
+ "grade_seconds": 58.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change matches the upstream fix: `UniqueConstraint` stores `fields` as a tuple, and `total_unique_constraints` excludes conditional constraints, so a non-conditional unique constraint on just the `USERNAME_FIELD` now skips auth.E003.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00954
+   },
+   "donecheck": {
+    "score": 0.12356537879074948,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/contrib/auth/checks.py b/django/contrib/auth/checks.py\nindex 65fc266f7e..c08ed8a49a 100644\n--- a/django/contrib/auth/checks.py\n+++ b/django/contrib/auth/checks.py\n@@ -52,7 +52,10 @@ def check_user_model(app_configs=None, **kwargs):\n         )\n \n     # Check that the username field is unique\n-    if not cls._meta.get_field(cls.USERNAME_FIELD).unique:\n+    if not cls._meta.get_field(cls.USERNAME_FIELD).unique and not any(\n+        constraint.fields == (cls.USERNAME_FIELD,)\n+        for constraint in cls._meta.total_unique_constraints\n+    ):\n         if (settings.AUTHENTICATION_BACKENDS ==\n                 ['django.contrib.auth.backends.ModelBackend']):\n             errors.append(\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

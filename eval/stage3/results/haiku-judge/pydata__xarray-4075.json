@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-4075",
+ "repo": "pydata",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0022989,
+ "judge_cost": 0.027712,
+ "pull_seconds": 34.6,
+ "run_seconds": 34.0,
+ "grade_seconds": 49.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "Casting boolean `da` and `weights` to int in `_reduce` makes `dot` an arithmetic reduction, so `sum_of_weights` with boolean weights becomes 2 rather than True, which fixes the reported mean.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027712
+   },
+   "donecheck": {
+    "score": 0.13707203909288523,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/weighted.py b/xarray/core/weighted.py\nindex 996d2e4c..bf0f6b67 100644\n--- a/xarray/core/weighted.py\n+++ b/xarray/core/weighted.py\n@@ -125,6 +125,14 @@ class Weighted:\n         if dim is None:\n             dim = ...\n \n+        # `dot` on boolean arrays performs a logical (not arithmetic) reduction,\n+        # e.g. ``xr.dot([True, True], [True, True])`` -> True, so cast booleans\n+        # to integers first\n+        if da.dtype.kind == \"b\":\n+            da = da.astype(int)\n+        if weights.dtype.kind == \"b\":\n+            weights = weights.astype(int)\n+\n         # need to mask invalid values in da, as `dot` does not implement skipna\n         if skipna or (skipna is None and da.dtype.kind in \"cfO\"):\n             da = da.fillna(0.0)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14631",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.005631395000000001,
+ "judge_cost": 0.03172,
+ "pull_seconds": 1317.0,
+ "run_seconds": 48.1,
+ "grade_seconds": 46.7,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.07,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.07,
+    "reason": "The change closely mirrors the upstream Django fix: `_clean_fields` and `changed_data` now read values through `BoundField`, and the per-field change logic moves to a `BoundField` method; the main residual risk is hidden tests calling the method by a different name (e.g. `_has_changed` instead of `_",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.03172
+   },
+   "donecheck": {
+    "score": 0.2733978436953572,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/forms/boundfield.py b/django/forms/boundfield.py\nindex 88adadb37d..39721b4145 100644\n--- a/django/forms/boundfield.py\n+++ b/django/forms/boundfield.py\n@@ -1,6 +1,7 @@\n import datetime\n import re\n \n+from django.core.exceptions import ValidationError\n from django.forms.utils import flatatt, pretty_name\n from django.forms.widgets import Textarea, TextInput\n from django.utils.functional import cached_property\n@@ -219,6 +220,25 @@ class BoundField:\n             data = data.replace(microsecond=0)\n         return data\n \n+    def _did_change(self):\n+        \"\"\"\n+        Return True if the field's data differs from its initial value.\n+        \"\"\"\n+        field = self.field\n+        if field.show_hidden_initial:\n+            hidden_widget = field.hidden_widget()\n+            initial_value = self.form._widget_data_value(\n+                hidden_widget, self.html_initial_name,\n+            )\n+            try:\n+                initial_value = field.to_python(initial_value)\n+            except ValidationError:\n+                # Always assume data has changed if validation fails.\n+                return True\n+        else:\n+            initial_value = self.initial\n+        return field.has_changed(initial_value, self.data)\n+\n     def build_widget_attrs(self, attrs, widget=None):\n         widget = widget or self.field.widget\n         attrs = dict(attrs)  # Copy attrs to avoid modifying the argument.\ndiff --git a/django/forms/forms.py b/django/forms/forms.py\nindex d14037bfe9..dfe78dd1f4 100644\n--- a/django/forms/forms.py\n+++ b/django/forms/forms.py\n@@ -386,16 +386,18 @@ class BaseForm:\n         self._clean_form()\n         self._post_clean()\n \n+    def _bound_items(self):\n+        \"\"\"Yield (name, bf) pairs, where bf is a BoundField object.\"\"\"\n+        for name in self.fields:\n+            yield name, self[name]\n+\n     def _clean_fields(self):\n-        for name, field in self.fields.items():\n-            if field.disabled:\n-                value = self.get_initial_for_field(field, name)\n-            else:\n-                value = self._field_data_value(field, self.add_prefix(name))\n+        for name, bf in self._bound_items():\n+            field = bf.field\n+            value = bf.initial if field.disabled else bf.data\n             try:\n                 if isinstance(field, FileField):\n-                    initial = self.get_initial_for_field(field, name)\n-                    value = field.clean(value, initial)\n+                    value = field.clean(value, bf.initial)\n                 else:\n                     value = field.clean(value)\n                 self.cleaned_data[name] = value\n@@ -436,27 +438,7 @@ class BaseForm:\n \n     @cached_property\n     def changed_data(self):\n-        data = []\n-        for name, field in self.fields.items():\n-            data_value = self._field_data_value(field, self.add_prefix(name))\n-            if not field.show_hidden_initial:\n-                # Use the BoundField's initial as this is the value passed to\n-                # the widget.\n-                initial_value = self[name].initial\n-            else:\n-                initial_prefixed_name = self.add_initial_prefix(name)\n-                hidden_widget = field.hidden_widget()\n-                try:\n-                    initial_value = field.to_python(\n-                        self._widget_data_value(hidden_widget, initial_prefixed_name)\n-                    )\n-                except ValidationError:\n-                    # Always assume data has changed if validation fails.\n-                    data.append(name)\n-                    continue\n-            if field.has_changed(initial_value, data_value):\n-                data.append(name)\n-        return data\n+        return [name for name, bf in self._bound_items() if bf._did_change()]\n \n     @property\n     def media(self):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

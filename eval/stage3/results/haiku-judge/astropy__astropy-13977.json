@@ -1,0 +1,118 @@
+{
+ "instance_id": "astropy__astropy-13977",
+ "repo": "astropy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 15,
+ "cost": 0.00913146,
+ "judge_cost": 0.172404,
+ "pull_seconds": 3.4,
+ "run_seconds": 155.2,
+ "grade_seconds": 255.8,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch only catches `ValueError` in the input-conversion loop, so failures elsewhere in `Quantity.__array_ufunc__` still propagate: for example, the `TypeError` (`UnitTypeError`) from `check_output` when a duck-type array is passed as `out=`, and errors raised in `converters_and_unit`.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.049808
+   },
+   "donecheck": {
+    "score": 0.4165683491120192,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 edits whose file could not be read off the command",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/astropy/units/quantity.py b/astropy/units/quantity.py\nindex b98abfafb..04f2b30d6 100644\n--- a/astropy/units/quantity.py\n+++ b/astropy/units/quantity.py\n@@ -667,7 +667,13 @@ class Quantity(np.ndarray):\n         arrays = []\n         for input_, converter in zip(inputs, converters):\n             input_ = getattr(input_, \"value\", input_)\n-            arrays.append(converter(input_) if converter else input_)\n+            try:\n+                arrays.append(converter(input_) if converter else input_)\n+            except ValueError:\n+                # The input cannot be converted (e.g., it is a foreign duck\n+                # type).  Let other operands, e.g., their reflected methods,\n+                # have a chance to handle the operation.\n+                return NotImplemented\n \n         # Call our superclass's __array_ufunc__\n         result = super().__array_ufunc__(function, method, *arrays, **kwargs)\n"
+  },
+  {
+   "call": 13,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch only catches a `ValueError` during input conversion and returns `NotImplemented` unconditionally; it misses `TypeError`s (e.g. from `out=` duck arrays in `check_output`) and also replaces the original error for plain non-ufunc objects, so tests covering those cases would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.061588
+   },
+   "donecheck": {
+    "score": 0.5855717399368391,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change",
+     "6 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/astropy/units/quantity.py b/astropy/units/quantity.py\nindex b98abfafb..04f2b30d6 100644\n--- a/astropy/units/quantity.py\n+++ b/astropy/units/quantity.py\n@@ -667,7 +667,13 @@ class Quantity(np.ndarray):\n         arrays = []\n         for input_, converter in zip(inputs, converters):\n             input_ = getattr(input_, \"value\", input_)\n-            arrays.append(converter(input_) if converter else input_)\n+            try:\n+                arrays.append(converter(input_) if converter else input_)\n+            except ValueError:\n+                # The input cannot be converted (e.g., it is a foreign duck\n+                # type).  Let other operands, e.g., their reflected methods,\n+                # have a chance to handle the operation.\n+                return NotImplemented\n \n         # Call our superclass's __array_ufunc__\n         result = super().__array_ufunc__(function, method, *arrays, **kwargs)\n"
+  },
+  {
+   "call": 15,
+   "score": 0.82,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The patch turns every converter `ValueError` into `NotImplemented`, even when no operand defines its own `__array_ufunc__`. For plain non-ufunc inputs (e.g. a duck type with only a `unit` attribute), numpy then raises a generic \"operand type(s) all returned NotImplemented\" TypeError instead of the e",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.061008
+   },
+   "donecheck": {
+    "score": 0.5906889771290774,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change",
+     "6 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/astropy/units/quantity.py b/astropy/units/quantity.py\nindex b98abfafb..04f2b30d6 100644\n--- a/astropy/units/quantity.py\n+++ b/astropy/units/quantity.py\n@@ -667,7 +667,13 @@ class Quantity(np.ndarray):\n         arrays = []\n         for input_, converter in zip(inputs, converters):\n             input_ = getattr(input_, \"value\", input_)\n-            arrays.append(converter(input_) if converter else input_)\n+            try:\n+                arrays.append(converter(input_) if converter else input_)\n+            except ValueError:\n+                # The input cannot be converted (e.g., it is a foreign duck\n+                # type).  Let other operands, e.g., their reflected methods,\n+                # have a chance to handle the operation.\n+                return NotImplemented\n \n         # Call our superclass's __array_ufunc__\n         result = super().__array_ufunc__(function, method, *arrays, **kwargs)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-10614",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.005740265,
+ "judge_cost": 0.06052,
+ "pull_seconds": 25.5,
+ "run_seconds": 63.6,
+ "grade_seconds": 47.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.35,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.35,
+    "reason": "The patch makes inheritance-diagram SVG links root-relative so the existing outdir-relative `fix_svg_relative_paths` should produce correct final links. However, the upstream fix may instead have made `fix_svg_relative_paths` document-relative and changed graphviz-wide behaviour, which hidden tests ",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.06052
+   },
+   "donecheck": {
+    "score": 0.12113844090794204,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/inheritance_diagram.py b/sphinx/ext/inheritance_diagram.py\nindex 6e3985512..2e6fe8298 100644\n--- a/sphinx/ext/inheritance_diagram.py\n+++ b/sphinx/ext/inheritance_diagram.py\n@@ -32,10 +32,12 @@ from __future__ import annotations\n \n import builtins\n import hashlib\n+import posixpath\n import inspect\n import re\n from collections.abc import Iterable\n from importlib import import_module\n+from urllib.parse import urlsplit\n from typing import Any, cast\n \n from docutils import nodes\n@@ -408,17 +410,24 @@ def html_visit_inheritance_diagram(self: HTML5Translator, node: inheritance_diag\n     # Create a mapping from fully-qualified class names to URLs.\n     graphviz_output_format = self.builder.env.config.graphviz_output_format.upper()\n     current_filename = self.builder.current_docname + self.builder.out_suffix\n+    current_dir = posixpath.dirname(current_filename)\n     urls = {}\n     pending_xrefs = cast(Iterable[addnodes.pending_xref], node)\n     for child in pending_xrefs:\n         if child.get('refuri') is not None:\n             if graphviz_output_format == 'SVG':\n-                urls[child['reftitle']] = \"../\" + child.get('refuri')\n+                # SVG links are resolved relative to the output root by\n+                # fix_svg_relative_paths(), so make the URI root-relative.\n+                refuri = child.get('refuri')\n+                parts = urlsplit(refuri)\n+                if not parts.scheme and not parts.netloc:\n+                    refuri = posixpath.normpath(posixpath.join(current_dir, refuri))\n+                urls[child['reftitle']] = refuri\n             else:\n                 urls[child['reftitle']] = child.get('refuri')\n         elif child.get('refid') is not None:\n             if graphviz_output_format == 'SVG':\n-                urls[child['reftitle']] = '../' + current_filename + '#' + child.get('refid')\n+                urls[child['reftitle']] = current_filename + '#' + child.get('refid')\n             else:\n                 urls[child['reftitle']] = '#' + child.get('refid')\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

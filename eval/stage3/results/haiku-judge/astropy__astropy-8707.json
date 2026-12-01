@@ -1,0 +1,64 @@
+{
+ "instance_id": "astropy__astropy-8707",
+ "repo": "astropy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002667455,
+ "judge_cost": 0.041516,
+ "pull_seconds": 0.9,
+ "run_seconds": 36.9,
+ "grade_seconds": 52.4,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.22,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.22,
+    "reason": "Running `decode_ascii` on bytes input should let both `Header.fromstring` and `Card.fromstring` parse it, though it warns and replaces non-ASCII bytes (e.g. binary data after the header) with '?', which could trip a test that treats warnings as errors.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.041516
+   },
+   "donecheck": {
+    "score": 0.2923799361741348,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/astropy/io/fits/card.py b/astropy/io/fits/card.py\nindex 8c1ac5d73..8a60c0a04 100644\n--- a/astropy/io/fits/card.py\n+++ b/astropy/io/fits/card.py\n@@ -5,7 +5,8 @@ import warnings\n \n import numpy as np\n \n-from .util import _str_to_num, _is_int, translate, _words_group\n+from .util import (_str_to_num, _is_int, translate, _words_group,\n+                   decode_ascii)\n from .verify import _Verify, _ErrList, VerifyError, VerifyWarning\n \n from . import conf\n@@ -554,6 +555,7 @@ class Card(_Verify):\n         \"\"\"\n \n         card = cls()\n+        image = decode_ascii(image)\n         card._image = _pad(image)\n         card._verified = False\n         return card\ndiff --git a/astropy/io/fits/header.py b/astropy/io/fits/header.py\nindex ad07e6d52..7c0595053 100644\n--- a/astropy/io/fits/header.py\n+++ b/astropy/io/fits/header.py\n@@ -334,7 +334,7 @@ class Header:\n \n         Parameters\n         ----------\n-        data : str\n+        data : str or bytes\n            String containing the entire header.\n \n         sep : str, optional\n@@ -348,6 +348,7 @@ class Header:\n             A new `Header` instance.\n         \"\"\"\n \n+        data = decode_ascii(data)\n         cards = []\n \n         # If the card separator contains characters that may validly appear in\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

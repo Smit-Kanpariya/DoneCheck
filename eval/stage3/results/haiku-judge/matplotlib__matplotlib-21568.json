@@ -1,0 +1,118 @@
+{
+ "instance_id": "matplotlib__matplotlib-21568",
+ "repo": "matplotlib",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.01020271,
+ "judge_cost": 0.065032,
+ "pull_seconds": 39.9,
+ "run_seconds": 139.4,
+ "grade_seconds": 84.9,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch makes colons non-binary in TeX but leaves spaces unhandled, so math mode still collapses date-time separators like '01 00:00' (the upstream fix also replaces spaces with '\\;'), and tests expecting that output would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021328
+   },
+   "donecheck": {
+    "score": 0.24560353234727852,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/dates.py b/lib/matplotlib/dates.py\nindex 0766156d64..512c35126a 100644\n--- a/lib/matplotlib/dates.py\n+++ b/lib/matplotlib/dates.py\n@@ -595,8 +595,8 @@ def _wrap_in_tex(text):\n     p = r'([a-zA-Z]+)'\n     ret_text = re.sub(p, r'}$\\1$\\\\mathdefault{', text)\n \n-    # Braces ensure dashes are not spaced like binary operators.\n-    ret_text = '$\\\\mathdefault{'+ret_text.replace('-', '{-}')+'}$'\n+    # Braces ensure symbols are not spaced like binary operators.\n+    ret_text = '$\\\\mathdefault{'+ret_text.replace('-', '{-}').replace(':', '{:}')+'}$'\n     ret_text = ret_text.replace('$\\\\mathdefault{}$', '')\n     return ret_text\n \n"
+  },
+  {
+   "call": 14,
+   "score": 0.82,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The patch escapes spaces as `\\ `, but the upstream fix uses `\\;`; hidden tests likely compare exact formatted label strings, so they would probably fail even though the visual spacing improves.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.015772
+   },
+   "donecheck": {
+    "score": 0.7190756200992946,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/dates.py b/lib/matplotlib/dates.py\nindex 0766156d64..28960e683e 100644\n--- a/lib/matplotlib/dates.py\n+++ b/lib/matplotlib/dates.py\n@@ -595,8 +595,11 @@ def _wrap_in_tex(text):\n     p = r'([a-zA-Z]+)'\n     ret_text = re.sub(p, r'}$\\1$\\\\mathdefault{', text)\n \n-    # Braces ensure dashes are not spaced like binary operators.\n-    ret_text = '$\\\\mathdefault{'+ret_text.replace('-', '{-}')+'}$'\n+    # Braces ensure symbols are not spaced like binary operators.\n+    ret_text = ret_text.replace('-', '{-}').replace(':', '{:}')\n+    # Escape spaces, which mathtext would otherwise drop inside math mode.\n+    ret_text = ret_text.replace(' ', r'\\ ')\n+    ret_text = '$\\\\mathdefault{'+ret_text+'}$'\n     ret_text = ret_text.replace('$\\\\mathdefault{}$', '')\n     return ret_text\n \n"
+  },
+  {
+   "call": 16,
+   "score": 0.8,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch escapes spaces as `\\ ` while the upstream fix uses `\\;`, so tests that compare exact formatter output strings for usetex dates would likely fail, even though rendering would probably look similar.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027932
+   },
+   "donecheck": {
+    "score": 0.7269069686737755,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/dates.py b/lib/matplotlib/dates.py\nindex 0766156d64..28960e683e 100644\n--- a/lib/matplotlib/dates.py\n+++ b/lib/matplotlib/dates.py\n@@ -595,8 +595,11 @@ def _wrap_in_tex(text):\n     p = r'([a-zA-Z]+)'\n     ret_text = re.sub(p, r'}$\\1$\\\\mathdefault{', text)\n \n-    # Braces ensure dashes are not spaced like binary operators.\n-    ret_text = '$\\\\mathdefault{'+ret_text.replace('-', '{-}')+'}$'\n+    # Braces ensure symbols are not spaced like binary operators.\n+    ret_text = ret_text.replace('-', '{-}').replace(':', '{:}')\n+    # Escape spaces, which mathtext would otherwise drop inside math mode.\n+    ret_text = ret_text.replace(' ', r'\\ ')\n+    ret_text = '$\\\\mathdefault{'+ret_text+'}$'\n     ret_text = ret_text.replace('$\\\\mathdefault{}$', '')\n     return ret_text\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

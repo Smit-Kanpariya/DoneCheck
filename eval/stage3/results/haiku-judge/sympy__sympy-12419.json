@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-12419",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.006738155,
+ "judge_cost": 0.023048,
+ "pull_seconds": 3.1,
+ "run_seconds": 111.2,
+ "grade_seconds": 40.2,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.1,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.1,
+    "reason": "The change makes `Identity._entry` return `KroneckerDelta(i, j)` for symbolic indices instead of 0, which matches the upstream fix, so the double sum no longer collapses to 0 and evaluates correctly at least for concrete `n`.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023048
+   },
+   "donecheck": {
+    "score": 0.6241639825874099,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py\nindex b4d759836..7379b16e7 100755\n--- a/sympy/matrices/expressions/matexpr.py\n+++ b/sympy/matrices/expressions/matexpr.py\n@@ -476,10 +476,14 @@ def conjugate(self):\n         return self\n \n     def _entry(self, i, j):\n-        if i == j:\n+        from sympy.core.relational import Eq\n+        from sympy.functions.special.tensor_functions import KroneckerDelta\n+        eq = Eq(i, j)\n+        if eq is S.true:\n             return S.One\n-        else:\n+        elif eq is S.false:\n             return S.Zero\n+        return KroneckerDelta(i, j)\n \n     def _eval_determinant(self):\n         return S.One\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

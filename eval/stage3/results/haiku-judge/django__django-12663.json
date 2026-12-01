@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-12663",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.013861375,
+ "judge_cost": 0.041712,
+ "pull_seconds": 4.5,
+ "run_seconds": 113.0,
+ "grade_seconds": 59.7,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.3,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.3,
+    "reason": "The patch unwraps SimpleLazyObject in resolve_lookup_value and converts a model instance compared against a primary-key output field to its pk, which plausibly fixes the reported case; however it does not address the root cause (the subquery's wrong output_field), so the hidden test's field setup ma",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.041712
+   },
+   "donecheck": {
+    "score": 0.2706303393143788,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/lookups.py b/django/db/models/lookups.py\nindex d32c891284..ad868da2f1 100644\n--- a/django/db/models/lookups.py\n+++ b/django/db/models/lookups.py\n@@ -68,6 +68,15 @@ class Lookup:\n             self.lhs, self.rhs = new_exprs\n \n     def get_prep_lookup(self):\n+        from django.db.models import Model\n+        output_field = getattr(self.lhs, 'output_field', None)\n+        model = getattr(output_field, 'model', None)\n+        if (\n+            model is not None and getattr(output_field, 'primary_key', False) and\n+            isinstance(self.rhs, Model) and isinstance(self.rhs, model)\n+        ):\n+            # Compare a primary key field against a model instance using its pk.\n+            self.rhs = self.rhs.pk\n         if hasattr(self.rhs, 'resolve_expression'):\n             return self.rhs\n         if self.prepare_rhs and hasattr(self.lhs.output_field, 'get_prep_value'):\ndiff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 9fe0c9a656..b1a20faa57 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -40,7 +40,7 @@ from django.db.models.sql.where import (\n     AND, OR, ExtraWhere, NothingNode, WhereNode,\n )\n from django.utils.deprecation import RemovedInDjango40Warning\n-from django.utils.functional import cached_property\n+from django.utils.functional import LazyObject, cached_property, empty\n from django.utils.tree import Node\n \n __all__ = ['Query', 'RawQuery']\n@@ -1060,6 +1060,12 @@ class Query(BaseExpression):\n         return sql, params\n \n     def resolve_lookup_value(self, value, can_reuse, allow_joins):\n+        if isinstance(value, LazyObject):\n+            # Unwrap lazy objects (e.g. SimpleLazyObject) so that the lookup\n+            # operates on the underlying value rather than the proxy.\n+            if value._wrapped is empty:\n+                value._setup()\n+            value = value._wrapped\n         if hasattr(value, 'resolve_expression'):\n             value = value.resolve_expression(\n                 self, reuse=can_reuse, allow_joins=allow_joins,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

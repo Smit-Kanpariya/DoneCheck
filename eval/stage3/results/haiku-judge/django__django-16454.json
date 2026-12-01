@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16454",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00231449,
+ "judge_cost": 0.011688,
+ "pull_seconds": 14.1,
+ "run_seconds": 18.9,
+ "grade_seconds": 50.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change forwards `called_from_command_line` to subparsers via `partial` when the parser class is a `CommandParser`, so a subparser with a missing argument now prints a usage message instead of raising `CommandError`; this matches the upstream Django fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.011688
+   },
+   "donecheck": {
+    "score": 0.39518372640726124,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/core/management/base.py b/django/core/management/base.py\nindex abc6f79a15..631c761c00 100644\n--- a/django/core/management/base.py\n+++ b/django/core/management/base.py\n@@ -6,6 +6,7 @@ import argparse\n import os\n import sys\n from argparse import ArgumentParser, HelpFormatter\n+from functools import partial\n from io import TextIOBase\n \n import django\n@@ -71,6 +72,15 @@ class CommandParser(ArgumentParser):\n         else:\n             raise CommandError(\"Error: %s\" % message)\n \n+    def add_subparsers(self, **kwargs):\n+        parser_class = kwargs.get(\"parser_class\", type(self))\n+        if issubclass(parser_class, CommandParser):\n+            kwargs[\"parser_class\"] = partial(\n+                parser_class,\n+                called_from_command_line=self.called_from_command_line,\n+            )\n+        return super().add_subparsers(**kwargs)\n+\n \n def handle_default_options(options):\n     \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

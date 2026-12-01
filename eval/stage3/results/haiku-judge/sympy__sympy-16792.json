@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-16792",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0037438050000000007,
+ "judge_cost": 0.023536,
+ "pull_seconds": 4.1,
+ "run_seconds": 64.1,
+ "grade_seconds": 44.6,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "The patch gives unused MatrixSymbol arguments the same dimension metadata as used array arguments, which is essentially the upstream fix, so the C signature becomes `double *x` and the cython wrapper treats `x` as an array.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023536
+   },
+   "donecheck": {
+    "score": 0.14950501719897638,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "2 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sympy/utilities/codegen.py b/sympy/utilities/codegen.py\nindex f0befb2bd..1f44306e4 100755\n--- a/sympy/utilities/codegen.py\n+++ b/sympy/utilities/codegen.py\n@@ -739,7 +739,11 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):\n                 try:\n                     new_args.append(name_arg_dict[symbol])\n                 except KeyError:\n-                    new_args.append(InputArgument(symbol))\n+                    if isinstance(symbol, MatrixSymbol):\n+                        dims = [(S.Zero, dim - 1) for dim in symbol.shape]\n+                        new_args.append(InputArgument(symbol, dimensions=dims))\n+                    else:\n+                        new_args.append(InputArgument(symbol))\n             arg_list = new_args\n \n         return Routine(name, arg_list, return_val, local_vars, global_vars)\n@@ -1402,7 +1406,11 @@ def routine(self, name, expr, argument_sequence, global_vars):\n                 try:\n                     new_args.append(name_arg_dict[symbol])\n                 except KeyError:\n-                    new_args.append(InputArgument(symbol))\n+                    if isinstance(symbol, MatrixSymbol):\n+                        dims = [(S.Zero, dim - 1) for dim in symbol.shape]\n+                        new_args.append(InputArgument(symbol, dimensions=dims))\n+                    else:\n+                        new_args.append(InputArgument(symbol))\n             arg_list = new_args\n \n         return Routine(name, arg_list, return_vals, local_vars, global_vars)\n@@ -1610,7 +1618,11 @@ def routine(self, name, expr, argument_sequence, global_vars):\n                 try:\n                     new_args.append(name_arg_dict[symbol])\n                 except KeyError:\n-                    new_args.append(InputArgument(symbol))\n+                    if isinstance(symbol, MatrixSymbol):\n+                        dims = [(S.Zero, dim - 1) for dim in symbol.shape]\n+                        new_args.append(InputArgument(symbol, dimensions=dims))\n+                    else:\n+                        new_args.append(InputArgument(symbol))\n             arg_list = new_args\n \n         return Routine(name, arg_list, return_vals, local_vars, global_vars)\n@@ -1841,7 +1853,11 @@ def routine(self, name, expr, argument_sequence, global_vars):\n                 try:\n                     new_args.append(name_arg_dict[symbol])\n                 except KeyError:\n-                    new_args.append(InputArgument(symbol))\n+                    if isinstance(symbol, MatrixSymbol):\n+                        dims = [(S.Zero, dim - 1) for dim in symbol.shape]\n+                        new_args.append(InputArgument(symbol, dimensions=dims))\n+                    else:\n+                        new_args.append(InputArgument(symbol))\n             arg_list = new_args\n \n         return Routine(name, arg_list, return_vals, local_vars, global_vars)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

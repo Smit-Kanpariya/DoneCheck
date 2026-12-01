@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-23262",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.0036032349999999998,
+ "judge_cost": 0.018724,
+ "pull_seconds": 1513.4,
+ "run_seconds": 38.9,
+ "grade_seconds": 44.7,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The patch makes one-element Python tuples print with a trailing comma (`(1,)`) and leaves multi-element tuples unchanged, which fixes the reported behaviour unless hidden tests expect the exact upstream source format.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018724
+   },
+   "donecheck": {
+    "score": 0.3980734089599927,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sympy/utilities/lambdify.py b/sympy/utilities/lambdify.py\nindex da67263b19..54b40a0647 100755\n--- a/sympy/utilities/lambdify.py\n+++ b/sympy/utilities/lambdify.py\n@@ -961,6 +961,8 @@ def _recursive_to_string(doprint, arg):\n             left, right = \"()\"\n         else:\n             raise NotImplementedError(\"unhandled type: %s, %s\" % (type(arg), arg))\n+        if isinstance(arg, tuple) and len(arg) == 1:\n+            return left + _recursive_to_string(doprint, arg[0]) + ',' + right\n         return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\n     elif isinstance(arg, str):\n         return arg\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

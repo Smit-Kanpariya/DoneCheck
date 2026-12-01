@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-10466",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.00239928,
+ "judge_cost": 0.022796,
+ "pull_seconds": 2.8,
+ "run_seconds": 20.9,
+ "grade_seconds": 43.8,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "Deduplicating locations in `Message.__init__` with an order-preserving `dict.fromkeys` removes the repeated entries at the point the catalog yields messages, so the POT output no longer shows duplicate location lines and the existing insertion order is kept; only uuids stay undeduplicated, which mat",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.022796
+   },
+   "donecheck": {
+    "score": 0.3000211788263261,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sphinx/builders/gettext.py b/sphinx/builders/gettext.py\nindex e8bc547b7..2bef36f21 100644\n--- a/sphinx/builders/gettext.py\n+++ b/sphinx/builders/gettext.py\n@@ -32,7 +32,8 @@ class Message:\n     \"\"\"An entry of translatable message.\"\"\"\n     def __init__(self, text: str, locations: List[Tuple[str, int]], uuids: List[str]):\n         self.text = text\n-        self.locations = locations\n+        # remove duplicated locations while keeping the first-seen order\n+        self.locations = list(dict.fromkeys(locations))\n         self.uuids = uuids\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

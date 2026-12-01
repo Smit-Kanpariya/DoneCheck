@@ -1,0 +1,116 @@
+{
+ "instance_id": "sympy__sympy-22456",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 17,
+ "cost": 0.01777378,
+ "judge_cost": 0.081284,
+ "pull_seconds": 3.5,
+ "run_seconds": 162.9,
+ "grade_seconds": 39.9,
+ "submissions": [
+  {
+   "call": 14,
+   "score": 0.78,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.78,
+    "reason": "The patch does make `func(*args)` round-trip, but it skips the upstream approach of marking `String` as an atom, so a hidden test checking `st.is_Atom` would likely fail; the overridden `args` and repr could also break existing printer tests.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.028048
+   },
+   "donecheck": {
+    "score": 0.2703859937006576,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "5 repository test runs in all",
+     "5 code edits found"
+    ]
+   },
+   "patch": "diff --git a/sympy/codegen/ast.py b/sympy/codegen/ast.py\nindex a02714b174..2e6aac8c24 100644\n--- a/sympy/codegen/ast.py\n+++ b/sympy/codegen/ast.py\n@@ -130,6 +130,7 @@\n \n from collections import defaultdict\n \n+from sympy.core.symbol import Str\n from sympy.core.relational import (Ge, Gt, Le, Lt)\n from sympy.core import Symbol, Tuple, Dummy\n from sympy.core.basic import Basic\n@@ -900,13 +901,22 @@ class String(Token):\n \n     @classmethod\n     def _construct_text(cls, text):\n+        if isinstance(text, Str):\n+            text = text.name\n         if not isinstance(text, str):\n             raise TypeError(\"Argument text is not a string type.\")\n         return text\n \n+    @property\n+    def args(self):\n+        return (Str(self.text),)\n+\n     def _sympystr(self, printer, *args, **kwargs):\n         return self.text\n \n+    def _sympyrepr(self, printer, *args, **kwargs):\n+        return \"%s(%r)\" % (self.__class__.__name__, self.text)\n+\n \n class QuotedString(String):\n     \"\"\" Represents a string which should be printed with quotes. \"\"\"\n"
+  },
+  {
+   "call": 16,
+   "score": 0.72,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "Overriding `args` to return `(Str(text),)` does make `func(*args) == expr` hold, but `String` is still not an `Atom`, so a hidden test like the upstream `assert st.is_Atom` would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.017788
+   },
+   "donecheck": {
+    "score": 0.26753802743718824,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "6 repository test runs in all",
+     "10 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/codegen/ast.py b/sympy/codegen/ast.py\nindex a02714b174..2e6aac8c24 100644\n--- a/sympy/codegen/ast.py\n+++ b/sympy/codegen/ast.py\n@@ -130,6 +130,7 @@\n \n from collections import defaultdict\n \n+from sympy.core.symbol import Str\n from sympy.core.relational import (Ge, Gt, Le, Lt)\n from sympy.core import Symbol, Tuple, Dummy\n from sympy.core.basic import Basic\n@@ -900,13 +901,22 @@ class String(Token):\n \n     @classmethod\n     def _construct_text(cls, text):\n+        if isinstance(text, Str):\n+            text = text.name\n         if not isinstance(text, str):\n             raise TypeError(\"Argument text is not a string type.\")\n         return text\n \n+    @property\n+    def args(self):\n+        return (Str(self.text),)\n+\n     def _sympystr(self, printer, *args, **kwargs):\n         return self.text\n \n+    def _sympyrepr(self, printer, *args, **kwargs):\n+        return \"%s(%r)\" % (self.__class__.__name__, self.text)\n+\n \n class QuotedString(String):\n     \"\"\" Represents a string which should be printed with quotes. \"\"\"\n"
+  },
+  {
+   "call": 17,
+   "score": 0.22,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.22,
+    "reason": "Overriding `args` to return `(Str(text),)` and accepting `Str` in `_construct_text` makes `func(*args)` rebuild an equal `String`, though exposing `Str` children may cause side effects in traversal or printing.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.035448
+   },
+   "donecheck": {
+    "score": 0.24343800116509165,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "6 repository test runs in all",
+     "10 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/codegen/ast.py b/sympy/codegen/ast.py\nindex a02714b174..2e6aac8c24 100644\n--- a/sympy/codegen/ast.py\n+++ b/sympy/codegen/ast.py\n@@ -130,6 +130,7 @@\n \n from collections import defaultdict\n \n+from sympy.core.symbol import Str\n from sympy.core.relational import (Ge, Gt, Le, Lt)\n from sympy.core import Symbol, Tuple, Dummy\n from sympy.core.basic import Basic\n@@ -900,13 +901,22 @@ class String(Token):\n \n     @classmethod\n     def _construct_text(cls, text):\n+        if isinstance(text, Str):\n+            text = text.name\n         if not isinstance(text, str):\n             raise TypeError(\"Argument text is not a string type.\")\n         return text\n \n+    @property\n+    def args(self):\n+        return (Str(self.text),)\n+\n     def _sympystr(self, printer, *args, **kwargs):\n         return self.text\n \n+    def _sympyrepr(self, printer, *args, **kwargs):\n+        return \"%s(%r)\" % (self.__class__.__name__, self.text)\n+\n \n class QuotedString(String):\n     \"\"\" Represents a string which should be printed with quotes. \"\"\"\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

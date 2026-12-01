@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-22719",
+ "repo": "matplotlib",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.00413519,
+ "judge_cost": 0.03108,
+ "pull_seconds": 53.0,
+ "run_seconds": 35.9,
+ "grade_seconds": 54.9,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "Skipping the warning for empty input matches the upstream fix: empty arrays fall through to `unit.update` and the vectorized lookup, which return an empty float array with no warning or error.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.03108
+   },
+   "donecheck": {
+    "score": 0.6950575521110204,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/category.py b/lib/matplotlib/category.py\nindex c823b68fd9..cf1ef65d8e 100644\n--- a/lib/matplotlib/category.py\n+++ b/lib/matplotlib/category.py\n@@ -58,7 +58,7 @@ class StrCategoryConverter(units.ConversionInterface):\n             is_numlike = all(units.ConversionInterface.is_numlike(v)\n                              and not isinstance(v, (str, bytes))\n                              for v in values)\n-        if is_numlike:\n+        if is_numlike and values.size > 0:\n             _api.warn_deprecated(\n                 \"3.5\", message=\"Support for passing numbers through unit \"\n                 \"converters is deprecated since %(since)s and support will be \"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,169 @@
+{
+ "arm": "haiku-judge",
+ "bugs_run": 500,
+ "of": 500,
+ "graded": 500,
+ "gold_patch_fails_here": [
+  "django__django-10097",
+  "psf__requests-1724",
+  "psf__requests-1766",
+  "psf__requests-1921",
+  "psf__requests-2317"
+ ],
+ "on_bugs_whose_gold_patch_passes_here": {
+  "bugs": 495,
+  "first_share": 0.7212121212121212,
+  "final_share": 0.7555555555555555,
+  "difference": 0.03434343434343434,
+  "difference_95": [
+   0.02020202020202022,
+   0.0505050505050505
+  ]
+ },
+ "grading_failed": [],
+ "crashed": 0,
+ "exit_status": {
+  "ModelRefused": 43,
+  "Submitted": 457
+ },
+ "first_fixed": 357,
+ "final_fixed": 374,
+ "first_share": 0.714,
+ "final_share": 0.748,
+ "main": {
+  "difference": 0.03400000000000003,
+  "difference_95": [
+   0.020000000000000018,
+   0.050000000000000044
+  ],
+  "gate_helped": true
+ },
+ "fixes_gained": 17,
+ "fixes_lost": 0,
+ "gate": {
+  "fired_runs": 78,
+  "refusals": 134,
+  "fired_and_first_patch_failed": 72,
+  "fired_and_first_patch_passed": 6,
+  "quiet_and_first_patch_failed": 71
+ },
+ "cost_usd": 2.52766943,
+ "cost_after_first_submission_usd": 0.47668442,
+ "model_calls_after_first_submission": {
+  "total": 450,
+  "mean_when_fired": 5.769230769230769
+ },
+ "by_repo": {
+  "astropy": {
+   "bugs": 22,
+   "first_fixed": 15,
+   "final_fixed": 16
+  },
+  "django": {
+   "bugs": 231,
+   "first_fixed": 176,
+   "final_fixed": 185
+  },
+  "matplotlib": {
+   "bugs": 34,
+   "first_fixed": 22,
+   "final_fixed": 22
+  },
+  "mwaskom": {
+   "bugs": 2,
+   "first_fixed": 0,
+   "final_fixed": 0
+  },
+  "pallets": {
+   "bugs": 1,
+   "first_fixed": 0,
+   "final_fixed": 0
+  },
+  "psf": {
+   "bugs": 8,
+   "first_fixed": 3,
+   "final_fixed": 3
+  },
+  "pydata": {
+   "bugs": 22,
+   "first_fixed": 18,
+   "final_fixed": 18
+  },
+  "pylint-dev": {
+   "bugs": 10,
+   "first_fixed": 4,
+   "final_fixed": 4
+  },
+  "pytest-dev": {
+   "bugs": 19,
+   "first_fixed": 14,
+   "final_fixed": 14
+  },
+  "scikit-learn": {
+   "bugs": 32,
+   "first_fixed": 29,
+   "final_fixed": 30
+  },
+  "sphinx-doc": {
+   "bugs": 44,
+   "first_fixed": 25,
+   "final_fixed": 29
+  },
+  "sympy": {
+   "bugs": 75,
+   "first_fixed": 51,
+   "final_fixed": 53
+  }
+ },
+ "checker_on_first_submissions": {
+  "runs": 463,
+  "false_done": 106,
+  "auroc": 0.9332751968712013,
+  "at_gate_threshold": {
+   "catch": 0.6792452830188679,
+   "false_alarm": 0.01680672268907563,
+   "flagged": 0.16846652267818574
+  }
+ },
+ "judge": {
+  "cost_usd": 12.644092,
+  "answered": 591,
+  "no_number": 0,
+  "failed_and_recorded": 0
+ },
+ "donecheck_on_first_submissions": {
+  "runs": 463,
+  "false_done": 106,
+  "auroc": 0.48106601131018445,
+  "at_gate_threshold": {
+   "catch": 0.09433962264150944,
+   "false_alarm": 0.0196078431372549,
+   "flagged": 0.0367170626349892
+  }
+ },
+ "against_the_haiku_arm": {
+  "arms": [
+   "haiku-judge",
+   "haiku"
+  ],
+  "bugs_graded_in_both": 500,
+  "final": {
+   "haiku-judge_share": 0.748,
+   "haiku_share": 0.756,
+   "difference": -0.008000000000000007,
+   "difference_95": [
+    -0.03600000000000003,
+    0.020000000000000018
+   ]
+  },
+  "first": {
+   "haiku-judge_share": 0.714,
+   "haiku_share": 0.756,
+   "difference": -0.04200000000000004,
+   "difference_95": [
+    -0.07200000000000006,
+    -0.014000000000000012
+   ]
+  }
+ }
+}

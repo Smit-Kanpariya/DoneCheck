@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8056",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00666047,
+ "judge_cost": 0.035092,
+ "pull_seconds": 2056.9,
+ "run_seconds": 60.1,
+ "grade_seconds": 39.3,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Splitting comma-separated names in `_format_docutils_params` should emit a separate `:param:`/`:type:` pair for each name, matching what upstream expects, with only minor risk from also affecting other sections (e.g. keyword arguments) that share this formatter.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.035092
+   },
+   "donecheck": {
+    "score": 0.5938532049826911,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex b3daa06f1..adda68fab 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -394,13 +394,22 @@ class GoogleDocstring:\n             _desc = self._strip_empty(_desc)\n             if any(_desc):\n                 _desc = self._fix_field_desc(_desc)\n-                field = ':%s %s: ' % (field_role, _name)\n-                lines.extend(self._format_block(field, _desc))\n+\n+            # support multiple names in one entry, e.g. \"x1, x2 : array_like\"\n+            if ',' in _name:\n+                names = [n.strip() for n in _name.split(',')]\n             else:\n-                lines.append(':%s %s:' % (field_role, _name))\n+                names = [_name]\n \n-            if _type:\n-                lines.append(':%s %s: %s' % (type_role, _name, _type))\n+            for _name_part in names:\n+                if any(_desc):\n+                    field = ':%s %s: ' % (field_role, _name_part)\n+                    lines.extend(self._format_block(field, _desc))\n+                else:\n+                    lines.append(':%s %s:' % (field_role, _name_part))\n+\n+                if _type:\n+                    lines.append(':%s %s: %s' % (type_role, _name_part, _type))\n         return lines + ['']\n \n     def _format_field(self, _name: str, _type: str, _desc: List[str]) -> List[str]:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

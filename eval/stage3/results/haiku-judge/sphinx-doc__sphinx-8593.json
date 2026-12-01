@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8593",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00308341,
+ "judge_cost": 0.040564,
+ "pull_seconds": 1.0,
+ "run_seconds": 54.1,
+ "grade_seconds": 40.7,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "For module-level variables, the patch reads `:meta:` from the `#:` comment in `attr_docs` instead of the value's docstring, so `public` sets isprivate False and the `attr_docs` branch then keeps `_foo`; `:meta private:` is handled correctly the same way.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.040564
+   },
+   "donecheck": {
+    "score": 0.5576211817463924,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "1 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 76265f5be..3fec2853f 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -728,7 +728,11 @@ class Documenter:\n \n             has_doc = bool(doc)\n \n-            metadata = extract_metadata(doc)\n+            if (namespace, membername) in attr_docs:\n+                # documented attribute: its metadata is in the #: comment\n+                metadata = extract_metadata('\\n'.join(attr_docs[(namespace, membername)]))\n+            else:\n+                metadata = extract_metadata(doc)\n             if 'private' in metadata:\n                 # consider a member private if docstring has \"private\" metadata\n                 isprivate = True\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13569",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00574066,
+ "judge_cost": 0.017188,
+ "pull_seconds": 4.3,
+ "run_seconds": 46.1,
+ "grade_seconds": 57.6,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "`order_by('?')` is compiled as `OrderBy(Random())`, and the patch skips exactly that case when building GROUP BY, so the aggregation should no longer be split; the only gap is `Random` nested inside other ordering expressions, which the report does not cover.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.017188
+   },
+   "donecheck": {
+    "score": 0.15836541681185745,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex 04e430a42e..1a3e2586f4 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -129,6 +129,12 @@ class SQLCompiler:\n             # Skip References to the select clause, as all expressions in the\n             # select clause are already part of the group by.\n             if not is_ref:\n+                # Random ordering (order_by('?')) must not become part of the\n+                # GROUP BY clause, otherwise it breaks the aggregation.\n+                from django.db.models.functions import Random\n+                source = expr.expression if isinstance(expr, OrderBy) else expr\n+                if isinstance(source, Random):\n+                    continue\n                 expressions.extend(expr.get_group_by_cols())\n         having_group_by = self.having.get_group_by_cols() if self.having else ()\n         for expr in having_group_by:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

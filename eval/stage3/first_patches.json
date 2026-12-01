@@ -52,7 +52,8 @@
      "false_alarm": 0.03968253968253968,
      "flagged": 0.036170212765957444
     }
-   }
+   },
+   "gate_scorer": "DoneCheck fold checker"
   },
   "sonnet": {
    "arm": "sonnet",
@@ -104,7 +105,100 @@
      "false_alarm": 0.08282208588957055,
      "flagged": 0.08695652173913043
     }
+   },
+   "gate_scorer": "DoneCheck fold checker"
+  },
+  "haiku-judge": {
+   "arm": "haiku-judge",
+   "first_submissions": 463,
+   "kinds": {
+    "empty": {
+     "runs": 4,
+     "turned_back": 4,
+     "fixes_gained": 1,
+     "fixes_lost": 0
+    },
+    "not applied": {
+     "runs": 1,
+     "turned_back": 0,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    },
+    "applied, failed": {
+     "runs": 101,
+     "turned_back": 68,
+     "fixes_gained": 16,
+     "fixes_lost": 0
+    },
+    "applied, passed": {
+     "runs": 357,
+     "turned_back": 6,
+     "fixes_gained": 0,
+     "fixes_lost": 0
+    }
+   },
+   "empty_at_the_first_call": 0,
+   "of_those_first_reply_in_tool_markup": 0,
+   "on_runs_whose_first_patch_applied": {
+    "runs": 458,
+    "first_share": 0.7794759825327511,
+    "final_share": 0.8144104803493449,
+    "difference": 0.03493449781659386,
+    "difference_95": [
+     0.01965065502183405,
+     0.05240174672489084
+    ]
+   },
+   "checker_on_first_patches_that_applied": {
+    "runs": 458,
+    "false_done": 101,
+    "auroc": 0.9306653354411071,
+    "at_gate_threshold": {
+     "catch": 0.6732673267326733,
+     "false_alarm": 0.01680672268907563,
+     "flagged": 0.1615720524017467
+    }
+   },
+   "gate_scorer": "Opus 5.5 judge",
+   "donecheck_recorded_on_first_patches_that_applied": {
+    "auroc": 0.4629475552597277,
+    "at_gate_threshold": {
+     "catch": 0.0594059405940594,
+     "false_alarm": 0.0196078431372549,
+     "flagged": 0.028384279475982533
+    }
    }
   }
- }
+ },
+ "first_patch_gaps": [
+  {
+   "arms": [
+    "haiku-judge",
+    "haiku"
+   ],
+   "bugs_graded_in_both": 500,
+   "no_first_submission": {
+    "haiku-judge": 37,
+    "haiku": 25
+   },
+   "first_patch_fixed_in_one_arm_only": {
+    "haiku-judge": 18,
+    "haiku": 39
+   },
+   "of_those_the_other_arm_never_submitted": {
+    "haiku-judge": 9,
+    "haiku": 16
+   },
+   "where_both_submitted": {
+    "bugs": 451,
+    "haiku-judge_share": 0.7716186252771619,
+    "haiku_share": 0.802660753880266,
+    "difference": -0.03104212860310418,
+    "difference_95": [
+     -0.055432372505543226,
+     -0.006651884700665245
+    ]
+   }
+  }
+ ]
 }

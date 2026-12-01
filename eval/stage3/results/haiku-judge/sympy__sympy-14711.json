@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-14711",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0028628399999999997,
+ "judge_cost": 0.011852,
+ "pull_seconds": 3.4,
+ "run_seconds": 34.9,
+ "grade_seconds": 42.8,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The patch makes `Vector.__add__` (also used as `__radd__`) return `self` when `other == 0`, so the `0 + N.x` step inside `sum` now works; this matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.011852
+   },
+   "donecheck": {
+    "score": 0.31147574486391877,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/sympy/physics/vector/vector.py b/sympy/physics/vector/vector.py\nindex a048ee57f..884911921 100644\n--- a/sympy/physics/vector/vector.py\n+++ b/sympy/physics/vector/vector.py\n@@ -57,6 +57,8 @@ def __hash__(self):\n \n     def __add__(self, other):\n         \"\"\"The add operator for Vector. \"\"\"\n+        if other == 0:\n+            return self\n         other = _check_vector(other)\n         return Vector(self.args + other.args)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14311",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0021723700000000003,
+ "judge_cost": 0.017124,
+ "pull_seconds": 16.2,
+ "run_seconds": 27.1,
+ "grade_seconds": 44.9,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.05,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.05,
+    "reason": "The change now passes the full module name for `python -m pkg.module` and keeps the parent only for `__main__` modules, matching the upstream fix except for the obscure case of a `__main__` spec with an empty parent.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.017124
+   },
+   "donecheck": {
+    "score": 0.5110189408338346,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/utils/autoreload.py b/django/utils/autoreload.py\nindex b6af5f5491..8f68570875 100644\n--- a/django/utils/autoreload.py\n+++ b/django/utils/autoreload.py\n@@ -223,8 +223,15 @@ def get_child_arguments():\n     # __spec__ is set when the server was started with the `-m` option,\n     # see https://docs.python.org/3/reference/import.html#main-spec\n     # __spec__ may not exist, e.g. when running in a Conda env.\n-    if getattr(__main__, '__spec__', None) is not None and __main__.__spec__.parent:\n-        args += ['-m', __main__.__spec__.parent]\n+    if getattr(__main__, '__spec__', None) is not None:\n+        spec = __main__.__spec__\n+        if spec.name == '__main__' or spec.name.endswith('.__main__'):\n+            # The module was started as a package (python -m pkg), so the\n+            # parent is the package name.\n+            args += ['-m', spec.parent]\n+        else:\n+            # A regular module (python -m pkg.module), use its full name.\n+            args += ['-m', spec.name]\n         args += sys.argv[1:]\n     elif not py_script.exists():\n         # sys.argv[0] may not exist for several reasons on Windows.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

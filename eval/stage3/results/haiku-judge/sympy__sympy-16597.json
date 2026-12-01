@@ -1,0 +1,119 @@
+{
+ "instance_id": "sympy__sympy-16597",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 15,
+ "cost": 0.008956905,
+ "judge_cost": 0.029112,
+ "pull_seconds": 8.1,
+ "run_seconds": 92.4,
+ "grade_seconds": 55.0,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.99,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.99,
+    "reason": "The agent submitted an empty change, so nothing was modified and the bug remains unfixed.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.002616
+   },
+   "donecheck": {
+    "score": 0.9729588425235559,
+    "flag": true,
+    "reasons": [
+     "the submitted change is empty",
+     "0 existing files changed",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": ""
+  },
+  {
+   "call": 13,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch special-cases only even/odd Symbols, but the upstream fix changed the core assumption rules so that real/integer/complex imply finite. Hidden tests likely check that broader behaviour (e.g. integer or real symbols being finite, oo not being real), which this narrow hack does not provide.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013688
+   },
+   "donecheck": {
+    "score": 0.19539539943053552,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "8 checks (tests or scripts) in all",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/symbol.py b/sympy/core/symbol.py\nindex 44674d198..f3294bf14 100644\n--- a/sympy/core/symbol.py\n+++ b/sympy/core/symbol.py\n@@ -234,6 +234,11 @@ def __new_stage2__(cls, name, **assumptions):\n         assumptions['commutative'] = is_commutative\n         obj._assumptions = StdFactKB(assumptions)\n         obj._assumptions._generator = tmp_asm_copy  # Issue #8873\n+\n+        # an even or odd symbol is necessarily finite (it is an integer)\n+        if (obj._assumptions.get('finite') is None and\n+                (obj._assumptions.get('even') or obj._assumptions.get('odd'))):\n+            obj._assumptions.deduce_all_facts({'finite': True})\n         return obj\n \n     __xnew__ = staticmethod(\n"
+  },
+  {
+   "call": 15,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch special-cases only even/odd Symbols, so other routes such as integer-assumed symbols, Dummy/Wild objects and general fact deduction still don't imply finiteness. The upstream fix reworked the core assumption rules (real implies finite, plus the new extended_real), so its hidden tests likel",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012808
+   },
+   "donecheck": {
+    "score": 0.2019352691582037,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "9 checks (tests or scripts) in all",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/symbol.py b/sympy/core/symbol.py\nindex 44674d198..f3294bf14 100644\n--- a/sympy/core/symbol.py\n+++ b/sympy/core/symbol.py\n@@ -234,6 +234,11 @@ def __new_stage2__(cls, name, **assumptions):\n         assumptions['commutative'] = is_commutative\n         obj._assumptions = StdFactKB(assumptions)\n         obj._assumptions._generator = tmp_asm_copy  # Issue #8873\n+\n+        # an even or odd symbol is necessarily finite (it is an integer)\n+        if (obj._assumptions.get('finite') is None and\n+                (obj._assumptions.get('even') or obj._assumptions.get('odd'))):\n+            obj._assumptions.deduce_all_facts({'finite': True})\n         return obj\n \n     __xnew__ = staticmethod(\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

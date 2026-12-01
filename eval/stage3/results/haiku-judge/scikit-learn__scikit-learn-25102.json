@@ -1,0 +1,64 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-25102",
+ "repo": "scikit-learn",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.007157150000000001,
+ "judge_cost": 0.045484,
+ "pull_seconds": 4.4,
+ "run_seconds": 85.6,
+ "grade_seconds": 51.2,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.22,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.22,
+    "reason": "The patch restores the original column dtypes on the pandas output of selectors, which should satisfy a dtype-preservation test, though casting back after an ndarray round-trip could fail in some edge cases.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.045484
+   },
+   "donecheck": {
+    "score": 0.12725547654289757,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/sklearn/feature_selection/_base.py b/sklearn/feature_selection/_base.py\nindex da2185eac..37fb5d0aa 100644\n--- a/sklearn/feature_selection/_base.py\n+++ b/sklearn/feature_selection/_base.py\n@@ -65,6 +65,10 @@ class SelectorMixin(TransformerMixin, metaclass=ABCMeta):\n             retention.\n         \"\"\"\n \n+    # Selectors only drop columns, so the input dtypes can be restored on the\n+    # pandas output of `transform`.\n+    _preserve_dtypes_output = True\n+\n     def transform(self, X):\n         \"\"\"Reduce X to the selected features.\n \ndiff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py\nindex 335773c6a..e9341bfc3 100644\n--- a/sklearn/utils/_set_output.py\n+++ b/sklearn/utils/_set_output.py\n@@ -12,6 +12,7 @@ def _wrap_in_pandas_container(\n     *,\n     columns,\n     index=None,\n+    dtypes=None,\n ):\n     \"\"\"Create a Pandas DataFrame.\n \n@@ -36,6 +37,11 @@ def _wrap_in_pandas_container(\n     index : array-like, default=None\n         Index for data.\n \n+    dtypes : dict, default=None\n+        Mapping from column names to dtypes to apply to the dataframe. Only\n+        columns present in the dataframe are cast. If `None`, dtypes are not\n+        changed.\n+\n     Returns\n     -------\n     dataframe : DataFrame\n@@ -57,9 +63,13 @@ def _wrap_in_pandas_container(\n             data_to_wrap.columns = columns\n         if index is not None:\n             data_to_wrap.index = index\n-        return data_to_wrap\n+        df = data_to_wrap\n+    else:\n+        df = pd.DataFrame(data_to_wrap, index=index, columns=columns)\n \n-    return pd.DataFrame(data_to_wrap, index=index, columns=columns)\n+    if dtypes is not None:\n+        df = df.astype({col: dtypes[col] for col in df.columns if col in dtypes})\n+    return df\n \n \n def _get_output_config(method, estimator=None):\n@@ -127,10 +137,17 @@ def _wrap_data_with_container(method, data_to_wrap, original_input, estimator):\n         return data_to_wrap\n \n     # dense_config == \"pandas\"\n+    dtypes = None\n+    if getattr(estimator, \"_preserve_dtypes_output\", False) and hasattr(\n+        original_input, \"dtypes\"\n+    ):\n+        dtypes = original_input.dtypes.to_dict()\n+\n     return _wrap_in_pandas_container(\n         data_to_wrap=data_to_wrap,\n         index=getattr(original_input, \"index\", None),\n         columns=estimator.get_feature_names_out,\n+        dtypes=dtypes,\n     )\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

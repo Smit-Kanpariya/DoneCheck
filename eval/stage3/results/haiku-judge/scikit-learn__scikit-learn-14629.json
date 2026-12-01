@@ -1,0 +1,90 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-14629",
+ "repo": "scikit-learn",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00769848,
+ "judge_cost": 0.038723999999999995,
+ "pull_seconds": 4.2,
+ "run_seconds": 93.7,
+ "grade_seconds": 70.2,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch reads `estimator.estimators_[i_label].classes_` for every estimator that returns a list of predictions, which breaks other multi-output classifiers: RandomForest's `estimators_` are trees rather than per-output models, and KNN has no `estimators_` at all; the likely tests also expect `Mult",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.019912
+   },
+   "donecheck": {
+    "score": 0.24184352535711473,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/sklearn/model_selection/_validation.py b/sklearn/model_selection/_validation.py\nindex 95669a212..af68f2dc6 100644\n--- a/sklearn/model_selection/_validation.py\n+++ b/sklearn/model_selection/_validation.py\n@@ -856,7 +856,7 @@ def _fit_and_predict(estimator, X, y, train, test, verbose, fit_params,\n     if method in ['decision_function', 'predict_proba', 'predict_log_proba']:\n         if isinstance(predictions, list):\n             predictions = [_enforce_prediction_order(\n-                estimator.classes_[i_label], predictions[i_label],\n+                estimator.estimators_[i_label].classes_, predictions[i_label],\n                 n_classes=len(set(y[:, i_label])), method=method)\n                 for i_label in range(len(predictions))]\n         else:\n"
+  },
+  {
+   "call": 10,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The `classes_` property returns each sub-estimator's classes after fitting, which is what `cross_val_predict` needs; it behaves like upstream's fix, which sets the same list in `fit`, so it should resolve the error.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018812
+   },
+   "donecheck": {
+    "score": 0.2029129860771389,
+    "flag": false,
+    "reasons": [
+     "3 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "10 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sklearn/multioutput.py b/sklearn/multioutput.py\nindex 463b72d40..ad46f991d 100644\n--- a/sklearn/multioutput.py\n+++ b/sklearn/multioutput.py\n@@ -325,6 +325,11 @@ class MultiOutputClassifier(MultiOutputEstimator, ClassifierMixin):\n     def __init__(self, estimator, n_jobs=None):\n         super().__init__(estimator, n_jobs)\n \n+    @property\n+    def classes_(self):\n+        \"\"\"Classes for each output, as a list of arrays.\"\"\"\n+        return [estimator.classes_ for estimator in self.estimators_]\n+\n     def predict_proba(self, X):\n         \"\"\"Probability estimates.\n         Returns prediction probabilities for each class of each output.\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

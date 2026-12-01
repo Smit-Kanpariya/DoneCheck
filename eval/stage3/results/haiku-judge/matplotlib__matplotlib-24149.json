@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-24149",
+ "repo": "matplotlib",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.001985685,
+ "judge_cost": 0.025212,
+ "pull_seconds": 51.0,
+ "run_seconds": 37.7,
+ "grade_seconds": 294.5,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.1,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.1,
+    "reason": "Returning the first element when nothing is finite stops the StopIteration, so `ax.bar([np.nan], [np.nan])` returns a bar again; the only side effect is that the computed width becomes nan instead of 0.8, which is unlikely to matter for an all-nan bar.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.025212
+   },
+   "donecheck": {
+    "score": 0.48651677787619557,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/cbook/__init__.py b/lib/matplotlib/cbook/__init__.py\nindex 34c6ddb861..6b8ef073b7 100755\n--- a/lib/matplotlib/cbook/__init__.py\n+++ b/lib/matplotlib/cbook/__init__.py\n@@ -1746,7 +1746,11 @@ def _safe_first_finite(obj, *, skip_nonfinite=True):\n         raise RuntimeError(\"matplotlib does not \"\n                            \"support generators as input\")\n     else:\n-        return next(val for val in obj if safe_isfinite(val))\n+        for val in obj:\n+            if safe_isfinite(val):\n+                return val\n+        # No finite element was found; fall back to the first element.\n+        return next(iter(obj))\n \n \n def sanitize_sequence(data):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

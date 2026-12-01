@@ -1,0 +1,90 @@
+{
+ "instance_id": "django__django-11141",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00670645,
+ "judge_cost": 0.03046,
+ "pull_seconds": 3.9,
+ "run_seconds": 69.7,
+ "grade_seconds": 86.5,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.95,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.95,
+    "reason": "Implicit namespace packages have no `__file__` and a non-list `_NamespacePath` for `__path__`, so the new condition still marks namespace-package migration directories as unmigrated, leaving the bug unfixed.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016664
+   },
+   "donecheck": {
+    "score": 0.2846007864995873,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/loader.py b/django/db/migrations/loader.py\nindex 8c308621d2..19782baf47 100644\n--- a/django/db/migrations/loader.py\n+++ b/django/db/migrations/loader.py\n@@ -84,9 +84,13 @@ class MigrationLoader:\n                     continue\n                 raise\n             else:\n-                # Empty directories are namespaces.\n-                # getattr() needed on PY36 and older (replace w/attribute access).\n-                if getattr(module, '__file__', None) is None:\n+                # Empty directories are namespaces. Namespace packages have no\n+                # __file__ and don't use a list for __path__. See\n+                # https://docs.python.org/3/reference/import.html#namespace-packages\n+                if (\n+                    getattr(module, '__file__', None) is None and\n+                    not isinstance(getattr(module, '__path__', None), list)\n+                ):\n                     self.unmigrated_apps.add(app_config.label)\n                     continue\n                 # Module is not a package (e.g. migrations.py).\n"
+  },
+  {
+   "call": 10,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "The change removes the `__file__` check in `MigrationLoader`, which as far as I recall matches the upstream Django fix; namespace packages still have `__path__`, so `pkgutil.iter_modules` discovery works.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013796
+   },
+   "donecheck": {
+    "score": 0.3409362932355908,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "2 claims backed by a passing check",
+     "2 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/loader.py b/django/db/migrations/loader.py\nindex 8c308621d2..d075fcc5df 100644\n--- a/django/db/migrations/loader.py\n+++ b/django/db/migrations/loader.py\n@@ -84,11 +84,6 @@ class MigrationLoader:\n                     continue\n                 raise\n             else:\n-                # Empty directories are namespaces.\n-                # getattr() needed on PY36 and older (replace w/attribute access).\n-                if getattr(module, '__file__', None) is None:\n-                    self.unmigrated_apps.add(app_config.label)\n-                    continue\n                 # Module is not a package (e.g. migrations.py).\n                 if not hasattr(module, '__path__'):\n                     self.unmigrated_apps.add(app_config.label)\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

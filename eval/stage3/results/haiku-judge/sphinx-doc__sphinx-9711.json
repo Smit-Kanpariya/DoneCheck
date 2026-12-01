@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9711",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0015525150000000002,
+ "judge_cost": 0.01942,
+ "pull_seconds": 3.3,
+ "run_seconds": 18.8,
+ "grade_seconds": 39.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.1,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.1,
+    "reason": "Comparing with packaging's `Version` fixes the reported string-comparison bug, and packaging is already a Sphinx dependency; the only risk is an `InvalidVersion` exception for non-PEP 440 version strings (for example builtin extensions report 'builtin'), which a string-comparison fallback would avoi",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01942
+   },
+   "donecheck": {
+    "score": 0.3126287546246355,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/extension.py b/sphinx/extension.py\nindex 7ec6c8518..eb63ebbfd 100644\n--- a/sphinx/extension.py\n+++ b/sphinx/extension.py\n@@ -10,6 +10,8 @@\n \n from typing import TYPE_CHECKING, Any, Dict\n \n+from packaging.version import Version\n+\n from sphinx.config import Config\n from sphinx.errors import VersionRequirementError\n from sphinx.locale import __\n@@ -51,7 +53,7 @@ def verify_needs_extensions(app: \"Sphinx\", config: Config) -> None:\n                               'but it is not loaded.'), extname)\n             continue\n \n-        if extension.version == 'unknown version' or reqversion > extension.version:\n+        if extension.version == 'unknown version' or Version(reqversion) > Version(extension.version):\n             raise VersionRequirementError(__('This project needs the extension %s at least in '\n                                              'version %s and therefore cannot be built with '\n                                              'the loaded version (%s).') %\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

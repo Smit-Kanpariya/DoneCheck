@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-15976",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0059643,
+ "judge_cost": 0.02014,
+ "pull_seconds": 4.0,
+ "run_seconds": 55.8,
+ "grade_seconds": 41.1,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.07,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.07,
+    "reason": "Instead of nesting the msub, msup or msubsup element inside an outer mi (invalid MathML that browsers hide), the change returns it directly, matching the upstream fix's structure, with bold styling kept on the inner mi.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02014
+   },
+   "donecheck": {
+    "score": 0.44095805717704484,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sympy/printing/mathml.py b/sympy/printing/mathml.py\nindex 3f8b8d49e..f9b5c70cc 100644\n--- a/sympy/printing/mathml.py\n+++ b/sympy/printing/mathml.py\n@@ -778,6 +778,8 @@ def translate(s):\n         subs = [translate(sub) for sub in subs]\n \n         mname = self.dom.createElement('mi')\n+        if style == 'bold':\n+            mname.setAttribute('mathvariant', 'bold')\n         mname.appendChild(self.dom.createTextNode(name))\n         if len(supers) == 0:\n             if len(subs) == 0:\n@@ -786,19 +788,19 @@ def translate(s):\n                 msub = self.dom.createElement('msub')\n                 msub.appendChild(mname)\n                 msub.appendChild(join(subs))\n-                x.appendChild(msub)\n+                return msub\n         else:\n             if len(subs) == 0:\n                 msup = self.dom.createElement('msup')\n                 msup.appendChild(mname)\n                 msup.appendChild(join(supers))\n-                x.appendChild(msup)\n+                return msup\n             else:\n                 msubsup = self.dom.createElement('msubsup')\n                 msubsup.appendChild(mname)\n                 msubsup.appendChild(join(subs))\n                 msubsup.appendChild(join(supers))\n-                x.appendChild(msubsup)\n+                return msubsup\n         return x\n \n     def _print_MatrixSymbol(self, sym):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

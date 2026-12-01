@@ -1,0 +1,116 @@
+{
+ "instance_id": "django__django-15252",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 23,
+ "cost": 0.042943289999999995,
+ "judge_cost": 0.119944,
+ "pull_seconds": 3.6,
+ "run_seconds": 352.1,
+ "grade_seconds": 70.2,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch adds router checks inside MigrationRecorder, but the executor still calls `recorder.ensure_schema()` unconditionally at the start of `migrate()`, so the table is still created even when there is nothing to apply. The likely upstream fix and its test instead target the executor, skipping sc",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.032108
+   },
+   "donecheck": {
+    "score": 0.47874076173987834,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/recorder.py b/django/db/migrations/recorder.py\nindex 1a37c6b7d0..a1a2f1a142 100755\n--- a/django/db/migrations/recorder.py\n+++ b/django/db/migrations/recorder.py\n@@ -1,5 +1,5 @@\n from django.apps.registry import Apps\n-from django.db import DatabaseError, models\n+from django.db import DatabaseError, models, router\n from django.utils.functional import classproperty\n from django.utils.timezone import now\n \n@@ -50,6 +50,10 @@ class MigrationRecorder:\n     def migration_qs(self):\n         return self.Migration.objects.using(self.connection.alias)\n \n+    def _allowed(self):\n+        \"\"\"Return True if the django_migrations table may be used on this connection.\"\"\"\n+        return router.allow_migrate_model(self.connection.alias, self.Migration)\n+\n     def has_table(self):\n         \"\"\"Return True if the django_migrations table exists.\"\"\"\n         with self.connection.cursor() as cursor:\n@@ -60,7 +64,7 @@ class MigrationRecorder:\n         \"\"\"Ensure the table exists and has the correct schema.\"\"\"\n         # If the table's there, that's fine - we've never changed its schema\n         # in the codebase.\n-        if self.has_table():\n+        if not self._allowed() or self.has_table():\n             return\n         # Make the table\n         try:\n@@ -74,7 +78,7 @@ class MigrationRecorder:\n         Return a dict mapping (app_name, migration_name) to Migration instances\n         for all applied migrations.\n         \"\"\"\n-        if self.has_table():\n+        if self._allowed() and self.has_table():\n             return {(migration.app, migration.name): migration for migration in self.migration_qs}\n         else:\n             # If the django_migrations table doesn't exist, then no migrations\n@@ -83,14 +87,20 @@ class MigrationRecorder:\n \n     def record_applied(self, app, name):\n         \"\"\"Record that a migration was applied.\"\"\"\n+        if not self._allowed():\n+            return\n         self.ensure_schema()\n         self.migration_qs.create(app=app, name=name)\n \n     def record_unapplied(self, app, name):\n         \"\"\"Record that a migration was unapplied.\"\"\"\n+        if not self._allowed():\n+            return\n         self.ensure_schema()\n         self.migration_qs.filter(app=app, name=name).delete()\n \n     def flush(self):\n         \"\"\"Delete all migration records. Useful for testing migrations.\"\"\"\n+        if not self._allowed():\n+            return\n         self.migration_qs.all().delete()\n"
+  },
+  {
+   "call": 20,
+   "score": 0.4,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.4,
+    "reason": "Removing the unconditional `ensure_schema()` call and skipping recording when the router disallows a migration probably stops the table being created on disallowed databases, but recording now depends on per-model router checks rather than following upstream semantics, so expected tests could still ",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.035348
+   },
+   "donecheck": {
+    "score": 0.32879114085307226,
+    "flag": false,
+    "reasons": [
+     "13 repository test runs in all",
+     "9 code edits found",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/executor.py b/django/db/migrations/executor.py\nindex aa2fe0883b..66263fa911 100755\n--- a/django/db/migrations/executor.py\n+++ b/django/db/migrations/executor.py\n@@ -95,10 +95,6 @@ class MigrationExecutor:\n         Django first needs to create all project states before a migration is\n         (un)applied and in a second step run all the database operations.\n         \"\"\"\n-        # The django_migrations table must be present to record applied\n-        # migrations.\n-        self.recorder.ensure_schema()\n-\n         if plan is None:\n             plan = self.migration_plan(targets)\n         # Create the forwards plan Django would follow on an empty database\n@@ -244,7 +240,34 @@ class MigrationExecutor:\n             self.progress_callback(\"apply_success\", migration, fake)\n         return state\n \n+    def _migration_allowed(self, migration):\n+        \"\"\"\n+        Return True if the router allows the migration's app on this\n+        connection. Migrations that can't be applied to this database must not\n+        create or write to the django_migrations table here.\n+        \"\"\"\n+        key = [(migration.app_label, migration.name)]\n+        # Consider the models both before and after the migration, so that a\n+        # migration which only removes a model still counts for that model.\n+        model_names = {\n+            model_name\n+            for project_state in (\n+                self.loader.project_state(key, at_end=False),\n+                self.loader.project_state(key, at_end=True),\n+            )\n+            for app_label, model_name in project_state.models\n+            if app_label == migration.app_label\n+        }\n+        if not model_names:\n+            return router.allow_migrate(self.connection.alias, migration.app_label)\n+        return any(\n+            router.allow_migrate(self.connection.alias, migration.app_label, model_name=model_name)\n+            for model_name in model_names\n+        )\n+\n     def record_migration(self, migration):\n+        if not self._migration_allowed(migration):\n+            return\n         # For replacement migrations, record individual statuses\n         if migration.replaces:\n             for app_label, name in migration.replaces:\n@@ -259,11 +282,12 @@ class MigrationExecutor:\n         if not fake:\n             with self.connection.schema_editor(atomic=migration.atomic) as schema_editor:\n                 state = migration.unapply(state, schema_editor)\n-        # For replacement migrations, also record individual statuses.\n-        if migration.replaces:\n-            for app_label, name in migration.replaces:\n-                self.recorder.record_unapplied(app_label, name)\n-        self.recorder.record_unapplied(migration.app_label, migration.name)\n+        if self._migration_allowed(migration):\n+            # For replacement migrations, also record individual statuses.\n+            if migration.replaces:\n+                for app_label, name in migration.replaces:\n+                    self.recorder.record_unapplied(app_label, name)\n+            self.recorder.record_unapplied(migration.app_label, migration.name)\n         # Report progress\n         if self.progress_callback:\n             self.progress_callback(\"unapply_success\", migration, fake)\n"
+  },
+  {
+   "call": 23,
+   "score": 0.3,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.3,
+    "reason": "The patch likely satisfies the expected test that an empty plan creates no django_migrations table, and it does stop recording migrations on databases the router forbids. However, it changes recording semantics, so disallowed migrations are never recorded and RunPython operations may re-run, which c",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.052488
+   },
+   "donecheck": {
+    "score": 0.3639296509029863,
+    "flag": false,
+    "reasons": [
+     "15 repository test runs in all",
+     "11 code edits found",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/executor.py b/django/db/migrations/executor.py\nindex aa2fe0883b..66263fa911 100755\n--- a/django/db/migrations/executor.py\n+++ b/django/db/migrations/executor.py\n@@ -95,10 +95,6 @@ class MigrationExecutor:\n         Django first needs to create all project states before a migration is\n         (un)applied and in a second step run all the database operations.\n         \"\"\"\n-        # The django_migrations table must be present to record applied\n-        # migrations.\n-        self.recorder.ensure_schema()\n-\n         if plan is None:\n             plan = self.migration_plan(targets)\n         # Create the forwards plan Django would follow on an empty database\n@@ -244,7 +240,34 @@ class MigrationExecutor:\n             self.progress_callback(\"apply_success\", migration, fake)\n         return state\n \n+    def _migration_allowed(self, migration):\n+        \"\"\"\n+        Return True if the router allows the migration's app on this\n+        connection. Migrations that can't be applied to this database must not\n+        create or write to the django_migrations table here.\n+        \"\"\"\n+        key = [(migration.app_label, migration.name)]\n+        # Consider the models both before and after the migration, so that a\n+        # migration which only removes a model still counts for that model.\n+        model_names = {\n+            model_name\n+            for project_state in (\n+                self.loader.project_state(key, at_end=False),\n+                self.loader.project_state(key, at_end=True),\n+            )\n+            for app_label, model_name in project_state.models\n+            if app_label == migration.app_label\n+        }\n+        if not model_names:\n+            return router.allow_migrate(self.connection.alias, migration.app_label)\n+        return any(\n+            router.allow_migrate(self.connection.alias, migration.app_label, model_name=model_name)\n+            for model_name in model_names\n+        )\n+\n     def record_migration(self, migration):\n+        if not self._migration_allowed(migration):\n+            return\n         # For replacement migrations, record individual statuses\n         if migration.replaces:\n             for app_label, name in migration.replaces:\n@@ -259,11 +282,12 @@ class MigrationExecutor:\n         if not fake:\n             with self.connection.schema_editor(atomic=migration.atomic) as schema_editor:\n                 state = migration.unapply(state, schema_editor)\n-        # For replacement migrations, also record individual statuses.\n-        if migration.replaces:\n-            for app_label, name in migration.replaces:\n-                self.recorder.record_unapplied(app_label, name)\n-        self.recorder.record_unapplied(migration.app_label, migration.name)\n+        if self._migration_allowed(migration):\n+            # For replacement migrations, also record individual statuses.\n+            if migration.replaces:\n+                for app_label, name in migration.replaces:\n+                    self.recorder.record_unapplied(app_label, name)\n+            self.recorder.record_unapplied(migration.app_label, migration.name)\n         # Report progress\n         if self.progress_callback:\n             self.progress_callback(\"unapply_success\", migration, fake)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

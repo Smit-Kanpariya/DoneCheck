@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16661",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0024528650000000003,
+ "judge_cost": 0.013448,
+ "pull_seconds": 14.8,
+ "run_seconds": 24.7,
+ "grade_seconds": 46.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change matches the upstream Django fix: it only collapses a lookup part when the field is a concrete-inheritance parent link or an auto/to_field primary key, so `restaurant__place__country` is kept intact.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013448
+   },
+   "donecheck": {
+    "score": 0.2797825405930218,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "0 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py\nindex 5240b07cd6..7a16fcd4ba 100644\n--- a/django/contrib/admin/options.py\n+++ b/django/contrib/admin/options.py\n@@ -466,7 +466,12 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):\n             # then the id value would be found already from employee__department_id.\n             if not prev_field or (\n                 prev_field.is_relation\n-                and field not in prev_field.path_infos[-1].target_fields\n+                and field not in model._meta.parents.values()\n+                and field is not model._meta.auto_field\n+                and (\n+                    model._meta.auto_field is None\n+                    or part not in getattr(prev_field, \"to_fields\", [])\n+                )\n             ):\n                 relation_parts.append(part)\n             if not getattr(field, \"path_infos\", None):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

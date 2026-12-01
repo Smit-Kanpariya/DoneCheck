@@ -1,0 +1,64 @@
+{
+ "instance_id": "astropy__astropy-14995",
+ "repo": "astropy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0031439000000000003,
+ "judge_cost": 0.01756,
+ "pull_seconds": 1234.8,
+ "run_seconds": 26.8,
+ "grade_seconds": 169.9,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The rewritten branches now return a copy of the existing mask whenever the operand's mask is None, so the bitwise_or failure is avoided, and every other case behaves as before.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01756
+   },
+   "donecheck": {
+    "score": 0.14153822973272218,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/astropy/nddata/mixins/ndarithmetic.py b/astropy/nddata/mixins/ndarithmetic.py\nindex 4153dfccb..8bc1c14b6 100755\n--- a/astropy/nddata/mixins/ndarithmetic.py\n+++ b/astropy/nddata/mixins/ndarithmetic.py\n@@ -513,15 +513,16 @@ class NDArithmeticMixin:\n             ``handle_mask`` must create (and copy) the returned mask.\n         \"\"\"\n         # If only one mask is present we need not bother about any type checks\n-        if (\n-            self.mask is None and operand is not None and operand.mask is None\n-        ) or handle_mask is None:\n+        if handle_mask is None or (\n+            self.mask is None and (operand is None or operand.mask is None)\n+        ):\n             return None\n-        elif self.mask is None and operand is not None:\n+        elif operand is None or operand.mask is None:\n             # Make a copy so there is no reference in the result.\n-            return deepcopy(operand.mask)\n-        elif operand is None:\n             return deepcopy(self.mask)\n+        elif self.mask is None:\n+            # Make a copy so there is no reference in the result.\n+            return deepcopy(operand.mask)\n         else:\n             # Now lets calculate the resulting mask (operation enforces copy)\n             return handle_mask(self.mask, operand.mask, **kwds)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

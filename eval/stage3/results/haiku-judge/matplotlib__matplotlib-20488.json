@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-20488",
+ "repo": "matplotlib",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0038363050000000004,
+ "judge_cost": 0.014044,
+ "pull_seconds": 34.8,
+ "run_seconds": 52.8,
+ "grade_seconds": 64.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The patch changes the LogNorm guard from `s_vmin < 0` to `s_vmin <= 0`, so a rescaled vmin of exactly 0 now becomes eps instead of producing an infinite log; this matches what I recall of the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.014044
+   },
+   "donecheck": {
+    "score": 0.5639534667052997,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/image.py b/lib/matplotlib/image.py\nindex 95bb42d75..b710e7ac0 100644\n--- a/lib/matplotlib/image.py\n+++ b/lib/matplotlib/image.py\n@@ -532,9 +532,9 @@ class _ImageBase(martist.Artist, cm.ScalarMappable):\n                 # we have re-set the vmin/vmax to account for small errors\n                 # that may have moved input values in/out of range\n                 s_vmin, s_vmax = vrange\n-                if isinstance(self.norm, mcolors.LogNorm):\n-                    if s_vmin < 0:\n-                        s_vmin = max(s_vmin, np.finfo(scaled_dtype).eps)\n+                if isinstance(self.norm, mcolors.LogNorm) and s_vmin <= 0:\n+                    # Don't give 0 or negative values to LogNorm\n+                    s_vmin = np.finfo(scaled_dtype).eps\n                 with cbook._setattr_cm(self.norm,\n                                        vmin=s_vmin,\n                                        vmax=s_vmax,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

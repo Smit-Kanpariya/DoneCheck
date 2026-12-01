@@ -1,0 +1,64 @@
+{
+ "instance_id": "psf__requests-1921",
+ "repo": "psf",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0014200950000000001,
+ "judge_cost": 0.011632,
+ "pull_seconds": 2.2,
+ "run_seconds": 21.7,
+ "grade_seconds": 62.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change now drops every key whose merged value is None, including session-level defaults, which matches the upstream requests fix; request headers default to {}, so the merge path always runs.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.011632
+   },
+   "donecheck": {
+    "score": 0.15711400491479943,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/requests/sessions.py b/requests/sessions.py\nindex a023e4e..3f1d97a 100644\n--- a/requests/sessions.py\n+++ b/requests/sessions.py\n@@ -54,10 +54,11 @@ def merge_setting(request_setting, session_setting, dict_class=OrderedDict):\n     merged_setting = dict_class(to_key_val_list(session_setting))\n     merged_setting.update(to_key_val_list(request_setting))\n \n-    # Remove keys that are set to None.\n-    for (k, v) in request_setting.items():\n-        if v is None:\n-            del merged_setting[k]\n+    # Remove keys that are set to None. Extract keys first to avoid altering\n+    # the dictionary during iteration.\n+    none_keys = [k for (k, v) in merged_setting.items() if v is None]\n+    for key in none_keys:\n+        del merged_setting[key]\n \n     return merged_setting\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": false,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

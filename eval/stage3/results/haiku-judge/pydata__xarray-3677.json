@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-3677",
+ "repo": "pydata",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002709365,
+ "judge_cost": 0.009284,
+ "pull_seconds": 49.0,
+ "run_seconds": 33.3,
+ "grade_seconds": 48.2,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change converts a DataArray argument to a Dataset before merging, which is essentially the same approach as the upstream fix and resolves the reported `AttributeError`.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.009284
+   },
+   "donecheck": {
+    "score": 0.13979336511695792,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "2 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/dataset.py b/xarray/core/dataset.py\nindex ac0a923d..d0e63f71 100644\n--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -3603,7 +3603,11 @@ class Dataset(Mapping, ImplementsDatasetReduce, DataWithCoords):\n         MergeError\n             If any variables conflict (see ``compat``).\n         \"\"\"\n+        from .dataarray import DataArray\n+\n         _check_inplace(inplace)\n+        if isinstance(other, DataArray):\n+            other = other.to_dataset()\n         merge_result = dataset_merge_method(\n             self,\n             other,\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

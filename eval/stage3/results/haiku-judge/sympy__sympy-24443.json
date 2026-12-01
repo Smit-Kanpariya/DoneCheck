@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-24443",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0055347600000000005,
+ "judge_cost": 0.02934,
+ "pull_seconds": 3.0,
+ "run_seconds": 56.1,
+ "grade_seconds": 39.1,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The rewrite maps each relator syllable's symbol to its free-group generator and then to the matching domain generator, so inverted generators are handled correctly through the exponent, as in the upstream approach.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02934
+   },
+   "donecheck": {
+    "score": 0.1755738602212933,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all",
+     "7 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/combinatorics/homomorphisms.py b/sympy/combinatorics/homomorphisms.py\nindex bb7bdf32ba..461ca0e406 100644\n--- a/sympy/combinatorics/homomorphisms.py\n+++ b/sympy/combinatorics/homomorphisms.py\n@@ -318,32 +318,14 @@ def _check_homomorphism(domain, codomain, images):\n     def _image(r):\n         if r.is_identity:\n             return identity\n-        else:\n-            w = identity\n-            r_arr = r.array_form\n-            i = 0\n-            j = 0\n-            # i is the index for r and j is for\n-            # r_arr. r_arr[j] is the tuple (sym, p)\n-            # where sym is the generator symbol\n-            # and p is the power to which it is\n-            # raised while r[i] is a generator\n-            # (not just its symbol) or the inverse of\n-            # a generator - hence the need for\n-            # both indices\n-            while i < len(r):\n-                power = r_arr[j][1]\n-                if isinstance(domain, PermutationGroup) and r[i] in gens:\n-                    s = domain.generators[gens.index(r[i])]\n-                else:\n-                    s = r[i]\n-                if s in images:\n-                    w = w*images[s]**power\n-                elif s**-1 in images:\n-                    w = w*images[s**-1]**power\n-                i += abs(power)\n-                j += 1\n-            return w\n+        w = identity\n+        free_gens = {x.array_form[0][0]: x for x in r.group.generators}\n+        for sym, power in r.array_form:\n+            s = free_gens[sym]\n+            if isinstance(domain, PermutationGroup):\n+                s = domain.generators[gens.index(s)]\n+            w = w*images[s]**power\n+        return w\n \n     for r in rels:\n         if isinstance(codomain, FpGroup):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

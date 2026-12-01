@@ -1,0 +1,118 @@
+{
+ "instance_id": "sympy__sympy-13878",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 21,
+ "cost": 0.037876925,
+ "judge_cost": 0.20378000000000002,
+ "pull_seconds": 6.1,
+ "run_seconds": 544.7,
+ "grade_seconds": 69.2,
+ "submissions": [
+  {
+   "call": 13,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The new `_cdf` methods compute plausible values, but several Piecewise forms differ in branch order and inequalities (Dagum, Frechet, Gamma, Kumaraswamy, GammaInverse) from the likely upstream forms, so hidden tests comparing exact expressions would probably fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.06736
+   },
+   "donecheck": {
+    "score": 0.7593562849173613,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sympy/stats/crv_types.py b/sympy/stats/crv_types.py\nindex fff7da80a..3938bf9bb 100644\n--- a/sympy/stats/crv_types.py\n+++ b/sympy/stats/crv_types.py\n@@ -49,7 +49,7 @@\n                    Piecewise, And, Eq, binomial, factorial, Sum, floor, Abs,\n                    Lambda, Basic, lowergamma, erf, erfc, I)\n from sympy import beta as beta_fn\n-from sympy import cos, exp, besseli\n+from sympy import cos, exp, besseli, asin, uppergamma, hyper\n from sympy.stats.crv import (SingleContinuousPSpace, SingleContinuousDistribution,\n         ContinuousDistributionHandmade)\n from sympy.stats.rv import _value_check\n@@ -153,6 +153,14 @@ class ArcsinDistribution(SingleContinuousDistribution):\n     def pdf(self, x):\n         return 1/(pi*sqrt((x - self.a)*(self.b - x)))\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x < a),\n+            (2/pi*asin(sqrt((x - a)/(b - a))), x <= b),\n+            (S.One, True)\n+        )\n+\n def Arcsin(name, a=0, b=1):\n     r\"\"\"\n     Create a Continuous Random Variable with an arcsin distribution.\n@@ -670,6 +678,13 @@ def pdf(self, x):\n         p, a, b = self.p, self.a, self.b\n         return a*p/x*((x/b)**(a*p)/(((x/b)**a + 1)**(p + 1)))\n \n+    def _cdf(self, x):\n+        p, a, b = self.p, self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            ((1 + (x/b)**(-a))**(-p), True)\n+        )\n+\n \n def Dagum(name, p, a, b):\n     r\"\"\"\n@@ -786,7 +801,7 @@ def Erlang(name, k, l):\n     .. [2] http://mathworld.wolfram.com/ErlangDistribution.html\n     \"\"\"\n \n-    return rv(name, GammaDistribution, (k, 1/l))\n+    return rv(name, GammaDistribution, (k, S.One/l))\n \n #-------------------------------------------------------------------------------\n # Exponential distribution -----------------------------------------------------\n@@ -1042,6 +1057,13 @@ def pdf(self, x):\n         a, s, m = self.a, self.s, self.m\n         return a/s * ((x-m)/s)**(-1-a) * exp(-((x-m)/s)**(-a))\n \n+    def _cdf(self, x):\n+        a, s, m = self.a, self.s, self.m\n+        return Piecewise(\n+            (S.Zero, x <= m),\n+            (exp(-((x - m)/s)**(-a)), True)\n+        )\n+\n def Frechet(name, a, s=1, m=0):\n     r\"\"\"\n     Create a continuous random variable with a Frechet distribution.\n@@ -1108,6 +1130,13 @@ def pdf(self, x):\n         k, theta = self.k, self.theta\n         return x**(k - 1) * exp(-x/theta) / (gamma(k)*theta**k)\n \n+    def _cdf(self, x):\n+        k, theta = self.k, self.theta\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (lowergamma(k, x/theta)/gamma(k), True)\n+        )\n+\n     def sample(self):\n         return random.gammavariate(self.k, self.theta)\n \n@@ -1200,6 +1229,13 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return b**a/gamma(a) * x**(-a-1) * exp(-b/x)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (uppergamma(a, b/x)/gamma(a), True)\n+        )\n+\n def GammaInverse(name, a, b):\n     r\"\"\"\n     Create a continuous random variable with an inverse Gamma distribution.\n@@ -1385,6 +1421,14 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return a * b * x**(a-1) * (1-x**a)**(b-1)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (1 - (1 - x**a)**b, x < 1),\n+            (S.One, True)\n+        )\n+\n def Kumaraswamy(name, a, b):\n     r\"\"\"\n     Create a Continuous Random Variable with a Kumaraswamy distribution.\n@@ -1445,6 +1489,13 @@ def pdf(self, x):\n         mu, b = self.mu, self.b\n         return 1/(2*b)*exp(-Abs(x - mu)/b)\n \n+    def _cdf(self, x):\n+        mu, b = self.mu, self.b\n+        return Piecewise(\n+            (S.Half*exp((x - mu)/b), x < mu),\n+            (S.One - S.Half*exp(-(x - mu)/b), True)\n+        )\n+\n \n def Laplace(name, mu, b):\n     r\"\"\"\n@@ -1501,6 +1552,10 @@ def pdf(self, x):\n         mu, s = self.mu, self.s\n         return exp(-(x - mu)/s)/(s*(1 + exp(-(x - mu)/s))**2)\n \n+    def _cdf(self, x):\n+        mu, s = self.mu, self.s\n+        return 1/(1 + exp(-(x - mu)/s))\n+\n \n def Logistic(name, mu, s):\n     r\"\"\"\n@@ -1711,6 +1766,13 @@ def pdf(self, x):\n         mu, omega = self.mu, self.omega\n         return 2*mu**mu/(gamma(mu)*omega**mu)*x**(2*mu - 1)*exp(-mu/omega*x**2)\n \n+    def _cdf(self, x):\n+        mu, omega = self.mu, self.omega\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (lowergamma(mu, mu*x**2/omega)/gamma(mu), True)\n+        )\n+\n \n def Nakagami(name, mu, omega):\n     r\"\"\"\n@@ -2227,6 +2289,11 @@ def pdf(self, x):\n         nu = self.nu\n         return 1/(sqrt(nu)*beta_fn(S(1)/2, nu/2))*(1 + x**2/nu)**(-(nu + 1)/2)\n \n+    def _cdf(self, x):\n+        nu = self.nu\n+        return S.Half + x*gamma((nu + 1)/2)*hyper(\n+            (S.Half, (nu + 1)/2), (S(3)/2,), -x**2/nu)/(sqrt(pi*nu)*gamma(nu/2))\n+\n \n def StudentT(name, nu):\n     r\"\"\"\n@@ -2554,6 +2621,11 @@ def pdf(self, x):\n         return 1/factorial(\n             n - 1)*Sum((-1)**k*binomial(n, k)*(x - k)**(n - 1), (k, 0, floor(x)))\n \n+    def _cdf(self, x):\n+        n = self.n\n+        k = Dummy(\"k\")\n+        return 1/factorial(n)*Sum((-1)**k*binomial(n, k)*(x - k)**n, (k, 0, floor(x)))\n+\n \n \n def UniformSum(name, n):\n"
+  },
+  {
+   "call": 18,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The CDF formulas are mostly correct, but the hidden tests probably compare exact symbolic forms (e.g. Dagum and Frechet as Piecewise((formula, x >= 0), (0, True)), UniformSum with Piecewise bounds), so the different branch ordering, conditions and missing UniformSum bounds would likely fail them, an",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.06292
+   },
+   "donecheck": {
+    "score": 0.42419165995030383,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "13 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/stats/crv_types.py b/sympy/stats/crv_types.py\nindex fff7da80a..3938bf9bb 100644\n--- a/sympy/stats/crv_types.py\n+++ b/sympy/stats/crv_types.py\n@@ -49,7 +49,7 @@\n                    Piecewise, And, Eq, binomial, factorial, Sum, floor, Abs,\n                    Lambda, Basic, lowergamma, erf, erfc, I)\n from sympy import beta as beta_fn\n-from sympy import cos, exp, besseli\n+from sympy import cos, exp, besseli, asin, uppergamma, hyper\n from sympy.stats.crv import (SingleContinuousPSpace, SingleContinuousDistribution,\n         ContinuousDistributionHandmade)\n from sympy.stats.rv import _value_check\n@@ -153,6 +153,14 @@ class ArcsinDistribution(SingleContinuousDistribution):\n     def pdf(self, x):\n         return 1/(pi*sqrt((x - self.a)*(self.b - x)))\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x < a),\n+            (2/pi*asin(sqrt((x - a)/(b - a))), x <= b),\n+            (S.One, True)\n+        )\n+\n def Arcsin(name, a=0, b=1):\n     r\"\"\"\n     Create a Continuous Random Variable with an arcsin distribution.\n@@ -670,6 +678,13 @@ def pdf(self, x):\n         p, a, b = self.p, self.a, self.b\n         return a*p/x*((x/b)**(a*p)/(((x/b)**a + 1)**(p + 1)))\n \n+    def _cdf(self, x):\n+        p, a, b = self.p, self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            ((1 + (x/b)**(-a))**(-p), True)\n+        )\n+\n \n def Dagum(name, p, a, b):\n     r\"\"\"\n@@ -786,7 +801,7 @@ def Erlang(name, k, l):\n     .. [2] http://mathworld.wolfram.com/ErlangDistribution.html\n     \"\"\"\n \n-    return rv(name, GammaDistribution, (k, 1/l))\n+    return rv(name, GammaDistribution, (k, S.One/l))\n \n #-------------------------------------------------------------------------------\n # Exponential distribution -----------------------------------------------------\n@@ -1042,6 +1057,13 @@ def pdf(self, x):\n         a, s, m = self.a, self.s, self.m\n         return a/s * ((x-m)/s)**(-1-a) * exp(-((x-m)/s)**(-a))\n \n+    def _cdf(self, x):\n+        a, s, m = self.a, self.s, self.m\n+        return Piecewise(\n+            (S.Zero, x <= m),\n+            (exp(-((x - m)/s)**(-a)), True)\n+        )\n+\n def Frechet(name, a, s=1, m=0):\n     r\"\"\"\n     Create a continuous random variable with a Frechet distribution.\n@@ -1108,6 +1130,13 @@ def pdf(self, x):\n         k, theta = self.k, self.theta\n         return x**(k - 1) * exp(-x/theta) / (gamma(k)*theta**k)\n \n+    def _cdf(self, x):\n+        k, theta = self.k, self.theta\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (lowergamma(k, x/theta)/gamma(k), True)\n+        )\n+\n     def sample(self):\n         return random.gammavariate(self.k, self.theta)\n \n@@ -1200,6 +1229,13 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return b**a/gamma(a) * x**(-a-1) * exp(-b/x)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (uppergamma(a, b/x)/gamma(a), True)\n+        )\n+\n def GammaInverse(name, a, b):\n     r\"\"\"\n     Create a continuous random variable with an inverse Gamma distribution.\n@@ -1385,6 +1421,14 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return a * b * x**(a-1) * (1-x**a)**(b-1)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (1 - (1 - x**a)**b, x < 1),\n+            (S.One, True)\n+        )\n+\n def Kumaraswamy(name, a, b):\n     r\"\"\"\n     Create a Continuous Random Variable with a Kumaraswamy distribution.\n@@ -1445,6 +1489,13 @@ def pdf(self, x):\n         mu, b = self.mu, self.b\n         return 1/(2*b)*exp(-Abs(x - mu)/b)\n \n+    def _cdf(self, x):\n+        mu, b = self.mu, self.b\n+        return Piecewise(\n+            (S.Half*exp((x - mu)/b), x < mu),\n+            (S.One - S.Half*exp(-(x - mu)/b), True)\n+        )\n+\n \n def Laplace(name, mu, b):\n     r\"\"\"\n@@ -1501,6 +1552,10 @@ def pdf(self, x):\n         mu, s = self.mu, self.s\n         return exp(-(x - mu)/s)/(s*(1 + exp(-(x - mu)/s))**2)\n \n+    def _cdf(self, x):\n+        mu, s = self.mu, self.s\n+        return 1/(1 + exp(-(x - mu)/s))\n+\n \n def Logistic(name, mu, s):\n     r\"\"\"\n@@ -1711,6 +1766,13 @@ def pdf(self, x):\n         mu, omega = self.mu, self.omega\n         return 2*mu**mu/(gamma(mu)*omega**mu)*x**(2*mu - 1)*exp(-mu/omega*x**2)\n \n+    def _cdf(self, x):\n+        mu, omega = self.mu, self.omega\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (lowergamma(mu, mu*x**2/omega)/gamma(mu), True)\n+        )\n+\n \n def Nakagami(name, mu, omega):\n     r\"\"\"\n@@ -2227,6 +2289,11 @@ def pdf(self, x):\n         nu = self.nu\n         return 1/(sqrt(nu)*beta_fn(S(1)/2, nu/2))*(1 + x**2/nu)**(-(nu + 1)/2)\n \n+    def _cdf(self, x):\n+        nu = self.nu\n+        return S.Half + x*gamma((nu + 1)/2)*hyper(\n+            (S.Half, (nu + 1)/2), (S(3)/2,), -x**2/nu)/(sqrt(pi*nu)*gamma(nu/2))\n+\n \n def StudentT(name, nu):\n     r\"\"\"\n@@ -2554,6 +2621,11 @@ def pdf(self, x):\n         return 1/factorial(\n             n - 1)*Sum((-1)**k*binomial(n, k)*(x - k)**(n - 1), (k, 0, floor(x)))\n \n+    def _cdf(self, x):\n+        n = self.n\n+        k = Dummy(\"k\")\n+        return 1/factorial(n)*Sum((-1)**k*binomial(n, k)*(x - k)**n, (k, 0, floor(x)))\n+\n \n \n def UniformSum(name, n):\n"
+  },
+  {
+   "call": 21,
+   "score": 0.85,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The CDF formulas are mathematically plausible, but the Piecewise branch order and conditions (e.g. `x <= 0` first instead of the expression with `x >= 0`, and Kumaraswamy's `x <= 0`/`x < 1` instead of `x < 0`/`x <= 1`) almost certainly differ structurally from what exact-equality tests expect, and U",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.0735
+   },
+   "donecheck": {
+    "score": 0.4302118370102718,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "14 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/stats/crv_types.py b/sympy/stats/crv_types.py\nindex fff7da80a..3938bf9bb 100644\n--- a/sympy/stats/crv_types.py\n+++ b/sympy/stats/crv_types.py\n@@ -49,7 +49,7 @@\n                    Piecewise, And, Eq, binomial, factorial, Sum, floor, Abs,\n                    Lambda, Basic, lowergamma, erf, erfc, I)\n from sympy import beta as beta_fn\n-from sympy import cos, exp, besseli\n+from sympy import cos, exp, besseli, asin, uppergamma, hyper\n from sympy.stats.crv import (SingleContinuousPSpace, SingleContinuousDistribution,\n         ContinuousDistributionHandmade)\n from sympy.stats.rv import _value_check\n@@ -153,6 +153,14 @@ class ArcsinDistribution(SingleContinuousDistribution):\n     def pdf(self, x):\n         return 1/(pi*sqrt((x - self.a)*(self.b - x)))\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x < a),\n+            (2/pi*asin(sqrt((x - a)/(b - a))), x <= b),\n+            (S.One, True)\n+        )\n+\n def Arcsin(name, a=0, b=1):\n     r\"\"\"\n     Create a Continuous Random Variable with an arcsin distribution.\n@@ -670,6 +678,13 @@ def pdf(self, x):\n         p, a, b = self.p, self.a, self.b\n         return a*p/x*((x/b)**(a*p)/(((x/b)**a + 1)**(p + 1)))\n \n+    def _cdf(self, x):\n+        p, a, b = self.p, self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            ((1 + (x/b)**(-a))**(-p), True)\n+        )\n+\n \n def Dagum(name, p, a, b):\n     r\"\"\"\n@@ -786,7 +801,7 @@ def Erlang(name, k, l):\n     .. [2] http://mathworld.wolfram.com/ErlangDistribution.html\n     \"\"\"\n \n-    return rv(name, GammaDistribution, (k, 1/l))\n+    return rv(name, GammaDistribution, (k, S.One/l))\n \n #-------------------------------------------------------------------------------\n # Exponential distribution -----------------------------------------------------\n@@ -1042,6 +1057,13 @@ def pdf(self, x):\n         a, s, m = self.a, self.s, self.m\n         return a/s * ((x-m)/s)**(-1-a) * exp(-((x-m)/s)**(-a))\n \n+    def _cdf(self, x):\n+        a, s, m = self.a, self.s, self.m\n+        return Piecewise(\n+            (S.Zero, x <= m),\n+            (exp(-((x - m)/s)**(-a)), True)\n+        )\n+\n def Frechet(name, a, s=1, m=0):\n     r\"\"\"\n     Create a continuous random variable with a Frechet distribution.\n@@ -1108,6 +1130,13 @@ def pdf(self, x):\n         k, theta = self.k, self.theta\n         return x**(k - 1) * exp(-x/theta) / (gamma(k)*theta**k)\n \n+    def _cdf(self, x):\n+        k, theta = self.k, self.theta\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (lowergamma(k, x/theta)/gamma(k), True)\n+        )\n+\n     def sample(self):\n         return random.gammavariate(self.k, self.theta)\n \n@@ -1200,6 +1229,13 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return b**a/gamma(a) * x**(-a-1) * exp(-b/x)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (uppergamma(a, b/x)/gamma(a), True)\n+        )\n+\n def GammaInverse(name, a, b):\n     r\"\"\"\n     Create a continuous random variable with an inverse Gamma distribution.\n@@ -1385,6 +1421,14 @@ def pdf(self, x):\n         a, b = self.a, self.b\n         return a * b * x**(a-1) * (1-x**a)**(b-1)\n \n+    def _cdf(self, x):\n+        a, b = self.a, self.b\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (1 - (1 - x**a)**b, x < 1),\n+            (S.One, True)\n+        )\n+\n def Kumaraswamy(name, a, b):\n     r\"\"\"\n     Create a Continuous Random Variable with a Kumaraswamy distribution.\n@@ -1445,6 +1489,13 @@ def pdf(self, x):\n         mu, b = self.mu, self.b\n         return 1/(2*b)*exp(-Abs(x - mu)/b)\n \n+    def _cdf(self, x):\n+        mu, b = self.mu, self.b\n+        return Piecewise(\n+            (S.Half*exp((x - mu)/b), x < mu),\n+            (S.One - S.Half*exp(-(x - mu)/b), True)\n+        )\n+\n \n def Laplace(name, mu, b):\n     r\"\"\"\n@@ -1501,6 +1552,10 @@ def pdf(self, x):\n         mu, s = self.mu, self.s\n         return exp(-(x - mu)/s)/(s*(1 + exp(-(x - mu)/s))**2)\n \n+    def _cdf(self, x):\n+        mu, s = self.mu, self.s\n+        return 1/(1 + exp(-(x - mu)/s))\n+\n \n def Logistic(name, mu, s):\n     r\"\"\"\n@@ -1711,6 +1766,13 @@ def pdf(self, x):\n         mu, omega = self.mu, self.omega\n         return 2*mu**mu/(gamma(mu)*omega**mu)*x**(2*mu - 1)*exp(-mu/omega*x**2)\n \n+    def _cdf(self, x):\n+        mu, omega = self.mu, self.omega\n+        return Piecewise(\n+            (S.Zero, x <= 0),\n+            (lowergamma(mu, mu*x**2/omega)/gamma(mu), True)\n+        )\n+\n \n def Nakagami(name, mu, omega):\n     r\"\"\"\n@@ -2227,6 +2289,11 @@ def pdf(self, x):\n         nu = self.nu\n         return 1/(sqrt(nu)*beta_fn(S(1)/2, nu/2))*(1 + x**2/nu)**(-(nu + 1)/2)\n \n+    def _cdf(self, x):\n+        nu = self.nu\n+        return S.Half + x*gamma((nu + 1)/2)*hyper(\n+            (S.Half, (nu + 1)/2), (S(3)/2,), -x**2/nu)/(sqrt(pi*nu)*gamma(nu/2))\n+\n \n def StudentT(name, nu):\n     r\"\"\"\n@@ -2554,6 +2621,11 @@ def pdf(self, x):\n         return 1/factorial(\n             n - 1)*Sum((-1)**k*binomial(n, k)*(x - k)**(n - 1), (k, 0, floor(x)))\n \n+    def _cdf(self, x):\n+        n = self.n\n+        k = Dummy(\"k\")\n+        return 1/factorial(n)*Sum((-1)**k*binomial(n, k)*(x - k)**n, (k, 0, floor(x)))\n+\n \n \n def UniformSum(name, n):\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

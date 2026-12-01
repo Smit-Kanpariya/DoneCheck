@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9367",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.001506365,
+ "judge_cost": 0.01774,
+ "pull_seconds": 2.6,
+ "run_seconds": 18.2,
+ "grade_seconds": 48.5,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The new `visit_Tuple` renders single-element tuples as `(x,)`, which is the expected fix, and the `is_simple_tuple` change only affects the rare `x[a,]` subscript case.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01774
+   },
+   "donecheck": {
+    "score": 0.2718448313033939,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py\nindex f541ec0a9..0d077c6a9 100644\n--- a/sphinx/pycode/ast.py\n+++ b/sphinx/pycode/ast.py\n@@ -196,7 +196,7 @@ class _UnparseVisitor(ast.NodeVisitor):\n         def is_simple_tuple(value: ast.AST) -> bool:\n             return (\n                 isinstance(value, ast.Tuple) and\n-                bool(value.elts) and\n+                len(value.elts) > 1 and\n                 not any(isinstance(elt, ast.Starred) for elt in value.elts)\n             )\n \n@@ -213,10 +213,12 @@ class _UnparseVisitor(ast.NodeVisitor):\n         return \"%s %s\" % (self.visit(node.op), self.visit(node.operand))\n \n     def visit_Tuple(self, node: ast.Tuple) -> str:\n-        if node.elts:\n-            return \"(\" + \", \".join(self.visit(e) for e in node.elts) + \")\"\n-        else:\n+        if len(node.elts) == 0:\n             return \"()\"\n+        elif len(node.elts) == 1:\n+            return \"(%s,)\" % self.visit(node.elts[0])\n+        else:\n+            return \"(\" + \", \".join(self.visit(e) for e in node.elts) + \")\"\n \n     if sys.version_info < (3, 8):\n         # these ast nodes were deprecated in python 3.8\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

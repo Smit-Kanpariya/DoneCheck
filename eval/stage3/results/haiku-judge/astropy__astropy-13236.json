@@ -1,0 +1,90 @@
+{
+ "instance_id": "astropy__astropy-13236",
+ "repo": "astropy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.003908985,
+ "judge_cost": 0.02558,
+ "pull_seconds": 4.1,
+ "run_seconds": 92.3,
+ "grade_seconds": 383.0,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch only adds a FutureWarning and still converts structured arrays to NdarrayMixin, whereas the upstream fix removes this conversion so structured arrays become a Column; tests expecting a Column would fail, as might any that treat warnings as errors.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.010316
+   },
+   "donecheck": {
+    "score": 0.34619079704375677,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/astropy/table/table.py b/astropy/table/table.py\nindex 5afe2127a..b5e8e3fcb 100644\n--- a/astropy/table/table.py\n+++ b/astropy/table/table.py\n@@ -1243,6 +1243,13 @@ class Table:\n         # mixin class\n         if (not isinstance(data, Column) and not data_is_mixin\n                 and isinstance(data, np.ndarray) and len(data.dtype) > 1):\n+            warnings.warn(\n+                'adding a structured ndarray to a Table currently creates an '\n+                'NdarrayMixin column. In the future (astropy 5.2) it will be '\n+                'added as a Column instead. To keep the current behavior and '\n+                'silence this warning, wrap the data in Column(data) or '\n+                'explicitly use NdarrayMixin.',\n+                FutureWarning)\n             data = data.view(NdarrayMixin)\n             data_is_mixin = True\n \n"
+  },
+  {
+   "call": 10,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The change removes the clause that turned structured ndarrays into NdarrayMixin, so they are now added as plain Columns; this matches the change requested for 5.2 and I believe mirrors the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.015264
+   },
+   "donecheck": {
+    "score": 0.5939571369082437,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/astropy/table/table.py b/astropy/table/table.py\nindex 5afe2127a..88830f5a2 100644\n--- a/astropy/table/table.py\n+++ b/astropy/table/table.py\n@@ -1239,13 +1239,6 @@ class Table:\n                                 f'{fully_qualified_name} '\n                                 'did not return a valid mixin column')\n \n-        # Structured ndarray gets viewed as a mixin unless already a valid\n-        # mixin class\n-        if (not isinstance(data, Column) and not data_is_mixin\n-                and isinstance(data, np.ndarray) and len(data.dtype) > 1):\n-            data = data.view(NdarrayMixin)\n-            data_is_mixin = True\n-\n         # Get the final column name using precedence.  Some objects may not\n         # have an info attribute. Also avoid creating info as a side effect.\n         if not name:\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

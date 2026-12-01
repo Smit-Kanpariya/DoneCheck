@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-4687",
+ "repo": "pydata",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.005229595,
+ "judge_cost": 0.031684,
+ "pull_seconds": 35.0,
+ "run_seconds": 56.6,
+ "grade_seconds": 113.8,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.1,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.1,
+    "reason": "The patch adds a `keep_attrs` option to `xr.where` that copies `x`'s attrs onto a DataArray result when requested, which matches the expected upstream behaviour for the likely test case; for a Dataset `x`, only top-level attrs are copied while per-variable attrs are dropped, a minor divergence.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.031684
+   },
+   "donecheck": {
+    "score": 0.21005559542496938,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/computation.py b/xarray/core/computation.py\nindex 9fe93c88..2a0eeeb9 100644\n--- a/xarray/core/computation.py\n+++ b/xarray/core/computation.py\n@@ -1727,7 +1727,7 @@ def dot(*arrays, dims=None, **kwargs):\n     return result.transpose(*all_dims, missing_dims=\"ignore\")\n \n \n-def where(cond, x, y):\n+def where(cond, x, y, keep_attrs=None):\n     \"\"\"Return elements from `x` or `y` depending on `cond`.\n \n     Performs xarray-like broadcasting across input arguments.\n@@ -1743,6 +1743,8 @@ def where(cond, x, y):\n         values to choose from where `cond` is True\n     y : scalar, array, Variable, DataArray or Dataset\n         values to choose from where `cond` is False\n+    keep_attrs : bool or str or callable, optional\n+        How to treat attrs. If True, keep the attrs of `x`.\n \n     Returns\n     -------\n@@ -1808,8 +1810,11 @@ def where(cond, x, y):\n     Dataset.where, DataArray.where :\n         equivalent methods\n     \"\"\"\n+    if keep_attrs is None:\n+        keep_attrs = _get_keep_attrs(default=False)\n+\n     # alignment for three arguments is complicated, so don't support it yet\n-    return apply_ufunc(\n+    result = apply_ufunc(\n         duck_array_ops.where,\n         cond,\n         x,\n@@ -1817,8 +1822,15 @@ def where(cond, x, y):\n         join=\"exact\",\n         dataset_join=\"exact\",\n         dask=\"allowed\",\n+        keep_attrs=\"drop\",\n     )\n \n+    # attrs are taken from `x` (not `cond`, the first argument of apply_ufunc)\n+    if keep_attrs and hasattr(result, \"attrs\"):\n+        result.attrs = dict(getattr(x, \"attrs\", {}))\n+\n+    return result\n+\n \n def polyval(coord, coeffs, degree_dim=\"degree\"):\n     \"\"\"Evaluate a polynomial at specific values\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

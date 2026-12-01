@@ -1,0 +1,66 @@
+{
+ "instance_id": "pylint-dev__pylint-4970",
+ "repo": "pylint-dev",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.002985155,
+ "judge_cost": 0.018052,
+ "pull_seconds": 12.6,
+ "run_seconds": 64.8,
+ "grade_seconds": 41.5,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.75,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.75,
+    "reason": "An early return in `_compute_sims` stops duplicates from being reported, but the standalone `Similar.run` still calls `_display_sims` and prints a 'TOTAL lines=... duplicates=0' summary. The upstream test likely expects empty output when `--duplicates=0`, so it would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018052
+   },
+   "donecheck": {
+    "score": 0.511314096818542,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/pylint/checkers/similar.py b/pylint/checkers/similar.py\nindex c65b1c89..ff711aae 100644\n--- a/pylint/checkers/similar.py\n+++ b/pylint/checkers/similar.py\n@@ -394,6 +394,8 @@ class Similar:\n \n     def _compute_sims(self) -> List[Tuple[int, Set[LinesChunkLimits_T]]]:\n         \"\"\"compute similarities in appended files\"\"\"\n+        if not self.min_lines:\n+            return []\n         no_duplicates: Dict[int, List[Set[LinesChunkLimits_T]]] = defaultdict(list)\n \n         for commonality in self._iter_sims():\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

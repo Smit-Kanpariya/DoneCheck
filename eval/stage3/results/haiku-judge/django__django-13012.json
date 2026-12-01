@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13012",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.002526285,
+ "judge_cost": 0.031536,
+ "pull_seconds": 1035.0,
+ "run_seconds": 33.7,
+ "grade_seconds": 58.3,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Delegating `get_group_by_cols` to the wrapped expression (copied, with the wrapper's output_field) drops constants like `Value(3)` from GROUP BY; the only risk is a crash for wrapped non-Expression objects such as a resolved Q/WhereNode, which may lack `copy()`.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.031536
+   },
+   "donecheck": {
+    "score": 0.517118196211901,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex c1a76584f0..7bf93b796b 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -863,6 +863,11 @@ class ExpressionWrapper(Expression):\n     def get_source_expressions(self):\n         return [self.expression]\n \n+    def get_group_by_cols(self, alias=None):\n+        expression = self.expression.copy()\n+        expression.output_field = self.output_field\n+        return expression.get_group_by_cols(alias=alias)\n+\n     def as_sql(self, compiler, connection):\n         return self.expression.as_sql(compiler, connection)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

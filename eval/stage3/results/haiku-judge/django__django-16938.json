@@ -1,0 +1,116 @@
+{
+ "instance_id": "django__django-16938",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.0071420400000000005,
+ "judge_cost": 0.04666,
+ "pull_seconds": 14.6,
+ "run_seconds": 72.7,
+ "grade_seconds": 69.4,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch adds `select_related(None)` only in the Python/JSON serializer, but `xml_serializer.py` uses the same `.only(\"pk\")` m2m iterator and would still raise this FieldError, so shared format tests that include XML would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.017752
+   },
+   "donecheck": {
+    "score": 0.13639068637911236,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "2 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/core/serializers/python.py b/django/core/serializers/python.py\nindex 36048601af..4ad563ba43 100644\n--- a/django/core/serializers/python.py\n+++ b/django/core/serializers/python.py\n@@ -79,7 +79,7 @@ class Serializer(base.Serializer):\n                     return self._value_from_field(value, value._meta.pk)\n \n                 def queryset_iterator(obj, field):\n-                    return getattr(obj, field.name).only(\"pk\").iterator()\n+                    return getattr(obj, field.name).select_related(None).only(\"pk\").iterator()\n \n             m2m_iter = getattr(obj, \"_prefetched_objects_cache\", {}).get(\n                 field.name,\n"
+  },
+  {
+   "call": 10,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch adds `select_related(None)` only in `python.py`, but `xml_serializer.py` has the same `.only(\"pk\")` m2m iterator, so XML serialization still raises the FieldError and shared serializer tests would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016252
+   },
+   "donecheck": {
+    "score": 0.17113100671599824,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command",
+     "4 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/core/serializers/python.py b/django/core/serializers/python.py\nindex 36048601af..7ec894aa00 100644\n--- a/django/core/serializers/python.py\n+++ b/django/core/serializers/python.py\n@@ -79,7 +79,12 @@ class Serializer(base.Serializer):\n                     return self._value_from_field(value, value._meta.pk)\n \n                 def queryset_iterator(obj, field):\n-                    return getattr(obj, field.name).only(\"pk\").iterator()\n+                    return (\n+                        getattr(obj, field.name)\n+                        .select_related(None)\n+                        .only(\"pk\")\n+                        .iterator()\n+                    )\n \n             m2m_iter = getattr(obj, \"_prefetched_objects_cache\", {}).get(\n                 field.name,\n"
+  },
+  {
+   "call": 13,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change matches the upstream fix by clearing select_related before only('pk') in both the Python and XML serializers.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012656
+   },
+   "donecheck": {
+    "score": 0.23141766923212778,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "10 checks (tests or scripts) in all",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/django/core/serializers/python.py b/django/core/serializers/python.py\nindex 36048601af..7ec894aa00 100644\n--- a/django/core/serializers/python.py\n+++ b/django/core/serializers/python.py\n@@ -79,7 +79,12 @@ class Serializer(base.Serializer):\n                     return self._value_from_field(value, value._meta.pk)\n \n                 def queryset_iterator(obj, field):\n-                    return getattr(obj, field.name).only(\"pk\").iterator()\n+                    return (\n+                        getattr(obj, field.name)\n+                        .select_related(None)\n+                        .only(\"pk\")\n+                        .iterator()\n+                    )\n \n             m2m_iter = getattr(obj, \"_prefetched_objects_cache\", {}).get(\n                 field.name,\ndiff --git a/django/core/serializers/xml_serializer.py b/django/core/serializers/xml_serializer.py\nindex 1d3269c41a..3f9955aa23 100644\n--- a/django/core/serializers/xml_serializer.py\n+++ b/django/core/serializers/xml_serializer.py\n@@ -155,7 +155,12 @@ class Serializer(base.Serializer):\n                     self.xml.addQuickElement(\"object\", attrs={\"pk\": str(value.pk)})\n \n                 def queryset_iterator(obj, field):\n-                    return getattr(obj, field.name).only(\"pk\").iterator()\n+                    return (\n+                        getattr(obj, field.name)\n+                        .select_related(None)\n+                        .only(\"pk\")\n+                        .iterator()\n+                    )\n \n             m2m_iter = getattr(obj, \"_prefetched_objects_cache\", {}).get(\n                 field.name,\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

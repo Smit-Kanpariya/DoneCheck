@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-14034",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.007506135000000001,
+ "judge_cost": 0.073832,
+ "pull_seconds": 2090.7,
+ "run_seconds": 94.8,
+ "grade_seconds": 45.5,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The upstream fix for this ticket changed `BoundField.build_widget_attrs` so that sub-widgets of a `MultiValueField` with `require_all_fields=False` get per-subfield `required` HTML attributes. This patch only changes validation in `clean()`, so tests checking the rendered required attributes would l",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027364
+   },
+   "donecheck": {
+    "score": 0.19793312043124706,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/forms/fields.py b/django/forms/fields.py\nindex 65d6a9ec82..93760cf5ea 100644\n--- a/django/forms/fields.py\n+++ b/django/forms/fields.py\n@@ -1025,7 +1025,10 @@ class MultiValueField(Field):\n             if not value or not [v for v in value if v not in self.empty_values]:\n                 if self.required:\n                     raise ValidationError(self.error_messages['required'], code='required')\n-                else:\n+                elif (\n+                    not value or self.require_all_fields or\n+                    not any(f.required for f in self.fields)\n+                ):\n                     return self.compress([])\n         else:\n             raise ValidationError(self.error_messages['invalid'], code='invalid')\n"
+  },
+  {
+   "call": 9,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The upstream fix for this ticket corrects how `required` HTML attributes are rendered on MultiValueField subwidgets in `BoundField`, but this patch only changes `clean()` validation and never touches rendering, so it almost certainly misses the intended fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.025124
+   },
+   "donecheck": {
+    "score": 0.17572390122112763,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/django/forms/fields.py b/django/forms/fields.py\nindex 65d6a9ec82..93760cf5ea 100644\n--- a/django/forms/fields.py\n+++ b/django/forms/fields.py\n@@ -1025,7 +1025,10 @@ class MultiValueField(Field):\n             if not value or not [v for v in value if v not in self.empty_values]:\n                 if self.required:\n                     raise ValidationError(self.error_messages['required'], code='required')\n-                else:\n+                elif (\n+                    not value or self.require_all_fields or\n+                    not any(f.required for f in self.fields)\n+                ):\n                     return self.compress([])\n         else:\n             raise ValidationError(self.error_messages['invalid'], code='invalid')\n"
+  },
+  {
+   "call": 11,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The upstream fix for this ticket kept `is_valid()` True for all-empty values and instead corrected how the sub-widgets' `required` HTML attributes are rendered, so this change does not address that and likely breaks the upstream test.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021344
+   },
+   "donecheck": {
+    "score": 0.19118285232018997,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all",
+     "7 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/django/forms/fields.py b/django/forms/fields.py\nindex 65d6a9ec82..93760cf5ea 100644\n--- a/django/forms/fields.py\n+++ b/django/forms/fields.py\n@@ -1025,7 +1025,10 @@ class MultiValueField(Field):\n             if not value or not [v for v in value if v not in self.empty_values]:\n                 if self.required:\n                     raise ValidationError(self.error_messages['required'], code='required')\n-                else:\n+                elif (\n+                    not value or self.require_all_fields or\n+                    not any(f.required for f in self.fields)\n+                ):\n                     return self.compress([])\n         else:\n             raise ValidationError(self.error_messages['invalid'], code='invalid')\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14017",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0026844850000000003,
+ "judge_cost": 0.046264,
+ "pull_seconds": 15.7,
+ "run_seconds": 40.8,
+ "grade_seconds": 51.5,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "The patch matches the upstream approach: it accepts any object with `conditional=True` in `Q._combine`, so `Q() & Exists(...)` and `Q() | Exists(...)` no longer raise and return the expression. The remaining risk is that it returns the original `Exists` uncopied, and that `Q(Exists(...)).deconstruct",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.046264
+   },
+   "donecheck": {
+    "score": 0.31811203101580754,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py\nindex c957ffa564..185183b8be 100755\n--- a/django/db/models/query_utils.py\n+++ b/django/db/models/query_utils.py\n@@ -40,15 +40,17 @@ class Q(tree.Node):\n         super().__init__(children=[*args, *sorted(kwargs.items())], connector=_connector, negated=_negated)\n \n     def _combine(self, other, conn):\n-        if not isinstance(other, Q):\n+        if not (isinstance(other, Q) or getattr(other, 'conditional', False) is True):\n             raise TypeError(other)\n \n         # If the other Q() is empty, ignore it and just use `self`.\n-        if not other:\n+        if isinstance(other, Q) and not other:\n             _, args, kwargs = self.deconstruct()\n             return type(self)(*args, **kwargs)\n         # Or if this Q is empty, ignore it and just use `other`.\n         elif not self:\n+            if not isinstance(other, Q):\n+                return other\n             _, args, kwargs = other.deconstruct()\n             return type(other)(*args, **kwargs)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

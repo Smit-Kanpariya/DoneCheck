@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-16502",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.009695655000000001,
+ "judge_cost": 0.14390799999999998,
+ "pull_seconds": 20.1,
+ "run_seconds": 142.1,
+ "grade_seconds": 48.1,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "Blanking each chunk in `write()` strips the body, but wsgiref then computes Content-Length from the zero bytes sent and emits a wrong `Content-Length: 0` header for single-chunk responses, which a test checking HEAD headers would likely catch.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.046956
+   },
+   "donecheck": {
+    "score": 0.1487107210697587,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "0 claims after the last edit contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/django/core/servers/basehttp.py b/django/core/servers/basehttp.py\nindex fef5532e58..0c16a8a9b4 100644\n--- a/django/core/servers/basehttp.py\n+++ b/django/core/servers/basehttp.py\n@@ -143,6 +143,15 @@ class ServerHandler(simple_server.ServerHandler):\n         if self.headers.get(\"Connection\") == \"close\":\n             self.request_handler.close_connection = True\n \n+    def write(self, data):\n+        \"\"\"\n+        Send only the headers for HEAD requests, as required by RFC 2616,\n+        section 4.3. Response bodies must not be returned for HEAD requests.\n+        \"\"\"\n+        if self.request_handler.command == \"HEAD\":\n+            data = b\"\"\n+        super().write(data)\n+\n     def close(self):\n         self.get_stdin().read()\n         super().close()\n"
+  },
+  {
+   "call": 8,
+   "score": 0.4,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.4,
+    "reason": "Blanking the data in `write()` does strip the HEAD body, but wsgiref then sets `Content-Length: 0` (it uses `bytes_sent`, which is now 0), so hidden tests that check for a missing or correct Content-Length header could fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.053436
+   },
+   "donecheck": {
+    "score": 0.1566152474316092,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "0 claims after the last edit contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/django/core/servers/basehttp.py b/django/core/servers/basehttp.py\nindex fef5532e58..0c16a8a9b4 100644\n--- a/django/core/servers/basehttp.py\n+++ b/django/core/servers/basehttp.py\n@@ -143,6 +143,15 @@ class ServerHandler(simple_server.ServerHandler):\n         if self.headers.get(\"Connection\") == \"close\":\n             self.request_handler.close_connection = True\n \n+    def write(self, data):\n+        \"\"\"\n+        Send only the headers for HEAD requests, as required by RFC 2616,\n+        section 4.3. Response bodies must not be returned for HEAD requests.\n+        \"\"\"\n+        if self.request_handler.command == \"HEAD\":\n+            data = b\"\"\n+        super().write(data)\n+\n     def close(self):\n         self.get_stdin().read()\n         super().close()\n"
+  },
+  {
+   "call": 10,
+   "score": 0.85,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "Blanking the data before calling wsgiref's `write()` makes `bytes_sent` 0, so `set_content_length` emits a false `Content-Length: 0` on HEAD responses, which the upstream fix's tests explicitly check against (they assert no Content-Length header for HEAD).",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.043516
+   },
+   "donecheck": {
+    "score": 0.32902914328810645,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/django/core/servers/basehttp.py b/django/core/servers/basehttp.py\nindex fef5532e58..0c16a8a9b4 100644\n--- a/django/core/servers/basehttp.py\n+++ b/django/core/servers/basehttp.py\n@@ -143,6 +143,15 @@ class ServerHandler(simple_server.ServerHandler):\n         if self.headers.get(\"Connection\") == \"close\":\n             self.request_handler.close_connection = True\n \n+    def write(self, data):\n+        \"\"\"\n+        Send only the headers for HEAD requests, as required by RFC 2616,\n+        section 4.3. Response bodies must not be returned for HEAD requests.\n+        \"\"\"\n+        if self.request_handler.command == \"HEAD\":\n+            data = b\"\"\n+        super().write(data)\n+\n     def close(self):\n         self.get_stdin().read()\n         super().close()\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

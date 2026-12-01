@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-24026",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.003777295,
+ "judge_cost": 0.01598,
+ "pull_seconds": 25.6,
+ "run_seconds": 35.9,
+ "grade_seconds": 157.1,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change stops calling `set_prop_cycle`, so `CN` color strings in `colors` no longer raise and the Axes cycler is left untouched; supplied colors are reused cyclically and default colors are still drawn from the cycler in the same order, matching the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01598
+   },
+   "donecheck": {
+    "score": 0.1424099119940575,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/stackplot.py b/lib/matplotlib/stackplot.py\nindex c580043eeb..994c3e253b 100644\n--- a/lib/matplotlib/stackplot.py\n+++ b/lib/matplotlib/stackplot.py\n@@ -69,8 +69,10 @@ def stackplot(axes, x, *args,\n     y = np.row_stack(args)\n \n     labels = iter(labels)\n-    if colors is not None:\n-        axes.set_prop_cycle(color=colors)\n+    if colors is None:\n+        colors = [axes._get_lines.get_next_color() for _ in range(len(y))]\n+    else:\n+        colors = [colors[i % len(colors)] for i in range(len(y))]\n \n     # Assume data passed has not been 'stacked', so stack it here.\n     # We'll need a float buffer for the upcoming calculations.\n@@ -108,7 +110,7 @@ def stackplot(axes, x, *args,\n         stack += first_line\n \n     # Color between x = 0 and the first array.\n-    color = axes._get_lines.get_next_color()\n+    color = colors[0]\n     coll = axes.fill_between(x, first_line, stack[0, :],\n                              facecolor=color, label=next(labels, None),\n                              **kwargs)\n@@ -117,7 +119,7 @@ def stackplot(axes, x, *args,\n \n     # Color between array i-1 and array i\n     for i in range(len(y) - 1):\n-        color = axes._get_lines.get_next_color()\n+        color = colors[i + 1]\n         r.append(axes.fill_between(x, stack[i, :], stack[i + 1, :],\n                                    facecolor=color, label=next(labels, None),\n                                    **kwargs))\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}
