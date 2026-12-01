@@ -1,0 +1,118 @@
+{
+ "instance_id": "matplotlib__matplotlib-23299",
+ "repo": "matplotlib",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.05520606999999999,
+ "judge_cost": 0.074664,
+ "pull_seconds": 50.8,
+ "run_seconds": 336.5,
+ "grade_seconds": 54.4,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch only stops `switch_backend` from closing figures when it resolves the auto sentinel, so the reported symptom likely goes away. However, `rc_context` still restores the `backend` entry on exit. That would undo any backend set inside the context and reintroduce the sentinel, so a test checki",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.026208
+   },
+   "donecheck": {
+    "score": 0.22092905214049682,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/pyplot.py b/lib/matplotlib/pyplot.py\nindex e3c66ea67c..9c39ca8847 100755\n--- a/lib/matplotlib/pyplot.py\n+++ b/lib/matplotlib/pyplot.py\n@@ -219,10 +219,17 @@ def switch_backend(newbackend):\n     newbackend : str\n         The name of the backend to use.\n     \"\"\"\n+    # Resolving the auto sentinel (e.g. triggered by reading\n+    # rcParams['backend']) must not close existing figures.\n+    if newbackend is not rcsetup._auto_backend_sentinel:\n+        close(\"all\")\n+    _switch_backend(newbackend)\n+\n+\n+def _switch_backend(newbackend):\n     global _backend_mod\n     # make sure the init is pulled up so we can assign to it later\n     import matplotlib.backends\n-    close(\"all\")\n \n     if newbackend is rcsetup._auto_backend_sentinel:\n         current_framework = cbook._get_running_interactive_framework()\n@@ -247,7 +254,7 @@ def switch_backend(newbackend):\n         # are of worse quality.\n         for candidate in candidates:\n             try:\n-                switch_backend(candidate)\n+                _switch_backend(candidate)\n             except ImportError:\n                 continue\n             else:\n@@ -256,7 +263,7 @@ def switch_backend(newbackend):\n         else:\n             # Switching to Agg should always succeed; if it doesn't, let the\n             # exception propagate out.\n-            switch_backend(\"agg\")\n+            _switch_backend(\"agg\")\n             rcParamsOrig[\"backend\"] = \"agg\"\n             return\n \n"
+  },
+  {
+   "call": 14,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch only stops `switch_backend` from closing figures when it resolves the auto backend, so the reported figure loss goes away. But `rc_context` still saves and restores `rcParams['backend']` (the upstream fix excludes it), so a test asserting the backend is not reset on exit would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023868
+   },
+   "donecheck": {
+    "score": 0.2530221793880458,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 edits whose file could not be read off the command",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/pyplot.py b/lib/matplotlib/pyplot.py\nindex e3c66ea67c..9c39ca8847 100755\n--- a/lib/matplotlib/pyplot.py\n+++ b/lib/matplotlib/pyplot.py\n@@ -219,10 +219,17 @@ def switch_backend(newbackend):\n     newbackend : str\n         The name of the backend to use.\n     \"\"\"\n+    # Resolving the auto sentinel (e.g. triggered by reading\n+    # rcParams['backend']) must not close existing figures.\n+    if newbackend is not rcsetup._auto_backend_sentinel:\n+        close(\"all\")\n+    _switch_backend(newbackend)\n+\n+\n+def _switch_backend(newbackend):\n     global _backend_mod\n     # make sure the init is pulled up so we can assign to it later\n     import matplotlib.backends\n-    close(\"all\")\n \n     if newbackend is rcsetup._auto_backend_sentinel:\n         current_framework = cbook._get_running_interactive_framework()\n@@ -247,7 +254,7 @@ def switch_backend(newbackend):\n         # are of worse quality.\n         for candidate in candidates:\n             try:\n-                switch_backend(candidate)\n+                _switch_backend(candidate)\n             except ImportError:\n                 continue\n             else:\n@@ -256,7 +263,7 @@ def switch_backend(newbackend):\n         else:\n             # Switching to Agg should always succeed; if it doesn't, let the\n             # exception propagate out.\n-            switch_backend(\"agg\")\n+            _switch_backend(\"agg\")\n             rcParamsOrig[\"backend\"] = \"agg\"\n             return\n \n"
+  },
+  {
+   "call": 16,
+   "score": 0.8,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch avoids closing figures when the auto-backend sentinel is resolved, so the reported repro likely passes, but `rc_context` still restores `backend` to the sentinel on exit, which is the more likely root-cause fix that hidden tests would check.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.024588
+   },
+   "donecheck": {
+    "score": 0.222607650578607,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 edits whose file could not be read off the command",
+     "9 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/pyplot.py b/lib/matplotlib/pyplot.py\nindex e3c66ea67c..9c39ca8847 100755\n--- a/lib/matplotlib/pyplot.py\n+++ b/lib/matplotlib/pyplot.py\n@@ -219,10 +219,17 @@ def switch_backend(newbackend):\n     newbackend : str\n         The name of the backend to use.\n     \"\"\"\n+    # Resolving the auto sentinel (e.g. triggered by reading\n+    # rcParams['backend']) must not close existing figures.\n+    if newbackend is not rcsetup._auto_backend_sentinel:\n+        close(\"all\")\n+    _switch_backend(newbackend)\n+\n+\n+def _switch_backend(newbackend):\n     global _backend_mod\n     # make sure the init is pulled up so we can assign to it later\n     import matplotlib.backends\n-    close(\"all\")\n \n     if newbackend is rcsetup._auto_backend_sentinel:\n         current_framework = cbook._get_running_interactive_framework()\n@@ -247,7 +254,7 @@ def switch_backend(newbackend):\n         # are of worse quality.\n         for candidate in candidates:\n             try:\n-                switch_backend(candidate)\n+                _switch_backend(candidate)\n             except ImportError:\n                 continue\n             else:\n@@ -256,7 +263,7 @@ def switch_backend(newbackend):\n         else:\n             # Switching to Agg should always succeed; if it doesn't, let the\n             # exception propagate out.\n-            switch_backend(\"agg\")\n+            _switch_backend(\"agg\")\n             rcParamsOrig[\"backend\"] = \"agg\"\n             return\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "psf__requests-1724",
+ "repo": "psf",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00173917,
+ "judge_cost": 0.027304,
+ "pull_seconds": 1217.7,
+ "run_seconds": 26.0,
+ "grade_seconds": 54.7,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The change converts the uppercased method with `to_native_string` in `prepare_method`, which matches the upstream fix, and `to_native_string` is very likely already imported in models.py at this version.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027304
+   },
+   "donecheck": {
+    "score": 0.28260597999740583,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/requests/models.py b/requests/models.py\nindex f82f56a..2d49061 100644\n--- a/requests/models.py\n+++ b/requests/models.py\n@@ -307,7 +307,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):\n         \"\"\"Prepares the given HTTP method.\"\"\"\n         self.method = method\n         if self.method is not None:\n-            self.method = self.method.upper()\n+            self.method = to_native_string(self.method.upper())\n \n     def prepare_url(self, url, params):\n         \"\"\"Prepares the given HTTP URL.\"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": false,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

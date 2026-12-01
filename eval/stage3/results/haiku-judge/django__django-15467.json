@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15467",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0015699949999999998,
+ "judge_cost": 0.00816,
+ "pull_seconds": 4.4,
+ "run_seconds": 15.8,
+ "grade_seconds": 45.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "Since a conditional expression binds looser than `or`, the change parses as `(kwargs.get('empty_label') or _('None')) if db_field.blank else None`, which is exactly the fix the report proposes, so a user-supplied empty_label is now kept for blank radio fields.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00816
+   },
+   "donecheck": {
+    "score": 0.534763540041987,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py\nindex 64be087bf1..ce95f1a8e5 100644\n--- a/django/contrib/admin/options.py\n+++ b/django/contrib/admin/options.py\n@@ -269,7 +269,11 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):\n                         \"class\": get_ul_class(self.radio_fields[db_field.name]),\n                     }\n                 )\n-                kwargs[\"empty_label\"] = _(\"None\") if db_field.blank else None\n+                kwargs[\"empty_label\"] = (\n+                    kwargs.get(\"empty_label\") or _(\"None\")\n+                    if db_field.blank\n+                    else None\n+                )\n \n         if \"queryset\" not in kwargs:\n             queryset = self.get_field_queryset(db, db_field, request)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

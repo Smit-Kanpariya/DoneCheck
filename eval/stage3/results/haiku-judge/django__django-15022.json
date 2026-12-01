@@ -1,0 +1,119 @@
+{
+ "instance_id": "django__django-15022",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 15,
+ "cost": 0.011141975000000002,
+ "judge_cost": 0.048208,
+ "pull_seconds": 5.1,
+ "run_seconds": 188.3,
+ "grade_seconds": 47.7,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.99,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.99,
+    "reason": "The change is empty, so the unnecessary per-word joins in the admin changelist search remain.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.004104
+   },
+   "donecheck": {
+    "score": 0.9950715200548602,
+    "flag": true,
+    "reasons": [
+     "the submitted change is empty",
+     "no check passed after the last code edit",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": ""
+  },
+  {
+   "call": 12,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch wraps each search term in its own pk__in subquery rather than combining all terms into one filter, so the SQL still contains one JOIN per term (now inside subqueries), which a test counting JOINs in the generated SQL would reject; it also drops the may_have_duplicates handling.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.024992
+   },
+   "donecheck": {
+    "score": 0.21713357602321914,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py\nindex 66f3396a6b..1676f81244 100644\n--- a/django/contrib/admin/options.py\n+++ b/django/contrib/admin/options.py\n@@ -16,7 +16,7 @@ from django.contrib.admin.exceptions import DisallowedModelAdminToField\n from django.contrib.admin.templatetags.admin_urls import add_preserved_filters\n from django.contrib.admin.utils import (\n     NestedObjects, construct_change_message, flatten_fieldsets,\n-    get_deleted_objects, lookup_spawns_duplicates, model_format_dict,\n+    get_deleted_objects, model_format_dict,\n     model_ngettext, quote, unquote,\n )\n from django.contrib.admin.widgets import (\n@@ -1038,11 +1038,14 @@ class ModelAdmin(BaseModelAdmin):\n                     *((orm_lookup, bit) for orm_lookup in orm_lookups),\n                     _connector=models.Q.OR,\n                 )\n-                queryset = queryset.filter(or_queries)\n-            may_have_duplicates |= any(\n-                lookup_spawns_duplicates(self.opts, search_spec)\n-                for search_spec in orm_lookups\n-            )\n+                # Evaluate each term in its own subquery. Filtering the outer\n+                # queryset once per term would add a new JOIN for every\n+                # multi-valued relation on every term; a pk subquery keeps the\n+                # joins inside the subquery and cannot produce duplicate rows.\n+                matching_pks = queryset.model._base_manager.filter(\n+                    or_queries\n+                ).values('pk')\n+                queryset = queryset.filter(pk__in=matching_pks)\n         return queryset, may_have_duplicates\n \n     def get_preserved_filters(self, request):\n"
+  },
+  {
+   "call": 15,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "Each search term still gets its own pk subquery containing its own JOIN, so the SQL still has one JOIN per term; the expected fix instead combines all terms into a single filter call, and a test counting JOINs would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.019112
+   },
+   "donecheck": {
+    "score": 0.4399070512629689,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py\nindex 66f3396a6b..1676f81244 100644\n--- a/django/contrib/admin/options.py\n+++ b/django/contrib/admin/options.py\n@@ -16,7 +16,7 @@ from django.contrib.admin.exceptions import DisallowedModelAdminToField\n from django.contrib.admin.templatetags.admin_urls import add_preserved_filters\n from django.contrib.admin.utils import (\n     NestedObjects, construct_change_message, flatten_fieldsets,\n-    get_deleted_objects, lookup_spawns_duplicates, model_format_dict,\n+    get_deleted_objects, model_format_dict,\n     model_ngettext, quote, unquote,\n )\n from django.contrib.admin.widgets import (\n@@ -1038,11 +1038,14 @@ class ModelAdmin(BaseModelAdmin):\n                     *((orm_lookup, bit) for orm_lookup in orm_lookups),\n                     _connector=models.Q.OR,\n                 )\n-                queryset = queryset.filter(or_queries)\n-            may_have_duplicates |= any(\n-                lookup_spawns_duplicates(self.opts, search_spec)\n-                for search_spec in orm_lookups\n-            )\n+                # Evaluate each term in its own subquery. Filtering the outer\n+                # queryset once per term would add a new JOIN for every\n+                # multi-valued relation on every term; a pk subquery keeps the\n+                # joins inside the subquery and cannot produce duplicate rows.\n+                matching_pks = queryset.model._base_manager.filter(\n+                    or_queries\n+                ).values('pk')\n+                queryset = queryset.filter(pk__in=matching_pks)\n         return queryset, may_have_duplicates\n \n     def get_preserved_filters(self, request):\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-6721",
+ "repo": "pydata",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0018042000000000002,
+ "judge_cost": 0.026512,
+ "pull_seconds": 34.7,
+ "run_seconds": 21.7,
+ "grade_seconds": 125.8,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "Checking `v._data` for `chunks` instead of `v.data` avoids triggering `Variable.data`, which loads lazy backend arrays into memory; this matches the upstream xarray fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.026512
+   },
+   "donecheck": {
+    "score": 0.10661248763872344,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/common.py b/xarray/core/common.py\nindex 3c328f42..a3636cba 100644\n--- a/xarray/core/common.py\n+++ b/xarray/core/common.py\n@@ -2023,7 +2023,7 @@ def get_chunksizes(\n \n     chunks: dict[Any, tuple[int, ...]] = {}\n     for v in variables:\n-        if hasattr(v.data, \"chunks\"):\n+        if hasattr(v._data, \"chunks\"):\n             for dim, c in v.chunksizes.items():\n                 if dim in chunks and c != chunks[dim]:\n                     raise ValueError(\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

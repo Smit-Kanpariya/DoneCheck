@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-17084",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.004531615,
+ "judge_cost": 0.019112,
+ "pull_seconds": 19.4,
+ "run_seconds": 50.1,
+ "grade_seconds": 50.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The patch forces a subquery wrap whenever an aggregate references an annotation containing an over clause, and `contains_over_clause` propagates through wrappers like Coalesce, so the example query would be wrapped; this closely mirrors the upstream fix as I recall it.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.019112
+   },
+   "donecheck": {
+    "score": 0.21321119007389872,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims backed by a passing check",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 13a6809dd8..0cf596bb4f 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -403,6 +403,7 @@ class Query(BaseExpression):\n         # Store annotation mask prior to temporarily adding aggregations for\n         # resolving purpose to facilitate their subsequent removal.\n         refs_subquery = False\n+        refs_window = False\n         replacements = {}\n         annotation_select_mask = self.annotation_select_mask\n         for alias, aggregate_expr in aggregate_exprs.items():\n@@ -419,6 +420,10 @@ class Query(BaseExpression):\n                 getattr(self.annotations[ref], \"subquery\", False)\n                 for ref in aggregate.get_refs()\n             )\n+            refs_window |= any(\n+                getattr(self.annotations[ref], \"contains_over_clause\", False)\n+                for ref in aggregate.get_refs()\n+            )\n             aggregate = aggregate.replace_expressions(replacements)\n             self.annotations[alias] = aggregate\n             replacements[Ref(alias, aggregate)] = aggregate\n@@ -452,6 +457,7 @@ class Query(BaseExpression):\n             or has_existing_aggregation\n             or refs_subquery\n             or qualify\n+            or refs_window\n             or self.distinct\n             or self.combinator\n         ):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

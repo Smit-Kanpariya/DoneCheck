@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-22080",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00553423,
+ "judge_cost": 0.055296,
+ "pull_seconds": 3.5,
+ "run_seconds": 78.0,
+ "grade_seconds": 47.6,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.35,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.35,
+    "reason": "Giving Mod Add-level precedence makes the code printers parenthesize it inside products, so `-Mod(x, y)` now prints as `-(x % y)`. However, it is lower than the upstream Mul-level fix and stops parenthesizing product arguments, so `Mod(x, 2*y)` would print as `x % 2*y`, which Python evaluates as `(x",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.055296
+   },
+   "donecheck": {
+    "score": 0.19930735976422403,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all",
+     "1 existing files changed"
+    ]
+   },
+   "patch": "diff --git a/sympy/printing/precedence.py b/sympy/printing/precedence.py\nindex 47ff463faf..088029a127 100644\n--- a/sympy/printing/precedence.py\n+++ b/sympy/printing/precedence.py\n@@ -48,6 +48,7 @@\n     \"KroneckerProduct\": PRECEDENCE[\"Mul\"],\n     \"Equality\": PRECEDENCE[\"Mul\"],\n     \"Unequality\": PRECEDENCE[\"Mul\"],\n+    \"Mod\": PRECEDENCE[\"Add\"],\n }\n \n # Sometimes it's not enough to assign a fixed precedence value to a\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

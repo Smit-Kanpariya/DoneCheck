@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13417",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0011652849999999998,
+ "judge_cost": 0.006648,
+ "pull_seconds": 1.0,
+ "run_seconds": 16.4,
+ "grade_seconds": 62.8,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change is identical to the upstream Django fix, which adds a check that the query has no GROUP BY before trusting the default Meta.ordering.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.006648
+   },
+   "donecheck": {
+    "score": 0.49953731033092974,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/query.py b/django/db/models/query.py\nindex 85cd8311a7..67ffe7f000 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -1224,7 +1224,12 @@ class QuerySet:\n             return True\n         if self.query.extra_order_by or self.query.order_by:\n             return True\n-        elif self.query.default_ordering and self.query.get_meta().ordering:\n+        elif (\n+            self.query.default_ordering and\n+            self.query.get_meta().ordering and\n+            # A default ordering doesn't affect GROUP BY queries.\n+            not self.query.group_by\n+        ):\n             return True\n         else:\n             return False\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

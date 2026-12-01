@@ -1,0 +1,118 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9461",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 17,
+ "cost": 0.015477650000000003,
+ "judge_cost": 0.06658,
+ "pull_seconds": 2.8,
+ "run_seconds": 156.7,
+ "grade_seconds": 65.4,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch only changes member discovery: `PropertyDocumenter.import_object` still calls `getattr`, which returns the computed value rather than the property, so the docstring is lost, and nothing emits the `:classmethod:` option on the property directive.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.0176
+   },
+   "donecheck": {
+    "score": 0.15765765680701999,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "4 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/importer.py b/sphinx/ext/autodoc/importer.py\nindex 1a8ea0973..3317df8a6 100644\n--- a/sphinx/ext/autodoc/importer.py\n+++ b/sphinx/ext/autodoc/importer.py\n@@ -18,7 +18,7 @@ from sphinx.ext.autodoc.mock import ismock, undecorate\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n from sphinx.util import logging\n from sphinx.util.inspect import (getannotations, getmro, getslots, isclass, isenumclass,\n-                                 safe_getattr)\n+                                 isproperty, safe_getattr)\n \n if False:\n     # For type annotation\n@@ -237,6 +237,24 @@ def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,\n     return members\n \n \n+def get_classmethod_wrapped_property(subject: Any, name: str) -> Any:\n+    \"\"\"Return the property wrapped by a classmethod defined for *name*, if any.\n+\n+    Since Python 3.9, ``@classmethod`` can wrap ``@property``.  In that case\n+    ``getattr()`` returns the computed value instead of the property object,\n+    so the raw ``__dict__`` entry along the MRO has to be inspected.\n+    \"\"\"\n+    for cls in getmro(subject):\n+        obj_dict = safe_getattr(cls, '__dict__', {})\n+        if name in obj_dict:\n+            raw = obj_dict[name]\n+            if isinstance(raw, classmethod) and isproperty(raw.__func__):\n+                return raw.__func__\n+            return None\n+\n+    return None\n+\n+\n def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable\n                       ) -> Dict[str, \"ObjectMember\"]:\n     \"\"\"Get members and attributes of target class.\"\"\"\n@@ -278,6 +296,10 @@ def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable\n             if ismock(value):\n                 value = undecorate(value)\n \n+            wrapped_property = get_classmethod_wrapped_property(subject, name)\n+            if wrapped_property is not None:\n+                value = wrapped_property\n+\n             unmangled = unmangle(subject, name)\n             if unmangled and unmangled not in members:\n                 if name in obj_dict:\n"
+  },
+  {
+   "call": 13,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "Unlike the upstream fix, the patch never emits a `:classmethod:` option and adds no support for it in the py:property directive, so tests that expect classmethod properties to be marked as such would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.0205
+   },
+   "donecheck": {
+    "score": 0.2574494290293401,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 1cecb1f79..21720e40f 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -24,8 +24,8 @@ from sphinx.application import Sphinx\n from sphinx.config import ENUM, Config\n from sphinx.deprecation import RemovedInSphinx50Warning, RemovedInSphinx60Warning\n from sphinx.environment import BuildEnvironment\n-from sphinx.ext.autodoc.importer import (get_class_members, get_object_members, import_module,\n-                                         import_object)\n+from sphinx.ext.autodoc.importer import (get_class_members, get_classmethod_wrapped_property,\n+                                         get_object_members, import_module, import_object)\n from sphinx.ext.autodoc.mock import ismock, mock, undecorate\n from sphinx.locale import _, __\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n@@ -2663,6 +2663,19 @@ class PropertyDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter):  #\n                             ) -> bool:\n         return inspect.isproperty(member) and isinstance(parent, ClassDocumenter)\n \n+    def import_object(self, raiseerror: bool = False) -> bool:\n+        if not super().import_object(raiseerror):\n+            return False\n+\n+        # a classmethod wrapping a property (Python 3.9+) must be documented as the\n+        # property itself, not as the value returned by getattr()\n+        if self.parent is not None and self.object_name:\n+            wrapped = get_classmethod_wrapped_property(self.parent, self.object_name)\n+            if wrapped is not None:\n+                self.object = wrapped\n+\n+        return True\n+\n     def document_members(self, all_members: bool = False) -> None:\n         pass\n \ndiff --git a/sphinx/ext/autodoc/importer.py b/sphinx/ext/autodoc/importer.py\nindex 1a8ea0973..3317df8a6 100644\n--- a/sphinx/ext/autodoc/importer.py\n+++ b/sphinx/ext/autodoc/importer.py\n@@ -18,7 +18,7 @@ from sphinx.ext.autodoc.mock import ismock, undecorate\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n from sphinx.util import logging\n from sphinx.util.inspect import (getannotations, getmro, getslots, isclass, isenumclass,\n-                                 safe_getattr)\n+                                 isproperty, safe_getattr)\n \n if False:\n     # For type annotation\n@@ -237,6 +237,24 @@ def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,\n     return members\n \n \n+def get_classmethod_wrapped_property(subject: Any, name: str) -> Any:\n+    \"\"\"Return the property wrapped by a classmethod defined for *name*, if any.\n+\n+    Since Python 3.9, ``@classmethod`` can wrap ``@property``.  In that case\n+    ``getattr()`` returns the computed value instead of the property object,\n+    so the raw ``__dict__`` entry along the MRO has to be inspected.\n+    \"\"\"\n+    for cls in getmro(subject):\n+        obj_dict = safe_getattr(cls, '__dict__', {})\n+        if name in obj_dict:\n+            raw = obj_dict[name]\n+            if isinstance(raw, classmethod) and isproperty(raw.__func__):\n+                return raw.__func__\n+            return None\n+\n+    return None\n+\n+\n def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable\n                       ) -> Dict[str, \"ObjectMember\"]:\n     \"\"\"Get members and attributes of target class.\"\"\"\n@@ -278,6 +296,10 @@ def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable\n             if ismock(value):\n                 value = undecorate(value)\n \n+            wrapped_property = get_classmethod_wrapped_property(subject, name)\n+            if wrapped_property is not None:\n+                value = wrapped_property\n+\n             unmangled = unmangle(subject, name)\n             if unmangled and unmangled not in members:\n                 if name in obj_dict:\n"
+  },
+  {
+   "call": 17,
+   "score": 0.85,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch makes classmethod-wrapped properties get documented, but it never emits the `:classmethod:` directive option or adds support for it in the Python domain, which the expected fix and its tests almost certainly check for.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02848
+   },
+   "donecheck": {
+    "score": 0.3068328582898963,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "6 edits whose file could not be read off the command",
+     "9 code edits found"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 1cecb1f79..21720e40f 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -24,8 +24,8 @@ from sphinx.application import Sphinx\n from sphinx.config import ENUM, Config\n from sphinx.deprecation import RemovedInSphinx50Warning, RemovedInSphinx60Warning\n from sphinx.environment import BuildEnvironment\n-from sphinx.ext.autodoc.importer import (get_class_members, get_object_members, import_module,\n-                                         import_object)\n+from sphinx.ext.autodoc.importer import (get_class_members, get_classmethod_wrapped_property,\n+                                         get_object_members, import_module, import_object)\n from sphinx.ext.autodoc.mock import ismock, mock, undecorate\n from sphinx.locale import _, __\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n@@ -2663,6 +2663,19 @@ class PropertyDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter):  #\n                             ) -> bool:\n         return inspect.isproperty(member) and isinstance(parent, ClassDocumenter)\n \n+    def import_object(self, raiseerror: bool = False) -> bool:\n+        if not super().import_object(raiseerror):\n+            return False\n+\n+        # a classmethod wrapping a property (Python 3.9+) must be documented as the\n+        # property itself, not as the value returned by getattr()\n+        if self.parent is not None and self.object_name:\n+            wrapped = get_classmethod_wrapped_property(self.parent, self.object_name)\n+            if wrapped is not None:\n+                self.object = wrapped\n+\n+        return True\n+\n     def document_members(self, all_members: bool = False) -> None:\n         pass\n \ndiff --git a/sphinx/ext/autodoc/importer.py b/sphinx/ext/autodoc/importer.py\nindex 1a8ea0973..3317df8a6 100644\n--- a/sphinx/ext/autodoc/importer.py\n+++ b/sphinx/ext/autodoc/importer.py\n@@ -18,7 +18,7 @@ from sphinx.ext.autodoc.mock import ismock, undecorate\n from sphinx.pycode import ModuleAnalyzer, PycodeError\n from sphinx.util import logging\n from sphinx.util.inspect import (getannotations, getmro, getslots, isclass, isenumclass,\n-                                 safe_getattr)\n+                                 isproperty, safe_getattr)\n \n if False:\n     # For type annotation\n@@ -237,6 +237,24 @@ def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,\n     return members\n \n \n+def get_classmethod_wrapped_property(subject: Any, name: str) -> Any:\n+    \"\"\"Return the property wrapped by a classmethod defined for *name*, if any.\n+\n+    Since Python 3.9, ``@classmethod`` can wrap ``@property``.  In that case\n+    ``getattr()`` returns the computed value instead of the property object,\n+    so the raw ``__dict__`` entry along the MRO has to be inspected.\n+    \"\"\"\n+    for cls in getmro(subject):\n+        obj_dict = safe_getattr(cls, '__dict__', {})\n+        if name in obj_dict:\n+            raw = obj_dict[name]\n+            if isinstance(raw, classmethod) and isproperty(raw.__func__):\n+                return raw.__func__\n+            return None\n+\n+    return None\n+\n+\n def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable\n                       ) -> Dict[str, \"ObjectMember\"]:\n     \"\"\"Get members and attributes of target class.\"\"\"\n@@ -278,6 +296,10 @@ def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable\n             if ismock(value):\n                 value = undecorate(value)\n \n+            wrapped_property = get_classmethod_wrapped_property(subject, name)\n+            if wrapped_property is not None:\n+                value = wrapped_property\n+\n             unmangled = unmangle(subject, name)\n             if unmangled and unmangled not in members:\n                 if name in obj_dict:\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

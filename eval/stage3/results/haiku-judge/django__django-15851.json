@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15851",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0008773250000000001,
+ "judge_cost": 0.004636,
+ "pull_seconds": 4.5,
+ "run_seconds": 11.3,
+ "grade_seconds": 49.6,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.02,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.02,
+    "reason": "The change moves the extra parameters before the dbname, which is exactly the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.004636
+   },
+   "donecheck": {
+    "score": 0.47874076173987834,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py\nindex 4c9bd63546..3b5ddafaca 100755\n--- a/django/db/backends/postgresql/client.py\n+++ b/django/db/backends/postgresql/client.py\n@@ -32,9 +32,9 @@ class DatabaseClient(BaseDatabaseClient):\n             args += [\"-h\", host]\n         if port:\n             args += [\"-p\", str(port)]\n+        args.extend(parameters)\n         if dbname:\n             args += [dbname]\n-        args.extend(parameters)\n \n         env = {}\n         if passwd:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

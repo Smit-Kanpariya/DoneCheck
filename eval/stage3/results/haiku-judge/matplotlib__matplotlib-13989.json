@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-13989",
+ "repo": "matplotlib",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.003117375,
+ "judge_cost": 0.00654,
+ "pull_seconds": 19.6,
+ "run_seconds": 52.1,
+ "grade_seconds": 122.6,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.02,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.02,
+    "reason": "The change keeps the existing hist_kwargs (including range) instead of overwriting the dict, exactly matching the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00654
+   },
+   "donecheck": {
+    "score": 0.5516043716641783,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/axes/_axes.py b/lib/matplotlib/axes/_axes.py\nindex 4b73d5229..bc5461ad9 100644\n--- a/lib/matplotlib/axes/_axes.py\n+++ b/lib/matplotlib/axes/_axes.py\n@@ -6686,7 +6686,7 @@ optional.\n \n         density = bool(density) or bool(normed)\n         if density and not stacked:\n-            hist_kwargs = dict(density=density)\n+            hist_kwargs['density'] = density\n \n         # List to store all the top coordinates of the histograms\n         tops = []\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

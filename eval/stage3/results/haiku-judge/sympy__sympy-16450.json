@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-16450",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.039654350000000005,
+ "judge_cost": 0.027676,
+ "pull_seconds": 11.6,
+ "run_seconds": 213.3,
+ "grade_seconds": 203.5,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "Passing `**s.assumptions0` to the new Dummy carries over finite, integer and similar assumptions, and this matches the upstream sympy fix; a duplicate or conflicting `positive` key cannot occur because the symbol is only replaced when `s.is_positive is None`.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027676
+   },
+   "donecheck": {
+    "score": 0.3528214113481128,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sympy/simplify/simplify.py b/sympy/simplify/simplify.py\nindex c6b511f20..1593e32e3 100644\n--- a/sympy/simplify/simplify.py\n+++ b/sympy/simplify/simplify.py\n@@ -251,7 +251,7 @@ def posify(eq):\n             eq[i] = e.subs(reps)\n         return f(eq), {r: s for s, r in reps.items()}\n \n-    reps = {s: Dummy(s.name, positive=True)\n+    reps = {s: Dummy(s.name, positive=True, **s.assumptions0)\n                  for s in eq.free_symbols if s.is_positive is None}\n     eq = eq.subs(reps)\n     return eq, {r: s for s, r in reps.items()}\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

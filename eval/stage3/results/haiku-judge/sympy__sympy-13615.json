@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-13615",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.007470025,
+ "judge_cost": 0.027656,
+ "pull_seconds": 0.9,
+ "run_seconds": 71.7,
+ "grade_seconds": 128.2,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "The patch splits the elements into contained, not contained and unknown, and leaves the unknown ones in an unevaluated Complement, which yields `{x, y} \\ [-10,10]` for the reported case and closely mirrors the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027656
+   },
+   "donecheck": {
+    "score": 0.22239700787661792,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/sympy/sets/sets.py b/sympy/sets/sets.py\nindex 917717bb7..d71c750d7 100644\n--- a/sympy/sets/sets.py\n+++ b/sympy/sets/sets.py\n@@ -217,7 +217,22 @@ def _complement(self, other):\n             return S.EmptySet\n \n         elif isinstance(other, FiniteSet):\n-            return FiniteSet(*[el for el in other if self.contains(el) != True])\n+            not_in = []\n+            unk = []\n+            for el in other:\n+                c = self.contains(el)\n+                if c is S.true:\n+                    continue\n+                elif c is S.false:\n+                    not_in.append(el)\n+                else:\n+                    unk.append(el)\n+            if unk:\n+                rest = Complement(FiniteSet(*unk), self, evaluate=False)\n+                if not_in:\n+                    return Union(FiniteSet(*not_in), rest)\n+                return rest\n+            return FiniteSet(*not_in)\n \n     def symmetric_difference(self, other):\n         \"\"\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

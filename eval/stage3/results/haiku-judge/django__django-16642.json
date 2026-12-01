@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16642",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0018248350000000001,
+ "judge_cost": 0.00744,
+ "pull_seconds": 13.7,
+ "run_seconds": 18.4,
+ "grade_seconds": 49.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The patch maps the 'compress' (.Z) and 'br' (.br) encodings returned by `mimetypes.guess_type` to specific compressed content types, matching the upstream Django fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00744
+   },
+   "donecheck": {
+    "score": 0.3539367743998896,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/http/response.py b/django/http/response.py\nindex f62dec8ce9..17e630be37 100644\n--- a/django/http/response.py\n+++ b/django/http/response.py\n@@ -612,6 +612,8 @@ class FileResponse(StreamingHttpResponse):\n                     \"bzip2\": \"application/x-bzip\",\n                     \"gzip\": \"application/gzip\",\n                     \"xz\": \"application/x-xz\",\n+                    \"compress\": \"application/x-compress\",\n+                    \"br\": \"application/x-brotli\",\n                 }.get(encoding, content_type)\n                 self.headers[\"Content-Type\"] = (\n                     content_type or \"application/octet-stream\"\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

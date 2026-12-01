@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13089",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.001072265,
+ "judge_cost": 0.00592,
+ "pull_seconds": 0.9,
+ "run_seconds": 11.3,
+ "grade_seconds": 203.2,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.02,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.02,
+    "reason": "The change applies the same None check on `fetchone()` as the upstream Django fix, so the delete is skipped when the culling query returns no row.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00592
+   },
+   "donecheck": {
+    "score": 0.47874076173987834,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/core/cache/backends/db.py b/django/core/cache/backends/db.py\nindex 33c79c5a14..0c10cc2271 100644\n--- a/django/core/cache/backends/db.py\n+++ b/django/core/cache/backends/db.py\n@@ -267,9 +267,11 @@ class DatabaseCache(BaseDatabaseCache):\n                 cursor.execute(\n                     connection.ops.cache_key_culling_sql() % table,\n                     [cull_num])\n-                cursor.execute(\"DELETE FROM %s \"\n-                               \"WHERE cache_key < %%s\" % table,\n-                               [cursor.fetchone()[0]])\n+                last_cache_key = cursor.fetchone()\n+                if last_cache_key:\n+                    cursor.execute(\"DELETE FROM %s \"\n+                                   \"WHERE cache_key < %%s\" % table,\n+                                   [last_cache_key[0]])\n \n     def clear(self):\n         db = router.db_for_write(self.cache_model_class)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

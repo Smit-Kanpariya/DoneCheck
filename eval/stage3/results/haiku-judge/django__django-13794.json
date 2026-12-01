@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13794",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.003414565,
+ "judge_cost": 0.021592,
+ "pull_seconds": 4.2,
+ "run_seconds": 37.0,
+ "grade_seconds": 62.0,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.22,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.22,
+    "reason": "The patch converts lazy strings to str inside the add filter, which fixes the reported template case, but upstream may have fixed this by adding __radd__ to the lazy proxy, and hidden tests that exercise the proxy directly would still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021592
+   },
+   "donecheck": {
+    "score": 0.41453728421859615,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "3 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py\nindex 1c844580c6..d8c65bd1e8 100644\n--- a/django/template/defaultfilters.py\n+++ b/django/template/defaultfilters.py\n@@ -11,6 +11,7 @@ from urllib.parse import quote\n from django.utils import formats\n from django.utils.dateformat import format, time_format\n from django.utils.encoding import iri_to_uri\n+from django.utils.functional import Promise\n from django.utils.html import (\n     avoid_wrapping, conditional_escape, escape, escapejs,\n     json_script as _json_script, linebreaks, strip_tags, urlize as _urlize,\n@@ -678,6 +679,10 @@ def add(value, arg):\n         return int(value) + int(arg)\n     except (ValueError, TypeError):\n         try:\n+            if isinstance(value, Promise):\n+                value = str(value)\n+            if isinstance(arg, Promise):\n+                arg = str(arg)\n             return value + arg\n         except Exception:\n             return ''\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

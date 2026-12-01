@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-20428",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.003916625,
+ "judge_cost": 0.028148,
+ "pull_seconds": 3.4,
+ "run_seconds": 50.0,
+ "grade_seconds": 70.4,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Stripping the results of `dup_mul_ground`/`dmp_mul_ground` removes the leading zero that EX multiplication leaves after `clear_denoms` (univariate and multivariate), so the result becomes a proper zero DMP.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.028148
+   },
+   "donecheck": {
+    "score": 0.1519272139402219,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/sympy/polys/densearith.py b/sympy/polys/densearith.py\nindex bce08bb356..7f7a88b10a 100644\n--- a/sympy/polys/densearith.py\n+++ b/sympy/polys/densearith.py\n@@ -269,7 +269,7 @@ def dup_mul_ground(f, c, K):\n     if not c or not f:\n         return []\n     else:\n-        return [ cf * c for cf in f ]\n+        return dup_strip([ cf * c for cf in f ])\n \n \n def dmp_mul_ground(f, c, u, K):\n@@ -291,7 +291,7 @@ def dmp_mul_ground(f, c, u, K):\n \n     v = u - 1\n \n-    return [ dmp_mul_ground(cf, c, v, K) for cf in f ]\n+    return dmp_strip([ dmp_mul_ground(cf, c, v, K) for cf in f ], u)\n \n \n def dup_quo_ground(f, c, K):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

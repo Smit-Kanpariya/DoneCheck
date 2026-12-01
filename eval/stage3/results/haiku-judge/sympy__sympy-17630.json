@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-17630",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.004535679999999999,
+ "judge_cost": 0.034104,
+ "pull_seconds": 3.5,
+ "run_seconds": 44.9,
+ "grade_seconds": 41.7,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.15,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.15,
+    "reason": "After block multiplication, the patch replaces any non-matrix entry (in practice the scalar Zero) with a ZeroMatrix of the correct block shape, so repeated _blockmul and block_collapse(b*b*b) should work, though hidden tests aimed at a lower-level upstream fix could still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.034104
+   },
+   "donecheck": {
+    "score": 0.22276385190007236,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py\nindex 95302a05ca..b3c09bb264 100755\n--- a/sympy/matrices/expressions/blockmatrix.py\n+++ b/sympy/matrices/expressions/blockmatrix.py\n@@ -164,7 +164,19 @@ def structurally_equal(self, other):\n     def _blockmul(self, other):\n         if (isinstance(other, BlockMatrix) and\n                 self.colblocksizes == other.rowblocksizes):\n-            return BlockMatrix(self.blocks*other.blocks)\n+            prod = self.blocks*other.blocks\n+            rowsizes = self.rowblocksizes\n+            colsizes = other.colblocksizes\n+            newblocks = []\n+            for i in range(prod.rows):\n+                row = []\n+                for j in range(prod.cols):\n+                    x = prod[i, j]\n+                    if not getattr(x, 'is_Matrix', False):\n+                        x = ZeroMatrix(rowsizes[i], colsizes[j])\n+                    row.append(x)\n+                newblocks.append(row)\n+            return BlockMatrix(newblocks)\n \n         return self * other\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

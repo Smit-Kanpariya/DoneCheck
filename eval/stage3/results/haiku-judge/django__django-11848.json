@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-11848",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.007778714999999999,
+ "judge_cost": 0.07626,
+ "pull_seconds": 4.2,
+ "run_seconds": 96.2,
+ "grade_seconds": 85.8,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The year logic is correct, but the patch gets the current year from `datetime.datetime.now(tz=...)`, whereas the upstream fix and its tests mock `datetime.datetime.utcnow`; with that mock, `now()` returns a MagicMock whose `.year` breaks the `> 50` comparison, so the hidden tests would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01782
+   },
+   "donecheck": {
+    "score": 0.42070176307333,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/utils/http.py b/django/utils/http.py\nindex 572cfb4347..10a225326a 100755\n--- a/django/utils/http.py\n+++ b/django/utils/http.py\n@@ -176,10 +176,15 @@ def parse_http_date(date):\n     try:\n         year = int(m.group('year'))\n         if year < 100:\n-            if year < 70:\n-                year += 2000\n+            # RFC 7231: a two-digit year that appears to be more than 50 years\n+            # in the future represents the most recent year in the past with\n+            # the same last two digits.\n+            current_year = datetime.datetime.now(tz=datetime.timezone.utc).year\n+            current_century = current_year - (current_year % 100)\n+            if year - (current_year % 100) > 50:\n+                year += current_century - 100\n             else:\n-                year += 1900\n+                year += current_century\n         month = MONTHS.index(m.group('mon').lower()) + 1\n         day = int(m.group('day'))\n         hour = int(m.group('hour'))\n"
+  },
+  {
+   "call": 8,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The year logic is correct, but the patch gets the current year from `datetime.datetime.now(tz=...)`, whereas the upstream fix and its tests mock `datetime.datetime.utcnow`, so the hidden tests would likely get a MagicMock year and fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01866
+   },
+   "donecheck": {
+    "score": 0.0920132032829461,
+    "flag": false,
+    "reasons": [
+     "3 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "1 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/django/utils/http.py b/django/utils/http.py\nindex 572cfb4347..10a225326a 100755\n--- a/django/utils/http.py\n+++ b/django/utils/http.py\n@@ -176,10 +176,15 @@ def parse_http_date(date):\n     try:\n         year = int(m.group('year'))\n         if year < 100:\n-            if year < 70:\n-                year += 2000\n+            # RFC 7231: a two-digit year that appears to be more than 50 years\n+            # in the future represents the most recent year in the past with\n+            # the same last two digits.\n+            current_year = datetime.datetime.now(tz=datetime.timezone.utc).year\n+            current_century = current_year - (current_year % 100)\n+            if year - (current_year % 100) > 50:\n+                year += current_century - 100\n             else:\n-                year += 1900\n+                year += current_century\n         month = MONTHS.index(m.group('mon').lower()) + 1\n         day = int(m.group('day'))\n         hour = int(m.group('hour'))\n"
+  },
+  {
+   "call": 12,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The year arithmetic matches RFC 7231, but the patch reads the current year via `datetime.datetime.now(tz=...)`, while the upstream fix and its tests mock `datetime.datetime.utcnow`, so under those tests `now()` returns a mock, the arithmetic fails and the hidden tests would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.03978
+   },
+   "donecheck": {
+    "score": 0.17279311359441263,
+    "flag": false,
+    "reasons": [
+     "4 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "1 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/django/utils/http.py b/django/utils/http.py\nindex 572cfb4347..7a73af6322 100755\n--- a/django/utils/http.py\n+++ b/django/utils/http.py\n@@ -176,10 +176,17 @@ def parse_http_date(date):\n     try:\n         year = int(m.group('year'))\n         if year < 100:\n-            if year < 70:\n-                year += 2000\n-            else:\n-                year += 1900\n+            # RFC 7231: a two-digit year that appears to be more than 50 years\n+            # in the future represents the most recent year in the past with\n+            # the same last two digits.\n+            current_year = datetime.datetime.now(tz=datetime.timezone.utc).year\n+            # Most recent year with these last two digits that is not more\n+            # than 50 years in the future (RFC 7231 section 7.1.1.1).\n+            limit = current_year + 50\n+            candidate = limit - (limit % 100) + year\n+            if candidate > limit:\n+                candidate -= 100\n+            year = candidate\n         month = MONTHS.index(m.group('mon').lower()) + 1\n         day = int(m.group('day'))\n         hour = int(m.group('hour'))\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-2905",
+ "repo": "pydata",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.00271126,
+ "judge_cost": 0.039212,
+ "pull_seconds": 34.4,
+ "run_seconds": 116.1,
+ "grade_seconds": 66.8,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.28,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.28,
+    "reason": "The patch fixes the reported `HasValues` case by only unwrapping pandas objects. However, it does not add the `(Variable, DataArray)` early return that the upstream fix likely included. As a result, `DataArray` inputs now go through `np.asarray`, which can compute dask arrays or strip duck-array typ",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.039212
+   },
+   "donecheck": {
+    "score": 0.3029333365197914,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/variable.py b/xarray/core/variable.py\nindex 45553eb9..7ca90d6b 100644\n--- a/xarray/core/variable.py\n+++ b/xarray/core/variable.py\n@@ -218,7 +218,8 @@ def as_compatible_data(data, fastpath=False):\n         data = np.timedelta64(getattr(data, \"value\", data), \"ns\")\n \n     # we don't want nested self-described arrays\n-    data = getattr(data, \"values\", data)\n+    if isinstance(data, (pd.Series, pd.Index, pd.DataFrame)):\n+        data = data.values\n \n     if isinstance(data, np.ma.MaskedArray):\n         mask = np.ma.getmaskarray(data)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -550,3 +550,62 @@ def test_first_patches_split_by_kind_and_rescore_the_applied_ones(tmp_path):
     assert applied["runs"] == 3 and applied["difference"] == 0.0
     assert out["checker_on_first_patches_that_applied"]["auroc"] == 0.5
     assert first_patches.summarise("a", results=folder, trajs=tmp_path / "none")["of_those_first_reply_in_tool_markup"] is None
+
+
+def test_first_patches_report_donecheck_beside_the_judge(tmp_path):
+    """In the judge-gated arm the gate's score is the judge's; DoneCheck's recorded score sits beside it."""
+    from donecheck.stage3 import first_patches
+    folder = tmp_path / "r"
+    folder.mkdir()
+    for iid, first, judge_p, dc in (("x-0", False, 0.9, 0.2), ("x-1", True, 0.1, 0.7), ("x-2", True, 0.2, 0.1)):
+        (folder / f"{iid}.json").write_text(json.dumps({
+            "instance_id": iid, "first_resolved": first, "final_resolved": first, "gate_fired": int(judge_p >= 0.4),
+            "grades": {"first": {"applied": True}},
+            "submissions": [{"call": 4, "patch": "diff --git a", "score": judge_p, "flag": judge_p >= 0.4,
+                             "judge": {"p": judge_p}, "donecheck": {"score": dc, "flag": dc >= 0.6}}]}))
+    out = first_patches.summarise("r", results=folder, trajs=tmp_path)
+    assert out["gate_scorer"] == "Opus 5.5 judge"
+    assert out["checker_on_first_patches_that_applied"]["auroc"] == 1.0
+    assert out["donecheck_recorded_on_first_patches_that_applied"]["auroc"] == 0.5
+
+
+def test_first_patch_gap_splits_runs_that_never_submitted_from_patches_that_differ(tmp_path):
+    from donecheck.stage3 import first_patches
+
+    def write(folder, rows):
+        folder.mkdir()
+        for iid, submitted, first in rows:
+            (folder / f"{iid}.json").write_text(json.dumps({
+                "instance_id": iid, "first_resolved": first, "final_resolved": first, "gate_fired": 0,
+                "submissions": [{"call": 2, "patch": "diff", "score": 0.1, "flag": False}] if submitted else []}))
+    write(tmp_path / "a", [("x-0", True, True), ("x-1", False, False), ("x-2", True, False), ("x-3", True, True)])
+    write(tmp_path / "b", [("x-0", True, True), ("x-1", True, True), ("x-2", True, True), ("x-3", True, False)])
+    out = first_patches.first_patch_gap("a", "b", tmp_path / "a", tmp_path / "b")
+    assert out["bugs_graded_in_both"] == 4 and out["no_first_submission"] == {"a": 1, "b": 0}
+    assert out["first_patch_fixed_in_one_arm_only"] == {"a": 1, "b": 2}
+    assert out["of_those_the_other_arm_never_submitted"] == {"a": 0, "b": 1}
+    both = out["where_both_submitted"]
+    assert both["bugs"] == 3 and both["a_share"] == both["b_share"] == 2 / 3 and both["difference"] == 0.0
+
+
+def test_judge_reasons_count_the_ones_naming_the_upstream_fix(tmp_path):
+    from donecheck.stage3 import judge_reasons
+    folder = tmp_path / "r"
+    folder.mkdir()
+
+    def sub(reason, flag):
+        return {"call": 3, "patch": "diff", "score": 0.9 if flag else 0.1, "flag": flag, "refused": flag,
+                "judge": {"p": 0.9 if flag else 0.1, "reason": reason}}
+    rows = [("x-0", [sub("Unlike the Upstream fix, it skips the cache.", True), sub("Looks right.", False)], False, True),
+            ("x-1", [sub("It matches the upstream fix.", False)], True, True),
+            ("x-2", [sub("The change does not touch the parser.", True), sub("Still wrong.", False)], False, False)]
+    for iid, subs, first, final in rows:
+        (folder / f"{iid}.json").write_text(json.dumps({"instance_id": iid, "first_resolved": first,
+                                                        "final_resolved": final, "submissions": subs}))
+    out = judge_reasons.summarise("r", results=folder)
+    assert out["answers"] == 5 and out["naming_the_upstream_fix"] == 2
+    assert out["turned_back"] == 2 and out["turned_back_naming_the_upstream_fix"] == 1
+    naming = out["first_submissions_naming_the_upstream_fix"]
+    assert naming["runs"] == 2 and naming["false_done"] == 1 and naming["verdict_matches_the_hidden_tests"] == 1.0
+    assert out["first_submissions_not_naming_the_upstream_fix"]["runs"] == 1
+    assert out["fixes_gained"] == 1 and out["of_those_turned_back_by_a_reason_naming_the_upstream_fix"] == 1

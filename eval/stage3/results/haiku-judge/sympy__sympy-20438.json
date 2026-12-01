@@ -1,0 +1,116 @@
+{
+ "instance_id": "sympy__sympy-20438",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 17,
+ "cost": 0.009906515,
+ "judge_cost": 0.16417199999999998,
+ "pull_seconds": 3.2,
+ "run_seconds": 154.5,
+ "grade_seconds": 125.4,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The new ProductSet/FiniteSet subset handler fixes `is_subset`, but `Eq(b, c).simplify()` now just stops crashing and returns an unevaluated Eq instead of `S.true`; nothing makes set equality evaluate, so tests expecting True likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.051084
+   },
+   "donecheck": {
+    "score": 0.1710468660712379,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/relational.py b/sympy/core/relational.py\nindex e2e0b7fbcc..42ff8eb5c3 100644\n--- a/sympy/core/relational.py\n+++ b/sympy/core/relational.py\n@@ -311,7 +311,7 @@ def _eval_simplify(self, **kwargs):\n             v = None\n             if dif.is_comparable:\n                 v = dif.n(2)\n-            elif dif.equals(0):  # XXX this is expensive\n+            elif isinstance(dif, Expr) and dif.equals(0):  # XXX this is expensive\n                 v = S.Zero\n             if v is not None:\n                 r = r.func._eval_relation(v, S.Zero)\ndiff --git a/sympy/sets/handlers/issubset.py b/sympy/sets/handlers/issubset.py\nindex fdca06025a..3a7b9454dd 100644\n--- a/sympy/sets/handlers/issubset.py\n+++ b/sympy/sets/handlers/issubset.py\n@@ -1,7 +1,7 @@\n from sympy import S, Symbol\n from sympy.core.logic import fuzzy_and, fuzzy_bool, fuzzy_not, fuzzy_or\n from sympy.core.relational import Eq\n-from sympy.sets.sets import FiniteSet, Interval, Set, Union\n+from sympy.sets.sets import FiniteSet, Interval, Set, Union, ProductSet\n from sympy.sets.fancysets import Complexes, Reals, Range, Rationals\n from sympy.multipledispatch import dispatch\n \n@@ -133,3 +133,11 @@ def is_subset_sets(a, b): # noqa:F811\n @dispatch(Rationals, Range)  # type: ignore # noqa:F811\n def is_subset_sets(a, b): # noqa:F811\n     return False\n+\n+@dispatch(ProductSet, FiniteSet)  # type: ignore # noqa:F811\n+def is_subset_sets(a_ps, b_fs): # noqa:F811\n+    # A ProductSet is a subset of a FiniteSet only if every element of the\n+    # product is contained in the FiniteSet; this can be checked directly\n+    # when the ProductSet is iterable (i.e. all its factors are finite).\n+    if a_ps.is_iterable:\n+        return fuzzy_and(b_fs._contains(e) for e in a_ps)\n"
+  },
+  {
+   "call": 13,
+   "score": 0.62,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.62,
+    "reason": "The patch fixes the `is_subset` result and stops the `AttributeError`, but `Eq(b, c).simplify()` most likely now returns the unevaluated `Eq` instead of `True`. It also leaves `b.rewrite(FiniteSet)` unchanged, so tests checking either behaviour probably fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.056584
+   },
+   "donecheck": {
+    "score": 0.17649153059184333,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/relational.py b/sympy/core/relational.py\nindex e2e0b7fbcc..42ff8eb5c3 100644\n--- a/sympy/core/relational.py\n+++ b/sympy/core/relational.py\n@@ -311,7 +311,7 @@ def _eval_simplify(self, **kwargs):\n             v = None\n             if dif.is_comparable:\n                 v = dif.n(2)\n-            elif dif.equals(0):  # XXX this is expensive\n+            elif isinstance(dif, Expr) and dif.equals(0):  # XXX this is expensive\n                 v = S.Zero\n             if v is not None:\n                 r = r.func._eval_relation(v, S.Zero)\ndiff --git a/sympy/sets/handlers/issubset.py b/sympy/sets/handlers/issubset.py\nindex fdca06025a..3a7b9454dd 100644\n--- a/sympy/sets/handlers/issubset.py\n+++ b/sympy/sets/handlers/issubset.py\n@@ -1,7 +1,7 @@\n from sympy import S, Symbol\n from sympy.core.logic import fuzzy_and, fuzzy_bool, fuzzy_not, fuzzy_or\n from sympy.core.relational import Eq\n-from sympy.sets.sets import FiniteSet, Interval, Set, Union\n+from sympy.sets.sets import FiniteSet, Interval, Set, Union, ProductSet\n from sympy.sets.fancysets import Complexes, Reals, Range, Rationals\n from sympy.multipledispatch import dispatch\n \n@@ -133,3 +133,11 @@ def is_subset_sets(a, b): # noqa:F811\n @dispatch(Rationals, Range)  # type: ignore # noqa:F811\n def is_subset_sets(a, b): # noqa:F811\n     return False\n+\n+@dispatch(ProductSet, FiniteSet)  # type: ignore # noqa:F811\n+def is_subset_sets(a_ps, b_fs): # noqa:F811\n+    # A ProductSet is a subset of a FiniteSet only if every element of the\n+    # product is contained in the FiniteSet; this can be checked directly\n+    # when the ProductSet is iterable (i.e. all its factors are finite).\n+    if a_ps.is_iterable:\n+        return fuzzy_and(b_fs._contains(e) for e in a_ps)\n"
+  },
+  {
+   "call": 17,
+   "score": 0.3,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.3,
+    "reason": "The new `ProductSet`/`FiniteSet` `is_subset` handler and the set-aware `Eq` simplification should make `b.is_subset(c)` return True and `Eq(b, c).simplify()` return true; untraced edge cases remain, such as the single-free-symbol linear-solve path for set equations.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.056504
+   },
+   "donecheck": {
+    "score": 0.1931249457417281,
+    "flag": false,
+    "reasons": [
+     "3 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "7 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/relational.py b/sympy/core/relational.py\nindex e2e0b7fbcc..8373a4b561 100644\n--- a/sympy/core/relational.py\n+++ b/sympy/core/relational.py\n@@ -311,7 +311,7 @@ def _eval_simplify(self, **kwargs):\n             v = None\n             if dif.is_comparable:\n                 v = dif.n(2)\n-            elif dif.equals(0):  # XXX this is expensive\n+            elif isinstance(dif, Expr) and dif.equals(0):  # XXX this is expensive\n                 v = S.Zero\n             if v is not None:\n                 r = r.func._eval_relation(v, S.Zero)\n@@ -562,6 +562,15 @@ def _eval_simplify(self, **kwargs):\n         e = super()._eval_simplify(**kwargs)\n         if not isinstance(e, Equality):\n             return e\n+        from sympy.sets.sets import Set\n+        if all(isinstance(a, Set) for a in e.args):\n+            lhs, rhs = e.args\n+            fwd = lhs.is_subset(rhs)\n+            bwd = rhs.is_subset(lhs)\n+            if fwd is True and bwd is True:\n+                return S.true\n+            if fwd is False or bwd is False:\n+                return S.false\n         free = self.free_symbols\n         if len(free) == 1:\n             try:\ndiff --git a/sympy/sets/handlers/issubset.py b/sympy/sets/handlers/issubset.py\nindex fdca06025a..3a7b9454dd 100644\n--- a/sympy/sets/handlers/issubset.py\n+++ b/sympy/sets/handlers/issubset.py\n@@ -1,7 +1,7 @@\n from sympy import S, Symbol\n from sympy.core.logic import fuzzy_and, fuzzy_bool, fuzzy_not, fuzzy_or\n from sympy.core.relational import Eq\n-from sympy.sets.sets import FiniteSet, Interval, Set, Union\n+from sympy.sets.sets import FiniteSet, Interval, Set, Union, ProductSet\n from sympy.sets.fancysets import Complexes, Reals, Range, Rationals\n from sympy.multipledispatch import dispatch\n \n@@ -133,3 +133,11 @@ def is_subset_sets(a, b): # noqa:F811\n @dispatch(Rationals, Range)  # type: ignore # noqa:F811\n def is_subset_sets(a, b): # noqa:F811\n     return False\n+\n+@dispatch(ProductSet, FiniteSet)  # type: ignore # noqa:F811\n+def is_subset_sets(a_ps, b_fs): # noqa:F811\n+    # A ProductSet is a subset of a FiniteSet only if every element of the\n+    # product is contained in the FiniteSet; this can be checked directly\n+    # when the ProductSet is iterable (i.e. all its factors are finite).\n+    if a_ps.is_iterable:\n+        return fuzzy_and(b_fs._contains(e) for e in a_ps)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

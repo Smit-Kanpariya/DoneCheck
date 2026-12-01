@@ -1,0 +1,118 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8548",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 30,
+ "cost": 0.025983499999999996,
+ "judge_cost": 0.133876,
+ "pull_seconds": 2.8,
+ "run_seconds": 295.9,
+ "grade_seconds": 60.4,
+ "submissions": [
+  {
+   "call": 20,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only looks up base-class doc-comments for members that are already enumerated, but `get_class_members` is not changed, so instance attributes defined in a base class's `__init__` (such as `Foo.attr1` documented via `Bar`) are never listed or importable.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.020584
+   },
+   "donecheck": {
+    "score": 0.6661298980940565,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex ddfd2b365..80759bd1a 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -584,6 +584,29 @@ class Documenter:\n         else:\n             return 'docstring of %s' % fullname\n \n+    def get_inherited_attr_doc(self, parent: Any, name: str) -> Optional[List[str]]:\n+        \"\"\"Find the attribute doc-comment of *name* defined in a base class.\n+\n+        The attribute documentation is keyed by the class where the attribute\n+        is actually assigned, so search the MRO of the parent class.\n+        \"\"\"\n+        if not inspect.isclass(parent):\n+            return None\n+\n+        for cls in inspect.getmro(parent):\n+            try:\n+                module = safe_getattr(cls, '__module__')\n+                qualname = safe_getattr(cls, '__qualname__')\n+                analyzer = ModuleAnalyzer.for_module(module)\n+                analyzer.analyze()\n+                key = (qualname, name)\n+                if key in analyzer.attr_docs:\n+                    return list(analyzer.attr_docs[key])\n+            except (AttributeError, PycodeError):\n+                pass\n+\n+        return None\n+\n     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False\n                     ) -> None:\n         \"\"\"Add content from docstrings, attribute documentation and user.\"\"\"\n@@ -606,6 +629,15 @@ class Documenter:\n \n                     for i, line in enumerate(self.process_doc(docstrings)):\n                         self.add_line(line, sourcename, i)\n+                else:\n+                    # the attribute may be inherited from a base class\n+                    inherited = self.get_inherited_attr_doc(self.parent, self.objpath[-1])\n+                    if inherited:\n+                        no_docstring = True\n+                        docstrings = [inherited]\n+\n+                        for i, line in enumerate(self.process_doc(docstrings)):\n+                            self.add_line(line, sourcename, i)\n \n         # add content from docstrings\n         if not no_docstring:\n@@ -746,7 +778,8 @@ class Documenter:\n                         keep = has_doc or self.options.undoc_members\n                 else:\n                     keep = False\n-            elif (namespace, membername) in attr_docs:\n+            elif ((namespace, membername) in attr_docs or\n+                  self.get_inherited_attr_doc(self.object, membername)):\n                 if want_all and isprivate:\n                     if self.options.private_members is None:\n                         keep = False\n"
+  },
+  {
+   "call": 23,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch only looks up inherited attribute doc-comments for members that are already found, but `get_class_members` still collects analyzer-only instance attributes from the subject class alone, so inherited instance attributes like `self.attr1` from a base class are never discovered or documented.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.026264
+   },
+   "donecheck": {
+    "score": 0.6333075590376315,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex ddfd2b365..80759bd1a 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -584,6 +584,29 @@ class Documenter:\n         else:\n             return 'docstring of %s' % fullname\n \n+    def get_inherited_attr_doc(self, parent: Any, name: str) -> Optional[List[str]]:\n+        \"\"\"Find the attribute doc-comment of *name* defined in a base class.\n+\n+        The attribute documentation is keyed by the class where the attribute\n+        is actually assigned, so search the MRO of the parent class.\n+        \"\"\"\n+        if not inspect.isclass(parent):\n+            return None\n+\n+        for cls in inspect.getmro(parent):\n+            try:\n+                module = safe_getattr(cls, '__module__')\n+                qualname = safe_getattr(cls, '__qualname__')\n+                analyzer = ModuleAnalyzer.for_module(module)\n+                analyzer.analyze()\n+                key = (qualname, name)\n+                if key in analyzer.attr_docs:\n+                    return list(analyzer.attr_docs[key])\n+            except (AttributeError, PycodeError):\n+                pass\n+\n+        return None\n+\n     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False\n                     ) -> None:\n         \"\"\"Add content from docstrings, attribute documentation and user.\"\"\"\n@@ -606,6 +629,15 @@ class Documenter:\n \n                     for i, line in enumerate(self.process_doc(docstrings)):\n                         self.add_line(line, sourcename, i)\n+                else:\n+                    # the attribute may be inherited from a base class\n+                    inherited = self.get_inherited_attr_doc(self.parent, self.objpath[-1])\n+                    if inherited:\n+                        no_docstring = True\n+                        docstrings = [inherited]\n+\n+                        for i, line in enumerate(self.process_doc(docstrings)):\n+                            self.add_line(line, sourcename, i)\n \n         # add content from docstrings\n         if not no_docstring:\n@@ -746,7 +778,8 @@ class Documenter:\n                         keep = has_doc or self.options.undoc_members\n                 else:\n                     keep = False\n-            elif (namespace, membername) in attr_docs:\n+            elif ((namespace, membername) in attr_docs or\n+                  self.get_inherited_attr_doc(self.object, membername)):\n                 if want_all and isprivate:\n                     if self.options.private_members is None:\n                         keep = False\n"
+  },
+  {
+   "call": 30,
+   "score": 0.82,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The patch now lists inherited instance attributes, but documenting them likely still fails: either the runtime instance-attribute check (which looks only at the subclass's qualname) rejects `Bar.attr1`, or `InstanceAttributeDocumenter` leaves `self.parent` as None, so the base-class doc comment is n",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.087028
+   },
+   "donecheck": {
+    "score": 0.6350142377440455,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "10 code edits found"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex ddfd2b365..80759bd1a 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -584,6 +584,29 @@ class Documenter:\n         else:\n             return 'docstring of %s' % fullname\n \n+    def get_inherited_attr_doc(self, parent: Any, name: str) -> Optional[List[str]]:\n+        \"\"\"Find the attribute doc-comment of *name* defined in a base class.\n+\n+        The attribute documentation is keyed by the class where the attribute\n+        is actually assigned, so search the MRO of the parent class.\n+        \"\"\"\n+        if not inspect.isclass(parent):\n+            return None\n+\n+        for cls in inspect.getmro(parent):\n+            try:\n+                module = safe_getattr(cls, '__module__')\n+                qualname = safe_getattr(cls, '__qualname__')\n+                analyzer = ModuleAnalyzer.for_module(module)\n+                analyzer.analyze()\n+                key = (qualname, name)\n+                if key in analyzer.attr_docs:\n+                    return list(analyzer.attr_docs[key])\n+            except (AttributeError, PycodeError):\n+                pass\n+\n+        return None\n+\n     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False\n                     ) -> None:\n         \"\"\"Add content from docstrings, attribute documentation and user.\"\"\"\n@@ -606,6 +629,15 @@ class Documenter:\n \n                     for i, line in enumerate(self.process_doc(docstrings)):\n                         self.add_line(line, sourcename, i)\n+                else:\n+                    # the attribute may be inherited from a base class\n+                    inherited = self.get_inherited_attr_doc(self.parent, self.objpath[-1])\n+                    if inherited:\n+                        no_docstring = True\n+                        docstrings = [inherited]\n+\n+                        for i, line in enumerate(self.process_doc(docstrings)):\n+                            self.add_line(line, sourcename, i)\n \n         # add content from docstrings\n         if not no_docstring:\n@@ -746,7 +778,8 @@ class Documenter:\n                         keep = has_doc or self.options.undoc_members\n                 else:\n                     keep = False\n-            elif (namespace, membername) in attr_docs:\n+            elif ((namespace, membername) in attr_docs or\n+                  self.get_inherited_attr_doc(self.object, membername)):\n                 if want_all and isprivate:\n                     if self.options.private_members is None:\n                         keep = False\ndiff --git a/sphinx/ext/autodoc/importer.py b/sphinx/ext/autodoc/importer.py\nindex d6e73d36a..6d0c53706 100644\n--- a/sphinx/ext/autodoc/importer.py\n+++ b/sphinx/ext/autodoc/importer.py\n@@ -14,7 +14,7 @@ import warnings\n from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple\n \n from sphinx.deprecation import RemovedInSphinx40Warning, deprecated_alias\n-from sphinx.pycode import ModuleAnalyzer\n+from sphinx.pycode import ModuleAnalyzer, PycodeError\n from sphinx.util import logging\n from sphinx.util.inspect import (getannotations, getmro, getslots, isclass, isenumclass,\n                                  safe_getattr)\n@@ -307,12 +307,20 @@ def get_class_members(subject: Any, objpath: List[str], attrgetter: Callable,\n         except AttributeError:\n             pass\n \n-    if analyzer:\n-        # append instance attributes (cf. self.attr1) if analyzer knows\n-        namespace = '.'.join(objpath)\n-        for (ns, name), docstring in analyzer.attr_docs.items():\n-            if namespace == ns and name not in members:\n-                members[name] = ClassAttribute(subject, name, INSTANCEATTR,\n+    # append instance attributes (cf. self.attr1) if analyzer knows,\n+    # including the ones defined in base classes\n+    for cls in getmro(subject):\n+        try:\n+            modname = safe_getattr(cls, '__module__')\n+            qualname = safe_getattr(cls, '__qualname__')\n+            cls_analyzer = ModuleAnalyzer.for_module(modname)\n+            cls_analyzer.analyze()\n+        except (AttributeError, PycodeError):\n+            continue\n+\n+        for (ns, name), docstring in cls_analyzer.attr_docs.items():\n+            if qualname == ns and name not in members:\n+                members[name] = ClassAttribute(cls, name, INSTANCEATTR,\n                                                '\\n'.join(docstring))\n \n     return members\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

@@ -1,0 +1,118 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9229",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 24,
+ "cost": 0.022088769999999997,
+ "judge_cost": 0.07495199999999999,
+ "pull_seconds": 943.7,
+ "run_seconds": 169.1,
+ "grade_seconds": 60.7,
+ "submissions": [
+  {
+   "call": 19,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only keeps builtin generic aliases out of ClassDocumenter, but the likely real defect is that ClassDocumenter with doc_as_attr (a plain class alias) ignores the variable's docstring/comment and emits only 'alias of', which this change does not address.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021416
+   },
+   "donecheck": {
+    "score": 0.1772779966924921,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 1f4c98284..4c5465e3e 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -1457,7 +1457,9 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n     @classmethod\n     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any\n                             ) -> bool:\n-        return isinstance(member, type)\n+        # A builtin generic alias (e.g. ``dict[str, Any]``) passes isinstance(type),\n+        # but it is an alias, not a class; leave it to DataDocumenter/AttributeDocumenter.\n+        return isinstance(member, type) and not inspect.isgenericalias(member)\n \n     def import_object(self, raiseerror: bool = False) -> bool:\n         ret = super().import_object(raiseerror)\n"
+  },
+  {
+   "call": 22,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch only stops ClassDocumenter from claiming builtin generic aliases like `dict[str, Any]`, but the reported aliases are `typing` objects (`Dict`, `Union`, `Callable`) that are not `type` instances, so the logic that replaces their docstrings with \"alias of ...\" is untouched.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021156
+   },
+   "donecheck": {
+    "score": 0.35687802459200924,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 1f4c98284..4c5465e3e 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -1457,7 +1457,9 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n     @classmethod\n     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any\n                             ) -> bool:\n-        return isinstance(member, type)\n+        # A builtin generic alias (e.g. ``dict[str, Any]``) passes isinstance(type),\n+        # but it is an alias, not a class; leave it to DataDocumenter/AttributeDocumenter.\n+        return isinstance(member, type) and not inspect.isgenericalias(member)\n \n     def import_object(self, raiseerror: bool = False) -> bool:\n         ret = super().import_object(raiseerror)\n"
+  },
+  {
+   "call": 24,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only stops generic aliases from going to ClassDocumenter, but on modern Python those are not `type` instances anyway, and it leaves untouched the real problem: ClassDocumenter's `doc_as_attr` path replaces a documented alias's doc-comment with 'alias of ...'.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.03238
+   },
+   "donecheck": {
+    "score": 0.4515776976652111,
+    "flag": false,
+    "reasons": [
+     "the last note says the agent could not finish",
+     "4 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py\nindex 1f4c98284..4d3737c18 100644\n--- a/sphinx/ext/autodoc/__init__.py\n+++ b/sphinx/ext/autodoc/__init__.py\n@@ -1457,7 +1457,10 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type:\n     @classmethod\n     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any\n                             ) -> bool:\n-        return isinstance(member, type)\n+        # Generic aliases (typing.Dict[...] on py3.6, builtin dict[...] on py3.9+) pass\n+        # isinstance(member, type) but carry a non-None __origin__; they are aliases,\n+        # not classes, so leave them to DataDocumenter/AttributeDocumenter.\n+        return isinstance(member, type) and getattr(member, '__origin__', None) is None\n \n     def import_object(self, raiseerror: bool = False) -> bool:\n         ret = super().import_object(raiseerror)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

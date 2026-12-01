@@ -1,0 +1,90 @@
+{
+ "instance_id": "django__django-15572",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002973025,
+ "judge_cost": 0.0196,
+ "pull_seconds": 7.4,
+ "run_seconds": 32.5,
+ "grade_seconds": 71.6,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch filters empty strings only from `backend.engine.dirs`, but the filesystem loader's `get_dirs()` returns the same `['']` and is not filtered, so `cwd / ''` (the project root) is still added and the bug persists.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01216
+   },
+   "donecheck": {
+    "score": 0.45857553269043405,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/django/template/autoreload.py b/django/template/autoreload.py\nindex 84c8554165..ec67d242d9 100644\n--- a/django/template/autoreload.py\n+++ b/django/template/autoreload.py\n@@ -17,7 +17,7 @@ def get_template_directories():\n         if not isinstance(backend, DjangoTemplates):\n             continue\n \n-        items.update(cwd / to_path(dir) for dir in backend.engine.dirs)\n+        items.update(cwd / to_path(dir) for dir in backend.engine.dirs if dir)\n \n         for loader in backend.engine.template_loaders:\n             if not hasattr(loader, \"get_dirs\"):\n"
+  },
+  {
+   "call": 6,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change filters empty template dirs in both the engine dirs and loader dirs, which matches the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.00744
+   },
+   "donecheck": {
+    "score": 0.13148561370447087,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/django/template/autoreload.py b/django/template/autoreload.py\nindex 84c8554165..f3fd704031 100644\n--- a/django/template/autoreload.py\n+++ b/django/template/autoreload.py\n@@ -17,7 +17,7 @@ def get_template_directories():\n         if not isinstance(backend, DjangoTemplates):\n             continue\n \n-        items.update(cwd / to_path(dir) for dir in backend.engine.dirs)\n+        items.update(cwd / to_path(dir) for dir in backend.engine.dirs if dir)\n \n         for loader in backend.engine.template_loaders:\n             if not hasattr(loader, \"get_dirs\"):\n@@ -25,7 +25,7 @@ def get_template_directories():\n             items.update(\n                 cwd / to_path(directory)\n                 for directory in loader.get_dirs()\n-                if not is_django_path(directory)\n+                if directory and not is_django_path(directory)\n             )\n     return items\n \n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14608",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.04054323,
+ "judge_cost": 0.005672,
+ "pull_seconds": 15.2,
+ "run_seconds": 248.7,
+ "grade_seconds": 85.2,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change matches the upstream Django fix: both places that build `_non_form_errors` in `full_clean` now pass `error_class='nonform'`, and the new behaviour is documented.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.005672
+   },
+   "donecheck": {
+    "score": 0.6073508461636516,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/forms/formsets.py b/django/forms/formsets.py\nindex a89c35599f..1b0d4554e0 100755\n--- a/django/forms/formsets.py\n+++ b/django/forms/formsets.py\n@@ -333,7 +333,7 @@ class BaseFormSet:\n         self._non_form_errors.\n         \"\"\"\n         self._errors = []\n-        self._non_form_errors = self.error_class()\n+        self._non_form_errors = self.error_class(error_class='nonform')\n         empty_forms_count = 0\n \n         if not self.is_bound:  # Stop further processing.\n@@ -380,7 +380,7 @@ class BaseFormSet:\n             # Give self.clean() a chance to do cross-form validation.\n             self.clean()\n         except ValidationError as e:\n-            self._non_form_errors = self.error_class(e.error_list)\n+            self._non_form_errors = self.error_class(e.error_list, error_class='nonform')\n \n     def clean(self):\n         \"\"\"\ndiff --git a/docs/topics/forms/index.txt b/docs/topics/forms/index.txt\nindex e55b6d7bf2..b05b13f4fc 100755\n--- a/docs/topics/forms/index.txt\n+++ b/docs/topics/forms/index.txt\n@@ -616,6 +616,16 @@ errors. For example, ``{{ form.non_field_errors }}`` would look like:\n         <li>Generic validation error</li>\n     </ul>\n \n+Non-form errors in FormSets will be rendered with an additional class of\n+``nonform`` to help distinguish them from form-specific errors. For example,\n+``{{ formset.non_form_errors }}`` would look like:\n+\n+.. code-block:: html+django\n+\n+    <ul class=\"errorlist nonform\">\n+        <li>Generic validation error</li>\n+    </ul>\n+\n See :doc:`/ref/forms/api` for more on errors, styling, and working with form\n attributes in templates.\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

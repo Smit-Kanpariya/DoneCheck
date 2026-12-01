@@ -1,0 +1,64 @@
+{
+ "instance_id": "astropy__astropy-14182",
+ "repo": "astropy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00399198,
+ "judge_cost": 0.03562,
+ "pull_seconds": 4.1,
+ "run_seconds": 44.6,
+ "grade_seconds": 276.9,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "The change matches the upstream fix: `RST` now accepts `header_rows`, takes the border from the line just below the header rows, and sets the data start line to len(header_rows)+2, so writing and round-trip reading should both work.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.03562
+   },
+   "donecheck": {
+    "score": 0.12911318770713495,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/astropy/io/ascii/rst.py b/astropy/io/ascii/rst.py\nindex abdeba8ef..95835b978 100755\n--- a/astropy/io/ascii/rst.py\n+++ b/astropy/io/ascii/rst.py\n@@ -57,10 +57,14 @@ class RST(FixedWidth):\n     data_class = SimpleRSTData\n     header_class = SimpleRSTHeader\n \n-    def __init__(self):\n-        super().__init__(delimiter_pad=None, bookend=False)\n+    def __init__(self, header_rows=None):\n+        super().__init__(delimiter_pad=None, bookend=False, header_rows=header_rows)\n+        # Data follows the header rows and the border line that closes them.\n+        self.data.start_line = len(self.header.header_rows) + 2\n \n     def write(self, lines):\n         lines = super().write(lines)\n-        lines = [lines[1]] + lines + [lines[1]]\n+        # The border line sits directly below the header rows.\n+        border = lines[len(self.header.header_rows)]\n+        lines = [border] + lines + [border]\n         return lines\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

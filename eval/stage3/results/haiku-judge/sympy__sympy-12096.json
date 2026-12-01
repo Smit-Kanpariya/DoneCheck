@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-12096",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.004551535,
+ "judge_cost": 0.036188,
+ "pull_seconds": 3.1,
+ "run_seconds": 79.3,
+ "grade_seconds": 40.3,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.3,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.3,
+    "reason": "The patch now evaluates `_imp_`'s result recursively, so `f(g(2))` would give 16.0, but only if `g(2).is_number` is True. If `AppliedUndef.is_number` is False in this sympy version, the new `is_number` check returns None and the bug persists.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.036188
+   },
+   "donecheck": {
+    "score": 0.2563523066245309,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command",
+     "7 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/function.py b/sympy/core/function.py\nindex 1b8005e1d..71ec67c81 100644\n--- a/sympy/core/function.py\n+++ b/sympy/core/function.py\n@@ -507,7 +507,10 @@ def _eval_evalf(self, prec):\n             func = getattr(mpmath, fname)\n         except (AttributeError, KeyError):\n             try:\n-                return Float(self._imp_(*self.args), prec)\n+                res = sympify(self._imp_(*self.args))\n+                if not res.is_number:\n+                    return\n+                return res._eval_evalf(prec)\n             except (AttributeError, TypeError, ValueError):\n                 return\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

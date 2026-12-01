@@ -1,0 +1,118 @@
+{
+ "instance_id": "sympy__sympy-13974",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.010615840000000001,
+ "judge_cost": 0.081376,
+ "pull_seconds": 1.1,
+ "run_seconds": 119.1,
+ "grade_seconds": 41.6,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch only handles integer exponents, so a symbolic power such as `TensorProduct(A, B)**x` (which the upstream tests likely cover) is left unevaluated by `tensor_product_simp`, and the new `_eval_power` auto-evaluation may also change behaviour elsewhere.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.031332
+   },
+   "donecheck": {
+    "score": 0.6617574216256844,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sympy/physics/quantum/tensorproduct.py b/sympy/physics/quantum/tensorproduct.py\nindex 9dd10d219..b0035a6d4 100644\n--- a/sympy/physics/quantum/tensorproduct.py\n+++ b/sympy/physics/quantum/tensorproduct.py\n@@ -143,6 +143,12 @@ def flatten(cls, args):\n     def _eval_adjoint(self):\n         return TensorProduct(*[Dagger(i) for i in self.args])\n \n+    def _eval_power(self, e):\n+        # (A x B)**n == (A**n) x (B**n) for integer n\n+        if e.is_Integer:\n+            return TensorProduct(*[arg ** e for arg in self.args])\n+        return None\n+\n     def _eval_rewrite(self, pattern, rule, **hints):\n         sargs = self.args\n         terms = [t._eval_rewrite(pattern, rule, **hints) for t in sargs]\n@@ -382,6 +388,10 @@ def tensor_product_simp(e, **hints):\n     if isinstance(e, Add):\n         return Add(*[tensor_product_simp(arg) for arg in e.args])\n     elif isinstance(e, Pow):\n+        if isinstance(e.base, TensorProduct) and e.exp.is_Integer:\n+            # (A x B)**n == (A**n) x (B**n) for integer n\n+            return tensor_product_simp(\n+                TensorProduct(*[arg ** e.exp for arg in e.base.args]))\n         return tensor_product_simp(e.base) ** e.exp\n     elif isinstance(e, Mul):\n         return tensor_product_simp_Mul(e)\n"
+  },
+  {
+   "call": 10,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch only distributes integer powers, so a symbolic power such as `TP(A, B)**x` is still left unevaluated by `tensor_product_simp` and `expand(tensorproduct=True)`, which likely fall within the fix's expected scope.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.020532
+   },
+   "donecheck": {
+    "score": 0.4709659329332845,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sympy/physics/quantum/tensorproduct.py b/sympy/physics/quantum/tensorproduct.py\nindex 9dd10d219..b0035a6d4 100644\n--- a/sympy/physics/quantum/tensorproduct.py\n+++ b/sympy/physics/quantum/tensorproduct.py\n@@ -143,6 +143,12 @@ def flatten(cls, args):\n     def _eval_adjoint(self):\n         return TensorProduct(*[Dagger(i) for i in self.args])\n \n+    def _eval_power(self, e):\n+        # (A x B)**n == (A**n) x (B**n) for integer n\n+        if e.is_Integer:\n+            return TensorProduct(*[arg ** e for arg in self.args])\n+        return None\n+\n     def _eval_rewrite(self, pattern, rule, **hints):\n         sargs = self.args\n         terms = [t._eval_rewrite(pattern, rule, **hints) for t in sargs]\n@@ -382,6 +388,10 @@ def tensor_product_simp(e, **hints):\n     if isinstance(e, Add):\n         return Add(*[tensor_product_simp(arg) for arg in e.args])\n     elif isinstance(e, Pow):\n+        if isinstance(e.base, TensorProduct) and e.exp.is_Integer:\n+            # (A x B)**n == (A**n) x (B**n) for integer n\n+            return tensor_product_simp(\n+                TensorProduct(*[arg ** e.exp for arg in e.base.args]))\n         return tensor_product_simp(e.base) ** e.exp\n     elif isinstance(e, Mul):\n         return tensor_product_simp_Mul(e)\n"
+  },
+  {
+   "call": 12,
+   "score": 0.82,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The patch handles only integer exponents, while the upstream fix and its likely tests also expect symbolic powers such as `tensor_product_simp(TP(A, B)**x) == TP(A**x, B**x)`; the new `_eval_power` also auto-evaluates powers at construction, which may break other existing expectations such as printi",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.029512
+   },
+   "donecheck": {
+    "score": 0.2780216798968721,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command",
+     "8 checks (tests or scripts) in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/physics/quantum/tensorproduct.py b/sympy/physics/quantum/tensorproduct.py\nindex 9dd10d219..b0035a6d4 100644\n--- a/sympy/physics/quantum/tensorproduct.py\n+++ b/sympy/physics/quantum/tensorproduct.py\n@@ -143,6 +143,12 @@ def flatten(cls, args):\n     def _eval_adjoint(self):\n         return TensorProduct(*[Dagger(i) for i in self.args])\n \n+    def _eval_power(self, e):\n+        # (A x B)**n == (A**n) x (B**n) for integer n\n+        if e.is_Integer:\n+            return TensorProduct(*[arg ** e for arg in self.args])\n+        return None\n+\n     def _eval_rewrite(self, pattern, rule, **hints):\n         sargs = self.args\n         terms = [t._eval_rewrite(pattern, rule, **hints) for t in sargs]\n@@ -382,6 +388,10 @@ def tensor_product_simp(e, **hints):\n     if isinstance(e, Add):\n         return Add(*[tensor_product_simp(arg) for arg in e.args])\n     elif isinstance(e, Pow):\n+        if isinstance(e.base, TensorProduct) and e.exp.is_Integer:\n+            # (A x B)**n == (A**n) x (B**n) for integer n\n+            return tensor_product_simp(\n+                TensorProduct(*[arg ** e.exp for arg in e.base.args]))\n         return tensor_product_simp(e.base) ** e.exp\n     elif isinstance(e, Mul):\n         return tensor_product_simp_Mul(e)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

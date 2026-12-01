@@ -1,0 +1,66 @@
+{
+ "instance_id": "pylint-dev__pylint-7080",
+ "repo": "pylint-dev",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.008120410000000002,
+ "judge_cost": 0.074388,
+ "pull_seconds": 11.5,
+ "run_seconds": 67.5,
+ "grade_seconds": 78.0,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch only adds POSIX-normalized path matching, which does nothing on Linux. The actual bug is most likely that `_discover_files` in recursive mode does not use the compiled ignore-paths configuration, and this patch leaves that untouched.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.074388
+   },
+   "donecheck": {
+    "score": 0.12858008539781182,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/pylint/lint/expand_modules.py b/pylint/lint/expand_modules.py\nindex 5cacc037..e4cbfc64 100755\n--- a/pylint/lint/expand_modules.py\n+++ b/pylint/lint/expand_modules.py\n@@ -5,6 +5,7 @@\n from __future__ import annotations\n \n import os\n+from pathlib import PurePath\n import sys\n from collections.abc import Sequence\n from re import Pattern\n@@ -57,6 +58,7 @@ def _is_ignored_file(\n         basename in ignore_list\n         or _is_in_ignore_list_re(basename, ignore_list_re)\n         or _is_in_ignore_list_re(element, ignore_list_paths_re)\n+        or _is_in_ignore_list_re(PurePath(element).as_posix(), ignore_list_paths_re)\n     )\n \n \n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

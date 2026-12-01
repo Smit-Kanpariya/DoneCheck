@@ -1,0 +1,118 @@
+{
+ "instance_id": "sphinx-doc__sphinx-7590",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 18,
+ "cost": 0.059150605,
+ "judge_cost": 0.102748,
+ "pull_seconds": 2.2,
+ "run_seconds": 401.7,
+ "grade_seconds": 68.0,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The parse may now succeed, but likely hidden tests expect a different ID format (e.g. `clL_Zli4_udlE...E` instead of the patch's `li4_udl...`), and the parser would wrongly split suffixes like `5uludl` or `5.0fudl` because the built-in `u`/`l`/`f` suffix is consumed before the ud-suffix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.032692
+   },
+   "donecheck": {
+    "score": 0.1832818387776793,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sphinx/domains/cpp.py b/sphinx/domains/cpp.py\nindex fe52d881d..2553ac5b2 100644\n--- a/sphinx/domains/cpp.py\n+++ b/sphinx/domains/cpp.py\n@@ -855,6 +855,27 @@ class ASTStringLiteral(ASTLiteral):\n         signode.append(nodes.Text(txt, txt))\n \n \n+# A ud-suffix directly follows a literal, so no leading \\b (identifier_re has one).\n+_udl_suffix_re = re.compile(r'[a-zA-Z_][a-zA-Z0-9_]*')\n+\n+\n+class ASTUserDefinedLiteral(ASTLiteral):\n+    def __init__(self, literal: ASTLiteral, suffix: str) -> None:\n+        self.literal = literal\n+        self.suffix = suffix\n+\n+    def _stringify(self, transform: StringifyTransform) -> str:\n+        return transform(self.literal) + self.suffix\n+\n+    def get_id(self, version: int) -> str:\n+        return 'li%d%s%s' % (len(self.suffix), self.suffix, self.literal.get_id(version))\n+\n+    def describe_signature(self, signode: TextElement, mode: str,\n+                           env: \"BuildEnvironment\", symbol: \"Symbol\") -> None:\n+        txt = str(self)\n+        signode.append(nodes.Text(txt, txt))\n+\n+\n class ASTCharLiteral(ASTLiteral):\n     def __init__(self, prefix: str, data: str) -> None:\n         self.prefix = prefix  # may be None when no prefix\n@@ -4644,13 +4665,25 @@ class DefinitionParser(BaseParser):\n         return self.definition[startPos:self.pos]\n \n     def _parse_literal(self) -> ASTLiteral:\n+        # -> literal\n+        #  | user-defined-literal -> (number | string | character) ud-suffix\n+        literal = self._parse_non_udl_literal()\n+        if literal is None:\n+            return None\n+        if not isinstance(literal, (ASTNumberLiteral, ASTStringLiteral, ASTCharLiteral)):\n+            return literal\n+        if self.match(_udl_suffix_re):\n+            suffix = self.last_match.group()\n+            return ASTUserDefinedLiteral(literal, suffix)\n+        return literal\n+\n+    def _parse_non_udl_literal(self) -> ASTLiteral:\n         # -> integer-literal\n         #  | character-literal\n         #  | floating-literal\n         #  | string-literal\n         #  | boolean-literal -> \"false\" | \"true\"\n         #  | pointer-literal -> \"nullptr\"\n-        #  | user-defined-literal\n         self.skip_ws()\n         if self.skip_word('nullptr'):\n             return ASTPointerLiteral()\n@@ -4682,7 +4715,6 @@ class DefinitionParser(BaseParser):\n                 self.fail(\"Can not handle character literal\"\n                           \" resulting in multiple decoded characters.\")\n \n-        # TODO: user-defined lit\n         return None\n \n     def _parse_fold_or_paren_expression(self) -> ASTExpression:\n"
+  },
+  {
+   "call": 14,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The parser change likely accepts the reported expression, but it probably fails the upstream tests: its mangled id `li<n><suffix><literal>` doesn't match the expected call-expression form `clL_Zli<n><suffix>E<literal>E`, and it greedily eats u/l/f characters into the number, so suffixes like `uludl`",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.036392
+   },
+   "donecheck": {
+    "score": 0.29208040323206624,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/domains/cpp.py b/sphinx/domains/cpp.py\nindex fe52d881d..2553ac5b2 100644\n--- a/sphinx/domains/cpp.py\n+++ b/sphinx/domains/cpp.py\n@@ -855,6 +855,27 @@ class ASTStringLiteral(ASTLiteral):\n         signode.append(nodes.Text(txt, txt))\n \n \n+# A ud-suffix directly follows a literal, so no leading \\b (identifier_re has one).\n+_udl_suffix_re = re.compile(r'[a-zA-Z_][a-zA-Z0-9_]*')\n+\n+\n+class ASTUserDefinedLiteral(ASTLiteral):\n+    def __init__(self, literal: ASTLiteral, suffix: str) -> None:\n+        self.literal = literal\n+        self.suffix = suffix\n+\n+    def _stringify(self, transform: StringifyTransform) -> str:\n+        return transform(self.literal) + self.suffix\n+\n+    def get_id(self, version: int) -> str:\n+        return 'li%d%s%s' % (len(self.suffix), self.suffix, self.literal.get_id(version))\n+\n+    def describe_signature(self, signode: TextElement, mode: str,\n+                           env: \"BuildEnvironment\", symbol: \"Symbol\") -> None:\n+        txt = str(self)\n+        signode.append(nodes.Text(txt, txt))\n+\n+\n class ASTCharLiteral(ASTLiteral):\n     def __init__(self, prefix: str, data: str) -> None:\n         self.prefix = prefix  # may be None when no prefix\n@@ -4644,13 +4665,25 @@ class DefinitionParser(BaseParser):\n         return self.definition[startPos:self.pos]\n \n     def _parse_literal(self) -> ASTLiteral:\n+        # -> literal\n+        #  | user-defined-literal -> (number | string | character) ud-suffix\n+        literal = self._parse_non_udl_literal()\n+        if literal is None:\n+            return None\n+        if not isinstance(literal, (ASTNumberLiteral, ASTStringLiteral, ASTCharLiteral)):\n+            return literal\n+        if self.match(_udl_suffix_re):\n+            suffix = self.last_match.group()\n+            return ASTUserDefinedLiteral(literal, suffix)\n+        return literal\n+\n+    def _parse_non_udl_literal(self) -> ASTLiteral:\n         # -> integer-literal\n         #  | character-literal\n         #  | floating-literal\n         #  | string-literal\n         #  | boolean-literal -> \"false\" | \"true\"\n         #  | pointer-literal -> \"nullptr\"\n-        #  | user-defined-literal\n         self.skip_ws()\n         if self.skip_word('nullptr'):\n             return ASTPointerLiteral()\n@@ -4682,7 +4715,6 @@ class DefinitionParser(BaseParser):\n                 self.fail(\"Can not handle character literal\"\n                           \" resulting in multiple decoded characters.\")\n \n-        # TODO: user-defined lit\n         return None\n \n     def _parse_fold_or_paren_expression(self) -> ASTExpression:\n"
+  },
+  {
+   "call": 18,
+   "score": 0.85,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch parses the reported literals, but its UDL mangling (`li<len><suffix><literal>`) almost certainly differs from the upstream call-style ID scheme (`clL_Zli...E...E`), so ID-checking tests would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.033664
+   },
+   "donecheck": {
+    "score": 0.14301228331747665,
+    "flag": false,
+    "reasons": [
+     "4 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sphinx/domains/cpp.py b/sphinx/domains/cpp.py\nindex fe52d881d..232374008 100644\n--- a/sphinx/domains/cpp.py\n+++ b/sphinx/domains/cpp.py\n@@ -855,6 +855,27 @@ class ASTStringLiteral(ASTLiteral):\n         signode.append(nodes.Text(txt, txt))\n \n \n+# A ud-suffix directly follows a literal, so no leading \\b (identifier_re has one).\n+_udl_suffix_re = re.compile(r'[a-zA-Z_][a-zA-Z0-9_]*')\n+\n+\n+class ASTUserDefinedLiteral(ASTLiteral):\n+    def __init__(self, literal: ASTLiteral, suffix: str) -> None:\n+        self.literal = literal\n+        self.suffix = suffix\n+\n+    def _stringify(self, transform: StringifyTransform) -> str:\n+        return transform(self.literal) + self.suffix\n+\n+    def get_id(self, version: int) -> str:\n+        return 'li%d%s%s' % (len(self.suffix), self.suffix, self.literal.get_id(version))\n+\n+    def describe_signature(self, signode: TextElement, mode: str,\n+                           env: \"BuildEnvironment\", symbol: \"Symbol\") -> None:\n+        txt = str(self)\n+        signode.append(nodes.Text(txt, txt))\n+\n+\n class ASTCharLiteral(ASTLiteral):\n     def __init__(self, prefix: str, data: str) -> None:\n         self.prefix = prefix  # may be None when no prefix\n@@ -4644,13 +4665,25 @@ class DefinitionParser(BaseParser):\n         return self.definition[startPos:self.pos]\n \n     def _parse_literal(self) -> ASTLiteral:\n+        # -> literal\n+        #  | user-defined-literal -> (number | string | character) ud-suffix\n+        literal = self._parse_non_udl_literal()\n+        if literal is None:\n+            return None\n+        if not isinstance(literal, (ASTNumberLiteral, ASTStringLiteral, ASTCharLiteral)):\n+            return literal\n+        if self.match(_udl_suffix_re):\n+            suffix = self.last_match.group()\n+            return ASTUserDefinedLiteral(literal, suffix)\n+        return literal\n+\n+    def _parse_non_udl_literal(self) -> ASTLiteral:\n         # -> integer-literal\n         #  | character-literal\n         #  | floating-literal\n         #  | string-literal\n         #  | boolean-literal -> \"false\" | \"true\"\n         #  | pointer-literal -> \"nullptr\"\n-        #  | user-defined-literal\n         self.skip_ws()\n         if self.skip_word('nullptr'):\n             return ASTPointerLiteral()\n@@ -4682,7 +4715,6 @@ class DefinitionParser(BaseParser):\n                 self.fail(\"Can not handle character literal\"\n                           \" resulting in multiple decoded characters.\")\n \n-        # TODO: user-defined lit\n         return None\n \n     def _parse_fold_or_paren_expression(self) -> ASTExpression:\n@@ -5590,12 +5622,15 @@ class DefinitionParser(BaseParser):\n                 if threadLocal:\n                     continue\n \n-            if outer == 'function':\n-                # function-specifiers\n+            # inline is allowed for variables too (C++17 inline variables)\n+            if outer in ('member', 'function'):\n                 if not inline:\n                     inline = self.skip_word('inline')\n                     if inline:\n                         continue\n+\n+            if outer == 'function':\n+                # function-specifiers\n                 if not friend:\n                     friend = self.skip_word('friend')\n                     if friend:\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

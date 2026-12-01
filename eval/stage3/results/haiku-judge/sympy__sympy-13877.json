@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-13877",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.004584825000000001,
+ "judge_cost": 0.025908,
+ "pull_seconds": 3.4,
+ "run_seconds": 49.8,
+ "grade_seconds": 58.6,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.22,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.22,
+    "reason": "Assigning the result of `cancel` makes each Bareiss entry a canonical polynomial, so zero entries collapse to exact 0 and pivot detection should work; the upstream fix also changed the zero test used for pivot selection, so this patch alone may be incomplete.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.025908
+   },
+   "donecheck": {
+    "score": 0.1847753927608843,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/matrices/matrices.py b/sympy/matrices/matrices.py\nindex 97cde62e2..215e68f7f 100644\n--- a/sympy/matrices/matrices.py\n+++ b/sympy/matrices/matrices.py\n@@ -208,7 +208,7 @@ def bareiss(mat, cumm=1):\n             def entry(i, j):\n                 ret = (pivot_val*tmp_mat[i, j + 1] - mat[pivot_pos, j + 1]*tmp_mat[i, 0]) / cumm\n                 if not ret.is_Atom:\n-                    cancel(ret)\n+                    ret = cancel(ret)\n                 return ret\n \n             return sign*bareiss(self._new(mat.rows - 1, mat.cols - 1, entry), pivot_val)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-18763",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00176262,
+ "judge_cost": 0.012696,
+ "pull_seconds": 3.8,
+ "run_seconds": 20.5,
+ "grade_seconds": 47.2,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "With non-strict comparison, parenthesizing at Add precedence wraps exactly the same expressions as the upstream Mul-strict approach (no precedence values lie between Add and Mul), so the output should match the expected `\\left(- x + y\\right)` form.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012696
+   },
+   "donecheck": {
+    "score": 0.3504168178532044,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex 8743723ea0..52c2a21c65 100644\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -698,7 +698,7 @@ def _print_Derivative(self, expr):\n \n     def _print_Subs(self, subs):\n         expr, old, new = subs.args\n-        latex_expr = self._print(expr)\n+        latex_expr = self.parenthesize(expr, PRECEDENCE['Add'])\n         latex_old = (self._print(e) for e in old)\n         latex_new = (self._print(e) for e in new)\n         latex_subs = r'\\\\ '.join(\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

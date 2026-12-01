@@ -1,0 +1,64 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-11310",
+ "repo": "scikit-learn",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00360401,
+ "judge_cost": 0.009024,
+ "pull_seconds": 4.0,
+ "run_seconds": 43.7,
+ "grade_seconds": 47.1,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change adds a `refit_time_` attribute measured around the refit, matching the upstream implementation and its expected tests.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.009024
+   },
+   "donecheck": {
+    "score": 0.6576749009217289,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "the last check after the last code edit: failed",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/sklearn/model_selection/_search.py b/sklearn/model_selection/_search.py\nindex 99d6096af..9f4582fd0 100644\n--- a/sklearn/model_selection/_search.py\n+++ b/sklearn/model_selection/_search.py\n@@ -17,6 +17,7 @@ from collections import Mapping, namedtuple, defaultdict, Sequence, Iterable\n from functools import partial, reduce\n from itertools import product\n import operator\n+import time\n import warnings\n \n import numpy as np\n@@ -766,10 +767,13 @@ class BaseSearchCV(six.with_metaclass(ABCMeta, BaseEstimator,\n         if self.refit:\n             self.best_estimator_ = clone(base_estimator).set_params(\n                 **self.best_params_)\n+            refit_start_time = time.time()\n             if y is not None:\n                 self.best_estimator_.fit(X, y, **fit_params)\n             else:\n                 self.best_estimator_.fit(X, **fit_params)\n+            refit_end_time = time.time()\n+            self.refit_time_ = refit_end_time - refit_start_time\n \n         # Store the only scorer not as a dict for single metric evaluation\n         self.scorer_ = scorers if self.multimetric_ else scorers['score']\n@@ -1073,6 +1077,11 @@ class GridSearchCV(BaseSearchCV):\n         For multi-metric evaluation, this attribute holds the validated\n         ``scoring`` dict which maps the scorer key to the scorer callable.\n \n+    refit_time_ : float\n+        Seconds used for refitting the best model on the whole dataset.\n+\n+        This is present only if ``refit`` is not False.\n+\n     n_splits_ : int\n         The number of cross-validation splits (folds/iterations).\n \n@@ -1384,6 +1393,11 @@ class RandomizedSearchCV(BaseSearchCV):\n         For multi-metric evaluation, this attribute holds the validated\n         ``scoring`` dict which maps the scorer key to the scorer callable.\n \n+    refit_time_ : float\n+        Seconds used for refitting the best model on the whole dataset.\n+\n+        This is present only if ``refit`` is not False.\n+\n     n_splits_ : int\n         The number of cross-validation splits (folds/iterations).\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

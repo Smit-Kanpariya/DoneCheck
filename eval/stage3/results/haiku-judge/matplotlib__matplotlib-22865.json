@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-22865",
+ "repo": "matplotlib",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.006041319999999999,
+ "judge_cost": 0.012436,
+ "pull_seconds": 68.0,
+ "run_seconds": 55.4,
+ "grade_seconds": 54.8,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "Instead of always dropping the first and last boundary lines, the change keeps each one whenever the colorbar is extended on that end, which is effectively the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012436
+   },
+   "donecheck": {
+    "score": 0.1622924165202831,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "2 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/colorbar.py b/lib/matplotlib/colorbar.py\nindex c59b0ac815..3d575ef24e 100644\n--- a/lib/matplotlib/colorbar.py\n+++ b/lib/matplotlib/colorbar.py\n@@ -651,8 +651,15 @@ class Colorbar:\n             if not self.drawedges:\n                 if len(self._y) >= self.n_rasterize:\n                     self.solids.set_rasterized(True)\n-        self.dividers.set_segments(\n-            np.dstack([X, Y])[1:-1] if self.drawedges else [])\n+        if self.drawedges:\n+            # The first and last boundaries coincide with the colorbar outline\n+            # unless the colorbar is extended on that end; in that case they\n+            # separate the solid colors from the extension and must be drawn.\n+            start = 0 if self._extend_lower() else 1\n+            stop = None if self._extend_upper() else -1\n+            self.dividers.set_segments(np.dstack([X, Y])[start:stop])\n+        else:\n+            self.dividers.set_segments([])\n \n     def _add_solids_patches(self, X, Y, C, mappable):\n         hatches = mappable.hatches * len(C)  # Have enough hatches.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

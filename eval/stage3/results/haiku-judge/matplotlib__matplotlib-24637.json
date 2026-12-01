@@ -1,0 +1,64 @@
+{
+ "instance_id": "matplotlib__matplotlib-24637",
+ "repo": "matplotlib",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002236575,
+ "judge_cost": 0.009436,
+ "pull_seconds": 1990.4,
+ "run_seconds": 31.2,
+ "grade_seconds": 217.4,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change is essentially identical to the upstream fix, wrapping AnnotationBbox drawing in a renderer group that carries the gid.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.009436
+   },
+   "donecheck": {
+    "score": 0.1346260318222407,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/offsetbox.py b/lib/matplotlib/offsetbox.py\nindex efa34dd078..c295c42634 100644\n--- a/lib/matplotlib/offsetbox.py\n+++ b/lib/matplotlib/offsetbox.py\n@@ -1452,6 +1452,7 @@ or callable, default: value of *xycoords*\n             self._renderer = renderer\n         if not self.get_visible() or not self._check_xy(renderer):\n             return\n+        renderer.open_group(self.__class__.__name__, gid=self.get_gid())\n         self.update_positions(renderer)\n         if self.arrow_patch is not None:\n             if self.arrow_patch.figure is None and self.figure is not None:\n@@ -1459,6 +1460,7 @@ or callable, default: value of *xycoords*\n             self.arrow_patch.draw(renderer)\n         self.patch.draw(renderer)\n         self.offsetbox.draw(renderer)\n+        renderer.close_group(self.__class__.__name__)\n         self.stale = False\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

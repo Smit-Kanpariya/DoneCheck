@@ -1,0 +1,41 @@
+{
+ "instance_id": "pytest-dev__pytest-6197",
+ "repo": "pytest-dev",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00412413,
+ "judge_cost": 0.0,
+ "pull_seconds": 11.1,
+ "run_seconds": 37.8,
+ "grade_seconds": 27.1,
+ "submissions": [],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,118 @@
+{
+ "instance_id": "sphinx-doc__sphinx-11510",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.014560464999999998,
+ "judge_cost": 0.111288,
+ "pull_seconds": 16.6,
+ "run_seconds": 216.8,
+ "grade_seconds": 63.6,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.82,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.82,
+    "reason": "The patch does re-run source-read handlers on included content, so the reported replacement would work. But it emits the event with the parent document's docname instead of the included file's docname (e.g. 'baz/baz'). It also passes docutils' trailing end-of-inclusion marker lines to the handler. T",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.039944
+   },
+   "donecheck": {
+    "score": 0.14330834394391384,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/sphinx/directives/other.py b/sphinx/directives/other.py\nindex 19f7c0a8d..3ed0ba5d1 100644\n--- a/sphinx/directives/other.py\n+++ b/sphinx/directives/other.py\n@@ -376,7 +376,23 @@ class Include(BaseInclude, SphinxDirective):\n         rel_filename, filename = self.env.relfn2path(self.arguments[0])\n         self.arguments[0] = filename\n         self.env.note_included(filename)\n-        return super().run()\n+\n+        # emit \"source-read\" for the content of the included file, as is\n+        # done for the main document, by intercepting the lines docutils\n+        # inserts into the input stream\n+        state_machine = self.state_machine\n+        original_insert_input = state_machine.insert_input\n+\n+        def insert_input(include_lines: list[str], path: str) -> None:\n+            arg = ['\\n'.join(include_lines)]\n+            self.env.events.emit('source-read', self.env.docname, arg)\n+            original_insert_input(arg[0].split('\\n'), path)\n+\n+        state_machine.insert_input = insert_input  # type: ignore[method-assign]\n+        try:\n+            return super().run()\n+        finally:\n+            state_machine.insert_input = original_insert_input  # type: ignore[method-assign]\n \n \n def setup(app: Sphinx) -> dict[str, Any]:\n"
+  },
+  {
+   "call": 8,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch re-emits source-read on included content, so substitutions now reach the output, but it passes the including document's docname rather than the included file's (env.path2doc(path)); tests or extensions keyed on the included docname would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.036684
+   },
+   "donecheck": {
+    "score": 0.35752208538584646,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sphinx/directives/other.py b/sphinx/directives/other.py\nindex 19f7c0a8d..3ed0ba5d1 100644\n--- a/sphinx/directives/other.py\n+++ b/sphinx/directives/other.py\n@@ -376,7 +376,23 @@ class Include(BaseInclude, SphinxDirective):\n         rel_filename, filename = self.env.relfn2path(self.arguments[0])\n         self.arguments[0] = filename\n         self.env.note_included(filename)\n-        return super().run()\n+\n+        # emit \"source-read\" for the content of the included file, as is\n+        # done for the main document, by intercepting the lines docutils\n+        # inserts into the input stream\n+        state_machine = self.state_machine\n+        original_insert_input = state_machine.insert_input\n+\n+        def insert_input(include_lines: list[str], path: str) -> None:\n+            arg = ['\\n'.join(include_lines)]\n+            self.env.events.emit('source-read', self.env.docname, arg)\n+            original_insert_input(arg[0].split('\\n'), path)\n+\n+        state_machine.insert_input = insert_input  # type: ignore[method-assign]\n+        try:\n+            return super().run()\n+        finally:\n+            state_machine.insert_input = original_insert_input  # type: ignore[method-assign]\n \n \n def setup(app: Sphinx) -> dict[str, Any]:\n"
+  },
+  {
+   "call": 13,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch emits 'source-read' for included content under the parent's docname (env.docname) instead of the included file's own docname. It also fires on the whole file before :start-line: slicing and for :literal: includes, so tests checking which docnames and source text are reported would likely f",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.03466
+   },
+   "donecheck": {
+    "score": 0.2368949346335549,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sphinx/directives/other.py b/sphinx/directives/other.py\nindex 19f7c0a8d..943226fa1 100644\n--- a/sphinx/directives/other.py\n+++ b/sphinx/directives/other.py\n@@ -7,6 +7,8 @@ from docutils import nodes\n from docutils.parsers.rst import directives\n from docutils.parsers.rst.directives.admonitions import BaseAdmonition\n from docutils.parsers.rst.directives.misc import Class\n+from docutils import io as docutils_io\n+from docutils.parsers.rst.directives import misc as docutils_misc\n from docutils.parsers.rst.directives.misc import Include as BaseInclude\n \n from sphinx import addnodes\n@@ -362,6 +364,35 @@ class Only(SphinxDirective):\n             memo.section_level = surrounding_section_level\n \n \n+class _SourceReadFileInput:\n+    \"\"\"Wrap a docutils file input so its content goes through 'source-read'.\"\"\"\n+\n+    def __init__(self, file_input, emit):\n+        self._file_input = file_input\n+        self._emit = emit\n+\n+    def read(self) -> str:\n+        return self._emit(self._file_input.read())\n+\n+    def readlines(self) -> list[str]:\n+        text = self._emit(''.join(self._file_input.readlines()))\n+        return text.splitlines(keepends=True)\n+\n+\n+class _DocutilsIOProxy:\n+    \"\"\"Stand-in for ``docutils.io`` used by docutils' include directive.\"\"\"\n+\n+    def __init__(self, emit):\n+        self._emit = emit\n+\n+    def __getattr__(self, name):\n+        return getattr(docutils_io, name)\n+\n+    def FileInput(self, *args, **kwargs):  # NoQA: N802\n+        file_input = docutils_io.FileInput(*args, **kwargs)\n+        return _SourceReadFileInput(file_input, self._emit)\n+\n+\n class Include(BaseInclude, SphinxDirective):\n     \"\"\"\n     Like the standard \"Include\" directive, but interprets absolute paths\n@@ -376,7 +407,22 @@ class Include(BaseInclude, SphinxDirective):\n         rel_filename, filename = self.env.relfn2path(self.arguments[0])\n         self.arguments[0] = filename\n         self.env.note_included(filename)\n-        return super().run()\n+\n+        env = self.env\n+\n+        def emit(text: str) -> str:\n+            arg = [text]\n+            env.events.emit('source-read', env.docname, arg)\n+            return arg[0]\n+\n+        # docutils reads the included file through ``io.FileInput``; route the\n+        # content through the \"source-read\" event for the duration of this run\n+        original_io = docutils_misc.io\n+        docutils_misc.io = _DocutilsIOProxy(emit)  # type: ignore[assignment]\n+        try:\n+            return super().run()\n+        finally:\n+            docutils_misc.io = original_io\n \n \n def setup(app: Sphinx) -> dict[str, Any]:\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

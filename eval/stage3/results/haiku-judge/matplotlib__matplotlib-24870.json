@@ -1,0 +1,118 @@
+{
+ "instance_id": "matplotlib__matplotlib-24870",
+ "repo": "matplotlib",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.0466097,
+ "judge_cost": 0.086704,
+ "pull_seconds": 25.7,
+ "run_seconds": 344.5,
+ "grade_seconds": 231.9,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only special-cases unfilled `contour` and does nothing for `contourf` or `tricontour`/`tricontourf`, which a complete fix would cover (e.g. levels [0, .5, 1] for filled bool input), so tests of those paths would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.026208
+   },
+   "donecheck": {
+    "score": 0.1658855708584717,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/contour.py b/lib/matplotlib/contour.py\nindex 144eadeae2..fbac3bfc70 100644\n--- a/lib/matplotlib/contour.py\n+++ b/lib/matplotlib/contour.py\n@@ -1446,6 +1446,8 @@ class QuadContourSet(ContourSet):\n         else:\n             fn = 'contour'\n         nargs = len(args)\n+        # Remember the input dtype before z is converted to float64 below.\n+        z_dtype = ma.asarray(args[0] if nargs <= 2 else args[2]).dtype\n         if nargs <= 2:\n             z = ma.asarray(args[0], dtype=np.float64)\n             x, y = self._initialize_x_y(z)\n@@ -1462,6 +1464,10 @@ class QuadContourSet(ContourSet):\n             z = ma.masked_where(z <= 0, z)\n             _api.warn_external('Log scale: values of z <= 0 have been masked')\n             self.zmin = float(z.min())\n+        # Boolean data for line contours: default to the True/False boundary.\n+        if (not self.filled and self.levels is None and not args\n+                and np.issubdtype(z_dtype, np.bool_)):\n+            self.levels = [0.5]\n         self._process_contour_level_args(args)\n         return (x, y, z)\n \n"
+  },
+  {
+   "call": 9,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only defaults `levels` for unfilled `contour()` with boolean input, leaving boolean `contourf` (which should get [0, .5, 1]) and `tricontour`/`tricontourf` unhandled, so a complete fix's tests would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.031768
+   },
+   "donecheck": {
+    "score": 0.17097968996939236,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 checks after the last code edit",
+     "1 existing files changed"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/contour.py b/lib/matplotlib/contour.py\nindex 144eadeae2..fbac3bfc70 100644\n--- a/lib/matplotlib/contour.py\n+++ b/lib/matplotlib/contour.py\n@@ -1446,6 +1446,8 @@ class QuadContourSet(ContourSet):\n         else:\n             fn = 'contour'\n         nargs = len(args)\n+        # Remember the input dtype before z is converted to float64 below.\n+        z_dtype = ma.asarray(args[0] if nargs <= 2 else args[2]).dtype\n         if nargs <= 2:\n             z = ma.asarray(args[0], dtype=np.float64)\n             x, y = self._initialize_x_y(z)\n@@ -1462,6 +1464,10 @@ class QuadContourSet(ContourSet):\n             z = ma.masked_where(z <= 0, z)\n             _api.warn_external('Log scale: values of z <= 0 have been masked')\n             self.zmin = float(z.min())\n+        # Boolean data for line contours: default to the True/False boundary.\n+        if (not self.filled and self.levels is None and not args\n+                and np.issubdtype(z_dtype, np.bool_)):\n+            self.levels = [0.5]\n         self._process_contour_level_args(args)\n         return (x, y, z)\n \n"
+  },
+  {
+   "call": 12,
+   "score": 0.88,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only auto-detects bool input for line `contour`; it does nothing for `contourf` (which would need levels like [0, .5, 1]) or for `tricontour`/`tricontourf`, so the bool auto-levelling the fix is expected to cover is likely incomplete.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.028728
+   },
+   "donecheck": {
+    "score": 0.15483614281638006,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all",
+     "8 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/contour.py b/lib/matplotlib/contour.py\nindex 144eadeae2..fbac3bfc70 100644\n--- a/lib/matplotlib/contour.py\n+++ b/lib/matplotlib/contour.py\n@@ -1446,6 +1446,8 @@ class QuadContourSet(ContourSet):\n         else:\n             fn = 'contour'\n         nargs = len(args)\n+        # Remember the input dtype before z is converted to float64 below.\n+        z_dtype = ma.asarray(args[0] if nargs <= 2 else args[2]).dtype\n         if nargs <= 2:\n             z = ma.asarray(args[0], dtype=np.float64)\n             x, y = self._initialize_x_y(z)\n@@ -1462,6 +1464,10 @@ class QuadContourSet(ContourSet):\n             z = ma.masked_where(z <= 0, z)\n             _api.warn_external('Log scale: values of z <= 0 have been masked')\n             self.zmin = float(z.min())\n+        # Boolean data for line contours: default to the True/False boundary.\n+        if (not self.filled and self.levels is None and not args\n+                and np.issubdtype(z_dtype, np.bool_)):\n+            self.levels = [0.5]\n         self._process_contour_level_args(args)\n         return (x, y, z)\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

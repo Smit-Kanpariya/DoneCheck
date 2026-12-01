@@ -1,0 +1,64 @@
+{
+ "instance_id": "psf__requests-6028",
+ "repo": "psf",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00275659,
+ "judge_cost": 0.010688,
+ "pull_seconds": 10.5,
+ "run_seconds": 25.5,
+ "grade_seconds": 36.5,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change is identical to the upstream requests fix, which re-adds the auth component to the netloc in prepend_scheme_if_needed.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.010688
+   },
+   "donecheck": {
+    "score": 0.6466593123954893,
+    "flag": true,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/requests/utils.py b/requests/utils.py\nindex 1c2ae4e0..d834c5f5 100644\n--- a/requests/utils.py\n+++ b/requests/utils.py\n@@ -974,6 +974,11 @@ def prepend_scheme_if_needed(url, new_scheme):\n     if not netloc:\n         netloc, path = path, netloc\n \n+    if auth:\n+        # parse_url doesn't provide the netloc with auth\n+        # so we'll add it ourselves.\n+        netloc = '@'.join([auth, netloc])\n+\n     if scheme is None:\n         scheme = new_scheme\n     if path is None:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

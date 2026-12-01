@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16877",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00244807,
+ "judge_cost": 0.011556,
+ "pull_seconds": 4.0,
+ "run_seconds": 22.7,
+ "grade_seconds": 47.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The implementation matches the upstream Django escapeseq filter exactly, using conditional_escape on each element.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.011556
+   },
+   "donecheck": {
+    "score": 0.3452177133353048,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last repository test run: none",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py\nindex 5289ef34a0..d9aec2de51 100644\n--- a/django/template/defaultfilters.py\n+++ b/django/template/defaultfilters.py\n@@ -498,6 +498,16 @@ def safeseq(value):\n     return [mark_safe(obj) for obj in value]\n \n \n+@register.filter(is_safe=True)\n+def escapeseq(value):\n+    \"\"\"\n+    An \"escape\" filter for sequences. Mark each element in the sequence,\n+    individually, as a string that should be auto-escaped. Return a list with\n+    the results.\n+    \"\"\"\n+    return [conditional_escape(obj) for obj in value]\n+\n+\n @register.filter(is_safe=True)\n @stringfilter\n def striptags(value):\ndiff --git a/docs/ref/templates/builtins.txt b/docs/ref/templates/builtins.txt\nindex 3aa20dfc71..c83e7995af 100644\n--- a/docs/ref/templates/builtins.txt\n+++ b/docs/ref/templates/builtins.txt\n@@ -2375,6 +2375,23 @@ You couldn't use the :tfilter:`safe` filter directly in this case, as it would\n first convert the variable into a string, rather than working with the\n individual elements of the sequence.\n \n+.. templatefilter:: escapeseq\n+\n+``escapeseq``\n+-------------\n+\n+Applies the :tfilter:`escape` filter to each element of a sequence. Useful in\n+conjunction with other filters that operate on sequences, such as\n+:tfilter:`join`. For example:\n+\n+.. code-block:: html+django\n+\n+    {{ some_list|escapeseq|join:\", \" }}\n+\n+You couldn't use the :tfilter:`escape` filter directly in this case, as it\n+would first convert the variable into a string, rather than working with the\n+individual elements of the sequence.\n+\n .. templatefilter:: slice\n \n ``slice``\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

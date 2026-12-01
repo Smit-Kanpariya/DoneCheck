@@ -1,0 +1,64 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-14894",
+ "repo": "scikit-learn",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.002098815,
+ "judge_cost": 0.017096,
+ "pull_seconds": 22.1,
+ "run_seconds": 29.2,
+ "grade_seconds": 46.4,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The new `indptr` gives the same values as before but avoids division, so an empty support set yields a valid all-zero `indptr` and a `(n_class, 0)` CSR matrix with no ZeroDivisionError.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.017096
+   },
+   "donecheck": {
+    "score": 0.1658855708584717,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/sklearn/svm/base.py b/sklearn/svm/base.py\nindex 64cebe837..c334a8f62 100755\n--- a/sklearn/svm/base.py\n+++ b/sklearn/svm/base.py\n@@ -287,8 +287,7 @@ class BaseLibSVM(BaseEstimator, metaclass=ABCMeta):\n         n_SV = self.support_vectors_.shape[0]\n \n         dual_coef_indices = np.tile(np.arange(n_SV), n_class)\n-        dual_coef_indptr = np.arange(0, dual_coef_indices.size + 1,\n-                                     dual_coef_indices.size / n_class)\n+        dual_coef_indptr = np.arange(n_class + 1) * n_SV\n         self.dual_coef_ = sp.csr_matrix(\n             (dual_coef_data, dual_coef_indices, dual_coef_indptr),\n             (n_class, n_SV))\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-11445",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00233023,
+ "judge_cost": 0.01738,
+ "pull_seconds": 13.8,
+ "run_seconds": 27.2,
+ "grade_seconds": 41.1,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The new regex requires whitespace or end-of-line after the field marker, so a heading like ':mod:`mypackage2`' is no longer treated as docinfo, while real docinfo fields like ':orphan:' or ':author: me' still match.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01738
+   },
+   "donecheck": {
+    "score": 0.1372099963337809,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sphinx/util/rst.py b/sphinx/util/rst.py\nindex 7a1538325..349d77ff8 100755\n--- a/sphinx/util/rst.py\n+++ b/sphinx/util/rst.py\n@@ -25,7 +25,7 @@ except ImportError:\n \n logger = logging.getLogger(__name__)\n \n-docinfo_re = re.compile(':\\\\w+:.*?')\n+docinfo_re = re.compile(r':\\w+:(\\s+.*)?$')\n symbols_re = re.compile(r'([!-\\-/:-@\\[-`{-~])')  # symbols without dot(0x2e)\n SECTIONING_CHARS = ['=', '-', '~']\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

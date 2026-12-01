@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-19954",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002618035,
+ "judge_cost": 0.021164,
+ "pull_seconds": 3.4,
+ "run_seconds": 31.1,
+ "grade_seconds": 43.0,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "Collecting the indices and deleting them in reverse keeps `num_blocks`, `blocks` and `rep_blocks` aligned, which fixes the out-of-range deletion during iteration that caused the IndexError; any remaining failure would have to come from a separate issue in sylow_subgroup.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021164
+   },
+   "donecheck": {
+    "score": 0.12947037853418733,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/combinatorics/perm_groups.py b/sympy/combinatorics/perm_groups.py\nindex de94ddabb4..c58f13bd24 100644\n--- a/sympy/combinatorics/perm_groups.py\n+++ b/sympy/combinatorics/perm_groups.py\n@@ -2198,14 +2198,14 @@ def _number_blocks(blocks):\n                 for i, r in enumerate(rep_blocks):\n                     if len(r) > len(rep) and rep.issubset(r):\n                         # i-th block system is not minimal\n-                        del num_blocks[i], blocks[i]\n-                        to_remove.append(rep_blocks[i])\n+                        to_remove.append(i)\n                     elif len(r) < len(rep) and r.issubset(rep):\n                         # the system being checked is not minimal\n                         minimal = False\n                         break\n-                # remove non-minimal representative blocks\n-                rep_blocks = [r for r in rep_blocks if r not in to_remove]\n+                # remove non-minimal block systems and their representatives\n+                for i in reversed(to_remove):\n+                    del num_blocks[i], blocks[i], rep_blocks[i]\n \n                 if minimal and num_block not in num_blocks:\n                     blocks.append(block)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

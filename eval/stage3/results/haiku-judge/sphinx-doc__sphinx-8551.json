@@ -1,0 +1,90 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8551",
+ "repo": "sphinx-doc",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.00832237,
+ "judge_cost": 0.05647200000000001,
+ "pull_seconds": 2.9,
+ "run_seconds": 89.5,
+ "grade_seconds": 65.3,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.95,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.95,
+    "reason": "The `:param:` and `:rtype:` info-field xrefs are built by `PyXrefMixin.make_xref`, not by `type_to_xref`, so they still get no `py:module`/`py:class` context and keep doing the ambiguous fuzzy lookup.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018648
+   },
+   "donecheck": {
+    "score": 0.16595854007949443,
+    "flag": false,
+    "reasons": [
+     "the last note says the agent could not finish",
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed"
+    ]
+   },
+   "patch": "diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py\nindex 79d7e4f46..c3299495b 100644\n--- a/sphinx/domains/python.py\n+++ b/sphinx/domains/python.py\n@@ -92,7 +92,8 @@ def type_to_xref(text: str, env: BuildEnvironment = None) -> addnodes.pending_xr\n         kwargs = {}\n \n     return pending_xref('', nodes.Text(text),\n-                        refdomain='py', reftype=reftype, reftarget=text, **kwargs)\n+                        refdomain='py', reftype=reftype, reftarget=text,\n+                        refspecific=True, **kwargs)\n \n \n def _parse_annotation(annotation: str, env: BuildEnvironment = None) -> List[Node]:\n"
+  },
+  {
+   "call": 11,
+   "score": 0.15,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.15,
+    "reason": "Attaching py:module and py:class to info-field xrefs in PyXrefMixin.make_xref matches the upstream fix, so unqualified `:type:`/`:rtype:` names now resolve from the current module outward; the unneeded `refspecific=True` added to every annotation xref (`type_to_xref`) adds some regression risk.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.037824
+   },
+   "donecheck": {
+    "score": 0.17617471259629258,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command",
+     "5 code edits found"
+    ]
+   },
+   "patch": "diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py\nindex 79d7e4f46..1549658b6 100644\n--- a/sphinx/domains/python.py\n+++ b/sphinx/domains/python.py\n@@ -92,7 +92,8 @@ def type_to_xref(text: str, env: BuildEnvironment = None) -> addnodes.pending_xr\n         kwargs = {}\n \n     return pending_xref('', nodes.Text(text),\n-                        refdomain='py', reftype=reftype, reftarget=text, **kwargs)\n+                        refdomain='py', reftype=reftype, reftarget=text,\n+                        refspecific=True, **kwargs)\n \n \n def _parse_annotation(annotation: str, env: BuildEnvironment = None) -> List[Node]:\n@@ -272,6 +273,9 @@ class PyXrefMixin:\n         result = super().make_xref(rolename, domain, target,  # type: ignore\n                                    innernode, contnode, env)\n         result['refspecific'] = True\n+        if env:\n+            result['py:module'] = env.ref_context.get('py:module')\n+            result['py:class'] = env.ref_context.get('py:class')\n         if target.startswith(('.', '~')):\n             prefix, result['reftarget'] = target[0], target[1:]\n             if prefix == '.':\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

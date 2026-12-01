@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-14007",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002138165,
+ "judge_cost": 0.016156,
+ "pull_seconds": 15.9,
+ "run_seconds": 24.8,
+ "grade_seconds": 49.3,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The patch is essentially the same as the upstream Django fix: it runs the field converters (including `from_db_value`) on the returned insert rows for all three return paths.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016156
+   },
+   "donecheck": {
+    "score": 0.15836541681185745,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex f02199d97c..b4ac382376 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -1411,14 +1411,21 @@ class SQLInsertCompiler(SQLCompiler):\n                 cursor.execute(sql, params)\n             if not self.returning_fields:\n                 return []\n+            opts = self.query.get_meta()\n             if self.connection.features.can_return_rows_from_bulk_insert and len(self.query.objs) > 1:\n-                return self.connection.ops.fetch_returned_insert_rows(cursor)\n-            if self.connection.features.can_return_columns_from_insert:\n+                rows = self.connection.ops.fetch_returned_insert_rows(cursor)\n+            elif self.connection.features.can_return_columns_from_insert:\n                 assert len(self.query.objs) == 1\n-                return [self.connection.ops.fetch_returned_insert_columns(cursor, self.returning_params)]\n-            return [(self.connection.ops.last_insert_id(\n-                cursor, self.query.get_meta().db_table, self.query.get_meta().pk.column\n-            ),)]\n+                rows = [self.connection.ops.fetch_returned_insert_columns(cursor, self.returning_params)]\n+            else:\n+                rows = [(self.connection.ops.last_insert_id(\n+                    cursor, opts.db_table, opts.pk.column\n+                ),)]\n+            cols = [field.get_col(opts.db_table) for field in self.returning_fields]\n+            converters = self.get_converters(cols)\n+            if converters:\n+                rows = list(self.apply_converters(rows, converters))\n+            return rows\n \n \n class SQLDeleteCompiler(SQLCompiler):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

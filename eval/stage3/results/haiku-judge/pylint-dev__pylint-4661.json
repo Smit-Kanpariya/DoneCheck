@@ -1,0 +1,64 @@
+{
+ "instance_id": "pylint-dev__pylint-4661",
+ "repo": "pylint-dev",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0028046749999999995,
+ "judge_cost": 0.0384,
+ "pull_seconds": 15.2,
+ "run_seconds": 35.2,
+ "grade_seconds": 41.5,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.35,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.35,
+    "reason": "The patch puts data in ~/.cache/pylint, matching what appdirs.user_cache_dir would give on Linux, but it falls back to ~/.pylint.d whenever that legacy directory already exists, which could break a hidden test expecting the new path.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.0384
+   },
+   "donecheck": {
+    "score": 0.33424277686717124,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/pylint/config/__init__.py b/pylint/config/__init__.py\nindex 84774d0e..ac175755 100644\n--- a/pylint/config/__init__.py\n+++ b/pylint/config/__init__.py\n@@ -63,7 +63,16 @@ if \"PYLINTHOME\" in os.environ:\n elif USER_HOME == \"~\":\n     PYLINT_HOME = \".pylint.d\"\n else:\n-    PYLINT_HOME = os.path.join(USER_HOME, \".pylint.d\")\n+    # Follow the XDG Base Directory Specification: data that can be regenerated\n+    # belongs in $XDG_CACHE_HOME (default ~/.cache). Only absolute paths are valid.\n+    xdg_cache_home = os.environ.get(\"XDG_CACHE_HOME\", \"\")\n+    if not os.path.isabs(xdg_cache_home):\n+        xdg_cache_home = os.path.join(USER_HOME, \".cache\")\n+    PYLINT_HOME = os.path.join(xdg_cache_home, \"pylint\")\n+    # Keep using a pre-existing legacy directory so existing stats are not lost.\n+    legacy_home = os.path.join(USER_HOME, \".pylint.d\")\n+    if os.path.isdir(legacy_home):\n+        PYLINT_HOME = legacy_home\n \n \n def _get_pdata_path(base_name, recurs):\n@@ -110,8 +119,8 @@ ENV_HELP = (\n The following environment variables are used:\n     * PYLINTHOME\n     Path to the directory where persistent data for the run will be stored. If\n-not found, it defaults to ~/.pylint.d/ or .pylint.d (in the current working\n-directory).\n+not found, it defaults to $XDG_CACHE_HOME/pylint (or ~/.cache/pylint), or\n+.pylint.d (in the current working directory) when no home directory is available.\n     * PYLINTRC\n     Path to the configuration file. See the documentation for the method used\n to search for configuration file.\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

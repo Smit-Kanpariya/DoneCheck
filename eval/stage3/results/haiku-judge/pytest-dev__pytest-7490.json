@@ -1,0 +1,64 @@
+{
+ "instance_id": "pytest-dev__pytest-7490",
+ "repo": "pytest-dev",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0048962300000000005,
+ "judge_cost": 0.04022,
+ "pull_seconds": 9.8,
+ "run_seconds": 34.1,
+ "grade_seconds": 48.5,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "During the call phase the patch re-evaluates xfail marks in makereport when none were found earlier, so markers added dynamically during the test body are honored, including strict mode.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.04022
+   },
+   "donecheck": {
+    "score": 0.13122972296261678,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/skipping.py b/src/_pytest/skipping.py\nindex 335e10996..a6df936e0 100755\n--- a/src/_pytest/skipping.py\n+++ b/src/_pytest/skipping.py\n@@ -262,6 +262,10 @@ def pytest_runtest_makereport(item: Item, call: CallInfo[None]):\n     outcome = yield\n     rep = outcome.get_result()\n     xfailed = item._store.get(xfailed_key, None)\n+    if xfailed is None and call.when == \"call\" and not item.config.option.runxfail:\n+        # xfail marks may have been added dynamically during the test body\n+        # (e.g. via request.node.add_marker), after the pre-call evaluation.\n+        item._store[xfailed_key] = xfailed = evaluate_xfail_marks(item)\n     # unittest special case, see setting of unexpectedsuccess_key\n     if unexpectedsuccess_key in item._store and rep.when == \"call\":\n         reason = item._store[unexpectedsuccess_key]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

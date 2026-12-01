@@ -1,0 +1,64 @@
+{
+ "instance_id": "scikit-learn__scikit-learn-14087",
+ "repo": "scikit-learn",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00504617,
+ "judge_cost": 0.020812,
+ "pull_seconds": 22.5,
+ "run_seconds": 64.1,
+ "grade_seconds": 67.5,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.05,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.05,
+    "reason": "The change mirrors the upstream fix: it uses the resolved `multi_class` instead of `self.multi_class`, and only computes `l1_ratio_` for elasticnet (with safe array indexing).",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.020812
+   },
+   "donecheck": {
+    "score": 0.21175220892608324,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sklearn/linear_model/logistic.py b/sklearn/linear_model/logistic.py\nindex 1999f1dae..9e19df1bd 100755\n--- a/sklearn/linear_model/logistic.py\n+++ b/sklearn/linear_model/logistic.py\n@@ -2170,7 +2170,7 @@ class LogisticRegressionCV(LogisticRegression, BaseEstimator,\n                 # Take the best scores across every fold and the average of\n                 # all coefficients corresponding to the best scores.\n                 best_indices = np.argmax(scores, axis=1)\n-                if self.multi_class == 'ovr':\n+                if multi_class == 'ovr':\n                     w = np.mean([coefs_paths[i, best_indices[i], :]\n                                  for i in range(len(folds))], axis=0)\n                 else:\n@@ -2180,8 +2180,12 @@ class LogisticRegressionCV(LogisticRegression, BaseEstimator,\n                 best_indices_C = best_indices % len(self.Cs_)\n                 self.C_.append(np.mean(self.Cs_[best_indices_C]))\n \n-                best_indices_l1 = best_indices // len(self.Cs_)\n-                self.l1_ratio_.append(np.mean(l1_ratios_[best_indices_l1]))\n+                if self.penalty == 'elasticnet':\n+                    best_indices_l1 = best_indices // len(self.Cs_)\n+                    self.l1_ratio_.append(\n+                        np.mean(np.asarray(l1_ratios_)[best_indices_l1]))\n+                else:\n+                    self.l1_ratio_.append(None)\n \n             if multi_class == 'multinomial':\n                 self.C_ = np.tile(self.C_, n_classes)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

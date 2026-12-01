@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9591",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.0031213249999999994,
+ "judge_cost": 0.012036,
+ "pull_seconds": 3.1,
+ "run_seconds": 28.0,
+ "grade_seconds": 43.0,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change parses the property's `:type:` option with `_parse_annotation`, so the type becomes a cross-reference node (`pending_xref`) instead of plain text, which matches the upstream fix for this issue.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012036
+   },
+   "donecheck": {
+    "score": 0.4429680171070031,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py\nindex e8330e81c..9875a9f4b 100644\n--- a/sphinx/domains/python.py\n+++ b/sphinx/domains/python.py\n@@ -861,7 +861,8 @@ class PyProperty(PyObject):\n \n         typ = self.options.get('type')\n         if typ:\n-            signode += addnodes.desc_annotation(typ, ': ' + typ)\n+            annotations = _parse_annotation(typ, self.env)\n+            signode += addnodes.desc_annotation(typ, '', nodes.Text(': '), *annotations)\n \n         return fullname, prefix\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

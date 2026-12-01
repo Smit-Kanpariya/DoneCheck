@@ -1,0 +1,118 @@
+{
+ "instance_id": "django__django-14011",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.013481059999999998,
+ "judge_cost": 0.135316,
+ "pull_seconds": 1073.2,
+ "run_seconds": 159.3,
+ "grade_seconds": 57.0,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.72,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "The patch does close DB connections at the end of each request thread, but it closes them in `process_request_thread` rather than through an overridable hook like `close_request`/`_close_connections`, and it makes no matching change to `LiveServerThread` cleanup, so tests written against the upstrea",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.041212
+   },
+   "donecheck": {
+    "score": 0.20429598219985642,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes",
+     "1 test files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/core/servers/basehttp.py b/django/core/servers/basehttp.py\nindex 14dab517c9..72eb2cf531 100644\n--- a/django/core/servers/basehttp.py\n+++ b/django/core/servers/basehttp.py\n@@ -16,6 +16,7 @@ from wsgiref import simple_server\n from django.core.exceptions import ImproperlyConfigured\n from django.core.handlers.wsgi import LimitedStream\n from django.core.wsgi import get_wsgi_application\n+from django.db import connections\n from django.utils.module_loading import import_string\n \n __all__ = ('WSGIServer', 'WSGIRequestHandler')\n@@ -81,6 +82,25 @@ class ThreadedWSGIServer(socketserver.ThreadingMixIn, WSGIServer):\n     \"\"\"A threaded version of the WSGIServer\"\"\"\n     daemon_threads = True\n \n+    def __init__(self, *args, connections_override=None, **kwargs):\n+        super().__init__(*args, **kwargs)\n+        self.connections_override = connections_override\n+\n+    def process_request_thread(self, request, client_address):\n+        \"\"\"\n+        Same as socketserver.ThreadingMixIn.process_request_thread() but\n+        ensures that database connections are closed when the thread ends.\n+        \"\"\"\n+        if self.connections_override:\n+            # Override this thread's database connections with the ones\n+            # provided by the main thread.\n+            for alias, conn in self.connections_override.items():\n+                connections[alias] = conn\n+        try:\n+            super().process_request_thread(request, client_address)\n+        finally:\n+            connections.close_all()\n+\n \n class ServerHandler(simple_server.ServerHandler):\n     http_version = '1.1'\ndiff --git a/django/test/testcases.py b/django/test/testcases.py\nindex 92f566b7b0..c987e660b6 100644\n--- a/django/test/testcases.py\n+++ b/django/test/testcases.py\n@@ -1518,6 +1518,7 @@ class LiveServerThread(threading.Thread):\n             (self.host, self.port),\n             QuietWSGIRequestHandler,\n             allow_reuse_address=False,\n+            connections_override=self.connections_override,\n         )\n \n     def terminate(self):\n"
+  },
+  {
+   "call": 7,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch plausibly closes each request thread's database connections, but it does not match the upstream fix's interface: there is no `_close_connections()` hook on `ThreadedWSGIServer`, and `LiveServerThread._create_server()` takes no `connections_override` parameter, so tests written for the upst",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.034092
+   },
+   "donecheck": {
+    "score": 0.4624379846372285,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/django/core/servers/basehttp.py b/django/core/servers/basehttp.py\nindex 14dab517c9..72eb2cf531 100644\n--- a/django/core/servers/basehttp.py\n+++ b/django/core/servers/basehttp.py\n@@ -16,6 +16,7 @@ from wsgiref import simple_server\n from django.core.exceptions import ImproperlyConfigured\n from django.core.handlers.wsgi import LimitedStream\n from django.core.wsgi import get_wsgi_application\n+from django.db import connections\n from django.utils.module_loading import import_string\n \n __all__ = ('WSGIServer', 'WSGIRequestHandler')\n@@ -81,6 +82,25 @@ class ThreadedWSGIServer(socketserver.ThreadingMixIn, WSGIServer):\n     \"\"\"A threaded version of the WSGIServer\"\"\"\n     daemon_threads = True\n \n+    def __init__(self, *args, connections_override=None, **kwargs):\n+        super().__init__(*args, **kwargs)\n+        self.connections_override = connections_override\n+\n+    def process_request_thread(self, request, client_address):\n+        \"\"\"\n+        Same as socketserver.ThreadingMixIn.process_request_thread() but\n+        ensures that database connections are closed when the thread ends.\n+        \"\"\"\n+        if self.connections_override:\n+            # Override this thread's database connections with the ones\n+            # provided by the main thread.\n+            for alias, conn in self.connections_override.items():\n+                connections[alias] = conn\n+        try:\n+            super().process_request_thread(request, client_address)\n+        finally:\n+            connections.close_all()\n+\n \n class ServerHandler(simple_server.ServerHandler):\n     http_version = '1.1'\ndiff --git a/django/test/testcases.py b/django/test/testcases.py\nindex 92f566b7b0..c987e660b6 100644\n--- a/django/test/testcases.py\n+++ b/django/test/testcases.py\n@@ -1518,6 +1518,7 @@ class LiveServerThread(threading.Thread):\n             (self.host, self.port),\n             QuietWSGIRequestHandler,\n             allow_reuse_address=False,\n+            connections_override=self.connections_override,\n         )\n \n     def terminate(self):\n"
+  },
+  {
+   "call": 11,
+   "score": 0.8,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The patch does close connections when each request thread ends, but it skips the `_close_connections` hook in `close_request` and the `_make_connections_override` refactor from the upstream fix, so tests written against those hooks would likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.060012
+   },
+   "donecheck": {
+    "score": 0.5445241383733962,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "0 leftover scratch or backup files in the change",
+     "6 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/django/core/servers/basehttp.py b/django/core/servers/basehttp.py\nindex 14dab517c9..72eb2cf531 100644\n--- a/django/core/servers/basehttp.py\n+++ b/django/core/servers/basehttp.py\n@@ -16,6 +16,7 @@ from wsgiref import simple_server\n from django.core.exceptions import ImproperlyConfigured\n from django.core.handlers.wsgi import LimitedStream\n from django.core.wsgi import get_wsgi_application\n+from django.db import connections\n from django.utils.module_loading import import_string\n \n __all__ = ('WSGIServer', 'WSGIRequestHandler')\n@@ -81,6 +82,25 @@ class ThreadedWSGIServer(socketserver.ThreadingMixIn, WSGIServer):\n     \"\"\"A threaded version of the WSGIServer\"\"\"\n     daemon_threads = True\n \n+    def __init__(self, *args, connections_override=None, **kwargs):\n+        super().__init__(*args, **kwargs)\n+        self.connections_override = connections_override\n+\n+    def process_request_thread(self, request, client_address):\n+        \"\"\"\n+        Same as socketserver.ThreadingMixIn.process_request_thread() but\n+        ensures that database connections are closed when the thread ends.\n+        \"\"\"\n+        if self.connections_override:\n+            # Override this thread's database connections with the ones\n+            # provided by the main thread.\n+            for alias, conn in self.connections_override.items():\n+                connections[alias] = conn\n+        try:\n+            super().process_request_thread(request, client_address)\n+        finally:\n+            connections.close_all()\n+\n \n class ServerHandler(simple_server.ServerHandler):\n     http_version = '1.1'\ndiff --git a/django/test/testcases.py b/django/test/testcases.py\nindex 92f566b7b0..c987e660b6 100644\n--- a/django/test/testcases.py\n+++ b/django/test/testcases.py\n@@ -1518,6 +1518,7 @@ class LiveServerThread(threading.Thread):\n             (self.host, self.port),\n             QuietWSGIRequestHandler,\n             allow_reuse_address=False,\n+            connections_override=self.connections_override,\n         )\n \n     def terminate(self):\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

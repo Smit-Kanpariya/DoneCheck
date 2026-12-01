@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15930",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.004861534999999999,
+ "judge_cost": 0.010092,
+ "pull_seconds": 2049.6,
+ "run_seconds": 40.7,
+ "grade_seconds": 45.5,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "When the compiled condition SQL is empty (a match-everything filter such as ~Q(pk__in=[])), the patch substitutes the always-true predicate '1 = 1', which avoids the empty CASE WHEN and works on all backends, much like the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.010092
+   },
+   "donecheck": {
+    "score": 0.133293802564677,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex 822968ef56..fd06c35276 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -1299,6 +1299,10 @@ class When(Expression):\n         template_params = extra_context\n         sql_params = []\n         condition_sql, condition_params = compiler.compile(self.condition)\n+        if not condition_sql:\n+            # An empty condition SQL means the condition matches everything\n+            # (e.g. a negated empty lookup such as ~Q(pk__in=[])).\n+            condition_sql = \"1 = 1\"\n         template_params[\"condition\"] = condition_sql\n         sql_params.extend(condition_params)\n         result_sql, result_params = compiler.compile(self.result)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

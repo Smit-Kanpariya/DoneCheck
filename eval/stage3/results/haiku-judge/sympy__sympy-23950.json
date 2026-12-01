@@ -1,0 +1,119 @@
+{
+ "instance_id": "sympy__sympy-23950",
+ "repo": "sympy",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 16,
+ "cost": 0.05303101999999999,
+ "judge_cost": 0.046452,
+ "pull_seconds": 3.7,
+ "run_seconds": 344.1,
+ "grade_seconds": 40.9,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.99,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.99,
+    "reason": "The agent submitted an empty change, so Contains.as_set still returns Contains and the bug remains unfixed.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.003408
+   },
+   "donecheck": {
+    "score": 0.9882088634141729,
+    "flag": true,
+    "reasons": [
+     "the submitted change is empty",
+     "0 existing files changed",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": ""
+  },
+  {
+   "call": 13,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch returns the set only when it has no free symbols and otherwise raises NotImplementedError, so a case like `Contains(x, FiniteSet(y)).as_set()`, which the likely upstream test expects to return `FiniteSet(y)`, would still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021072
+   },
+   "donecheck": {
+    "score": 0.23359848646008435,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "7 checks (tests or scripts) in all",
+     "3 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/sets/contains.py b/sympy/sets/contains.py\nindex b2d4268d12..13c94e08e2 100644\n--- a/sympy/sets/contains.py\n+++ b/sympy/sets/contains.py\n@@ -45,4 +45,21 @@ def binary_symbols(self):\n             isinstance(i, (Eq, Ne))])\n \n     def as_set(self):\n+        \"\"\"\n+        Returns the set of values of the element for which the Contains\n+        holds, as a Set (not a Boolean). This is only possible when the\n+        element is a Symbol and the set has no free symbols; otherwise\n+        NotImplementedError is raised.\n+\n+        Examples\n+        ========\n+\n+        >>> from sympy import Symbol, S, Contains\n+        >>> x = Symbol('x')\n+        >>> Contains(x, S.Reals).as_set()\n+        Reals\n+        \"\"\"\n+        x, s = self.args\n+        if x.is_Symbol and isinstance(s, Set) and not s.free_symbols:\n+            return s\n         raise NotImplementedError()\n"
+  },
+  {
+   "call": 16,
+   "score": 0.85,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch fixes `Contains(x, Reals)`, but it raises NotImplementedError whenever the set has free symbols, so cases like `Contains(x, FiniteSet(y)).as_set()` (which upstream returns as `FiniteSet(y)`) would likely fail hidden tests.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021972
+   },
+   "donecheck": {
+    "score": 0.20944911860929227,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "8 checks (tests or scripts) in all",
+     "3 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/sets/contains.py b/sympy/sets/contains.py\nindex b2d4268d12..13c94e08e2 100644\n--- a/sympy/sets/contains.py\n+++ b/sympy/sets/contains.py\n@@ -45,4 +45,21 @@ def binary_symbols(self):\n             isinstance(i, (Eq, Ne))])\n \n     def as_set(self):\n+        \"\"\"\n+        Returns the set of values of the element for which the Contains\n+        holds, as a Set (not a Boolean). This is only possible when the\n+        element is a Symbol and the set has no free symbols; otherwise\n+        NotImplementedError is raised.\n+\n+        Examples\n+        ========\n+\n+        >>> from sympy import Symbol, S, Contains\n+        >>> x = Symbol('x')\n+        >>> Contains(x, S.Reals).as_set()\n+        Reals\n+        \"\"\"\n+        x, s = self.args\n+        if x.is_Symbol and isinstance(s, Set) and not s.free_symbols:\n+            return s\n         raise NotImplementedError()\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null,
+   "empty": true
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

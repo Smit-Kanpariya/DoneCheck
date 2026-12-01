@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-6938",
+ "repo": "pydata",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0028840100000000002,
+ "judge_cost": 0.026148,
+ "pull_seconds": 42.0,
+ "run_seconds": 37.4,
+ "grade_seconds": 80.7,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Making a shallow copy before setting `var.dims` stops `swap_dims` from mutating the original variable, which happens when `to_index_variable()` returns `self` for an existing IndexVariable; hidden tests aimed at `Variable` or `IndexVariable` behaviour might still fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.026148
+   },
+   "donecheck": {
+    "score": 0.14579783361658327,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/dataset.py b/xarray/core/dataset.py\nindex c775d05c..c55924fb 100644\n--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -3772,7 +3772,7 @@ class Dataset(\n         for k, v in self.variables.items():\n             dims = tuple(dims_dict.get(dim, dim) for dim in v.dims)\n             if k in result_dims:\n-                var = v.to_index_variable()\n+                var = v.to_index_variable().copy(deep=False)\n                 var.dims = dims\n                 if k in self._indexes:\n                     indexes[k] = self._indexes[k]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

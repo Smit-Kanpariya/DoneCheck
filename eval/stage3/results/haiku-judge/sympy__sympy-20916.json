@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-20916",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.00375888,
+ "judge_cost": 0.01522,
+ "pull_seconds": 3.6,
+ "run_seconds": 42.1,
+ "grade_seconds": 38.8,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "Widening the name group from ASCII-only to any Unicode letter lets names like '\u03c90' split into '\u03c9' plus subscript '0', which then pretty-prints as \u03c9\u2080; the only gap versus a `\\d+` pattern is non-ASCII digits, which the bug report doesn't involve.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01522
+   },
+   "donecheck": {
+    "score": 0.2993849987615835,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/printing/conventions.py b/sympy/printing/conventions.py\nindex 9a3be6bbe9..5e3aa1ab54 100644\n--- a/sympy/printing/conventions.py\n+++ b/sympy/printing/conventions.py\n@@ -7,7 +7,7 @@\n from collections.abc import Iterable\n from sympy import Derivative\n \n-_name_with_digits_p = re.compile(r'^([a-zA-Z]+)([0-9]+)$')\n+_name_with_digits_p = re.compile(r'^([^\\W\\d_]+)([0-9]+)$')\n \n \n def split_super_sub(text):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-15599",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.004589115,
+ "judge_cost": 0.041988,
+ "pull_seconds": 3.2,
+ "run_seconds": 54.5,
+ "grade_seconds": 56.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "The patch reduces an integer coefficient modulo an integer q when p is an integer Mul, so Mod(3*i, 2) becomes Mod(i, 2) and Mod(4*i, 4) still gives 0, with no recursion loop and no apparent regressions.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.041988
+   },
+   "donecheck": {
+    "score": 0.2449142144664623,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/mod.py b/sympy/core/mod.py\nindex eae25630c..9f9ae8bf0 100644\n--- a/sympy/core/mod.py\n+++ b/sympy/core/mod.py\n@@ -123,6 +123,11 @@ def doit(p, q):\n             for arg in p.args:\n                 both_l[isinstance(arg, cls)].append(arg)\n \n+            # reduce an integer coefficient modulo q, e.g. Mod(3*i, 2) -> Mod(i, 2)\n+            if q.is_Integer and p.is_integer and p.args[0].is_Integer \\\n+                    and abs(p.args[0]) >= abs(q):\n+                return cls(Mul(p.args[0] % q, *p.args[1:]), q)\n+\n             if mod_l and all(inner.args[1] == q for inner in mod_l):\n                 # finding distributive term\n                 non_mod_l = [cls(x, q) for x in non_mod_l]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

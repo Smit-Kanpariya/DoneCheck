@@ -1,0 +1,64 @@
+{
+ "instance_id": "pytest-dev__pytest-10081",
+ "repo": "pytest-dev",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.00219004,
+ "judge_cost": 0.013804,
+ "pull_seconds": 9.8,
+ "run_seconds": 23.9,
+ "grade_seconds": 48.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "`unittest.skip` sets `__unittest_skip__` on the class, and `_is_skipped` reads it via `getattr`, which also finds class attributes on the instance `self._testcase`; so with `--pdb`, tearDown is no longer postponed for class-level skips, matching the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013804
+   },
+   "donecheck": {
+    "score": 0.31502605980465553,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py\nindex 851e4943b..bea6b159c 100644\n--- a/src/_pytest/unittest.py\n+++ b/src/_pytest/unittest.py\n@@ -316,7 +316,7 @@ class TestCaseFunction(Function):\n             # Arguably we could always postpone tearDown(), but this changes the moment where the\n             # TestCase instance interacts with the results object, so better to only do it\n             # when absolutely needed.\n-            if self.config.getoption(\"usepdb\") and not _is_skipped(self.obj):\n+            if self.config.getoption(\"usepdb\") and not _is_skipped(self.obj) and not _is_skipped(self._testcase):\n                 self._explicit_tearDown = self._testcase.tearDown\n                 setattr(self._testcase, \"tearDown\", lambda *args: None)\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

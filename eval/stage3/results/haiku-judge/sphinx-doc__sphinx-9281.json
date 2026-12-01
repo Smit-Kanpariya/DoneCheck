@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-9281",
+ "repo": "sphinx-doc",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0014578500000000001,
+ "judge_cost": 0.012264,
+ "pull_seconds": 3.3,
+ "run_seconds": 16.3,
+ "grade_seconds": 40.0,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change makes `object_description` render Enum members as `ClassName.member`, which matches the upstream fix, and `enum` is already imported in that module.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.012264
+   },
+   "donecheck": {
+    "score": 0.29784617328553453,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/sphinx/util/inspect.py b/sphinx/util/inspect.py\nindex a415a7074..170e9663b 100644\n--- a/sphinx/util/inspect.py\n+++ b/sphinx/util/inspect.py\n@@ -457,6 +457,8 @@ def object_description(object: Any) -> str:\n         else:\n             return \"frozenset({%s})\" % \", \".join(object_description(x)\n                                                  for x in sorted_values)\n+    if isinstance(object, enum.Enum):\n+        return \"%s.%s\" % (object.__class__.__name__, object.name)\n     try:\n         s = repr(object)\n     except Exception as exc:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

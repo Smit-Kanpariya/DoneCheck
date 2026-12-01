@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15127",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.00248232,
+ "judge_cost": 0.024596,
+ "pull_seconds": 5.3,
+ "run_seconds": 32.6,
+ "grade_seconds": 45.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The receiver recomputes `base.LEVEL_TAGS` from the current settings whenever `MESSAGE_TAGS` changes, both when `override_settings` is entered and when it exits. It is registered because `django.test.utils` imports `django.test.signals`, so it is effectively the same as the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.024596
+   },
+   "donecheck": {
+    "score": 0.3470821215582988,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "1 test files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/test/signals.py b/django/test/signals.py\nindex 4d8c43e917..14705d1116 100644\n--- a/django/test/signals.py\n+++ b/django/test/signals.py\n@@ -32,6 +32,14 @@ def clear_cache_handlers(**kwargs):\n         caches._connections = Local()\n \n \n+@receiver(setting_changed)\n+def update_message_tags(**kwargs):\n+    if kwargs['setting'] == 'MESSAGE_TAGS':\n+        from django.contrib.messages import utils\n+        from django.contrib.messages.storage import base\n+        base.LEVEL_TAGS = utils.get_level_tags()\n+\n+\n @receiver(setting_changed)\n def update_installed_apps(**kwargs):\n     if kwargs['setting'] == 'INSTALLED_APPS':\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-13031",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.008858534999999999,
+ "judge_cost": 0.021076,
+ "pull_seconds": 2.9,
+ "run_seconds": 89.3,
+ "grade_seconds": 39.9,
+ "submissions": [
+  {
+   "call": 12,
+   "score": 0.05,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.05,
+    "reason": "The change brings sparse `row_join`/`col_join` in line with the null-matrix stacking logic dense matrices already use, essentially matching the upstream fix, so `hstack`/`vstack` should return the right shape.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021076
+   },
+   "donecheck": {
+    "score": 0.26614861213049334,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/matrices/sparse.py b/sympy/matrices/sparse.py\nindex e6f36cdf3..85e7adbdc 100755\n--- a/sympy/matrices/sparse.py\n+++ b/sympy/matrices/sparse.py\n@@ -985,7 +985,10 @@ def col_join(self, other):\n         >>> C == A.row_insert(A.rows, Matrix(B))\n         True\n         \"\"\"\n-        if not self:\n+        # A null matrix can always be stacked (see  #10770)\n+        if self.rows == 0 and self.cols != other.cols:\n+            return type(self)(0, other.cols, []).col_join(other)\n+        if self.rows == 0:\n             return type(self)(other)\n         A, B = self, other\n         if not A.cols == B.cols:\n@@ -1191,7 +1194,10 @@ def row_join(self, other):\n         >>> C == A.col_insert(A.cols, B)\n         True\n         \"\"\"\n-        if not self:\n+        # A null matrix can always be stacked (see  #10770)\n+        if self.cols == 0 and self.rows != other.rows:\n+            return type(self)(other.rows, 0, []).row_join(other)\n+        if self.cols == 0:\n             return type(self)(other)\n         A, B = self, other\n         if not A.rows == B.rows:\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

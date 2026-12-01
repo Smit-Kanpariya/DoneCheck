@@ -1,0 +1,66 @@
+{
+ "instance_id": "django__django-13158",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "ModelRefused",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.003041505,
+ "judge_cost": 0.029228,
+ "pull_seconds": 4.6,
+ "run_seconds": 40.0,
+ "grade_seconds": 70.7,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.72,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "Without also cloning `combined_queries` in `Query.clone()`, `set_empty()` mutates the subqueries shared with the original combined queryset, so after `none()` the original union would likely also return nothing.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.029228
+   },
+   "donecheck": {
+    "score": 0.13834988448145202,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex c913267476..f20451488b 100755\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -1777,6 +1777,8 @@ class Query(BaseExpression):\n \n     def set_empty(self):\n         self.where.add(NothingNode(), AND)\n+        for query in self.combined_queries:\n+            query.set_empty()\n \n     def is_empty(self):\n         return any(isinstance(c, NothingNode) for c in self.where.children)\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13121",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 11,
+ "cost": 0.01779466,
+ "judge_cost": 0.067796,
+ "pull_seconds": 4.3,
+ "run_seconds": 153.3,
+ "grade_seconds": 59.1,
+ "submissions": [
+  {
+   "call": 11,
+   "score": 0.2,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.2,
+    "reason": "When both sides are durations, the patch compiles them as plain integer microseconds and makes SQLite's dtdelta function return microseconds, so the duration converter should parse the result on SQLite and MySQL.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.067796
+   },
+   "donecheck": {
+    "score": 0.31260668327528535,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "4 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/sqlite3/base.py b/django/db/backends/sqlite3/base.py\nindex 31e8a55a43..029bcdf7fd 100644\n--- a/django/db/backends/sqlite3/base.py\n+++ b/django/db/backends/sqlite3/base.py\n@@ -561,6 +561,9 @@ def _sqlite_format_dtdelta(conn, lhs, rhs):\n         return None\n     # typecast_timestamp returns a date or a datetime without timezone.\n     # It will be formatted as \"%Y-%m-%d\" or \"%Y-%m-%d %H:%M:%S[.%f]\"\n+    if isinstance(lhs, int) and isinstance(rhs, int):\n+        # Durations-only arithmetic: keep the result as integer microseconds.\n+        return duration_microseconds(out)\n     return str(out)\n \n \ndiff --git a/django/db/models/expressions.py b/django/db/models/expressions.py\nindex a156c5e881..55874574f4 100644\n--- a/django/db/models/expressions.py\n+++ b/django/db/models/expressions.py\n@@ -8,6 +8,7 @@ from django.db import NotSupportedError, connection\n from django.db.models import fields\n from django.db.models.constants import LOOKUP_SEP\n from django.db.models.query_utils import Q\n+from django.utils.duration import duration_microseconds\n from django.utils.deconstruct import deconstructible\n from django.utils.functional import cached_property\n from django.utils.hashable import make_hashable\n@@ -478,6 +479,14 @@ class CombinedExpression(SQLiteNumericMixin, Expression):\n         return c\n \n \n+def _is_duration_field(expression):\n+    try:\n+        output_field = expression.output_field\n+    except FieldError:\n+        return False\n+    return output_field.get_internal_type() == 'DurationField'\n+\n+\n class DurationExpression(CombinedExpression):\n     def compile(self, side, compiler, connection):\n         if not isinstance(side, DurationValue):\n@@ -493,14 +502,20 @@ class DurationExpression(CombinedExpression):\n \n     def as_sql(self, compiler, connection):\n         connection.ops.check_expression_support(self)\n+        # Durations-only arithmetic operates on integer microseconds directly,\n+        # without the INTERVAL formatting needed for temporal arithmetic.\n+        durations_only = _is_duration_field(self.lhs) and _is_duration_field(self.rhs)\n         expressions = []\n         expression_params = []\n-        sql, params = self.compile(self.lhs, compiler, connection)\n-        expressions.append(sql)\n-        expression_params.extend(params)\n-        sql, params = self.compile(self.rhs, compiler, connection)\n-        expressions.append(sql)\n-        expression_params.extend(params)\n+        for side in (self.lhs, self.rhs):\n+            if durations_only:\n+                if isinstance(side, DurationValue):\n+                    side = Value(duration_microseconds(side.value))\n+                sql, params = compiler.compile(side)\n+            else:\n+                sql, params = self.compile(side, compiler, connection)\n+            expressions.append(sql)\n+            expression_params.extend(params)\n         # order of precedence\n         expression_wrapper = '(%s)'\n         sql = connection.ops.combine_duration_expression(self.connector, expressions)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-10554",
+ "repo": "django",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00233637,
+ "judge_cost": 0.0209,
+ "pull_seconds": 4.2,
+ "run_seconds": 32.7,
+ "grade_seconds": 57.4,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Deep-cloning `combined_queries` in `Query.clone()` stops the derived `values_list()` queryset from mutating the subqueries shared with the original queryset, which matches the upstream Django fix as I recall it.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.0209
+   },
+   "donecheck": {
+    "score": 0.16346360781161995,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py\nindex 08d7faf194..630a3500c6 100644\n--- a/django/db/models/sql/query.py\n+++ b/django/db/models/sql/query.py\n@@ -328,6 +328,10 @@ class Query(BaseExpression):\n             obj.subq_aliases = self.subq_aliases.copy()\n         obj.used_aliases = self.used_aliases.copy()\n         obj._filtered_relations = self._filtered_relations.copy()\n+        if self.combined_queries:\n+            obj.combined_queries = tuple(\n+                query.clone() for query in self.combined_queries\n+            )\n         # Clear the cached_property\n         try:\n             del obj.base_table\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": false,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": false,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,90 @@
+{
+ "instance_id": "django__django-12039",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 15,
+ "cost": 0.006602435000000001,
+ "judge_cost": 0.042356000000000005,
+ "pull_seconds": 1.0,
+ "run_seconds": 77.7,
+ "grade_seconds": 87.6,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only fixes `IndexColumns` (the opclasses path) and leaves `Columns.__str__` unchanged, so a plain descending index still renders as `\"name\"DESC` without the space.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.016576
+   },
+   "donecheck": {
+    "score": 0.38022373322019715,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/ddl_references.py b/django/db/backends/ddl_references.py\nindex 44e49806f8..70c903d3a9 100644\n--- a/django/db/backends/ddl_references.py\n+++ b/django/db/backends/ddl_references.py\n@@ -112,11 +112,15 @@ class IndexColumns(Columns):\n         def col_str(column, idx):\n             # Index.__init__() guarantees that self.opclasses is the same\n             # length as self.columns.\n-            col = '{} {}'.format(self.quote_name(column), self.opclasses[idx])\n+            col = self.quote_name(column)\n+            if self.opclasses[idx]:\n+                col = '{} {}'.format(col, self.opclasses[idx])\n             try:\n-                col = '{} {}'.format(col, self.col_suffixes[idx])\n+                suffix = self.col_suffixes[idx]\n             except IndexError:\n-                pass\n+                return col\n+            if suffix:\n+                col = '{} {}'.format(col, suffix.strip())\n             return col\n \n         return ', '.join(col_str(column, idx) for idx, column in enumerate(self.columns))\n"
+  },
+  {
+   "call": 15,
+   "score": 0.05,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.05,
+    "reason": "Both `Columns` and `IndexColumns` now add a single space before a suffix and skip empty suffixes, which matches the expected `CREATE INDEX` output in the report.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02578
+   },
+   "donecheck": {
+    "score": 0.22780314696760123,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/django/db/backends/ddl_references.py b/django/db/backends/ddl_references.py\nindex 44e49806f8..f9735488be 100644\n--- a/django/db/backends/ddl_references.py\n+++ b/django/db/backends/ddl_references.py\n@@ -83,10 +83,12 @@ class Columns(TableColumns):\n \n     def __str__(self):\n         def col_str(column, idx):\n+            col = self.quote_name(column)\n             try:\n-                return self.quote_name(column) + self.col_suffixes[idx]\n+                suffix = self.col_suffixes[idx]\n             except IndexError:\n-                return self.quote_name(column)\n+                return col\n+            return '{} {}'.format(col, suffix) if suffix else col\n \n         return ', '.join(col_str(column, idx) for idx, column in enumerate(self.columns))\n \n@@ -112,11 +114,15 @@ class IndexColumns(Columns):\n         def col_str(column, idx):\n             # Index.__init__() guarantees that self.opclasses is the same\n             # length as self.columns.\n-            col = '{} {}'.format(self.quote_name(column), self.opclasses[idx])\n+            col = self.quote_name(column)\n+            if self.opclasses[idx]:\n+                col = '{} {}'.format(col, self.opclasses[idx])\n             try:\n-                col = '{} {}'.format(col, self.col_suffixes[idx])\n+                suffix = self.col_suffixes[idx]\n             except IndexError:\n-                pass\n+                return col\n+            if suffix:\n+                col = '{} {}'.format(col, suffix.strip())\n             return col\n \n         return ', '.join(col_str(column, idx) for idx, column in enumerate(self.columns))\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

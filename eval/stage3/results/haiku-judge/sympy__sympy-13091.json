@@ -1,0 +1,90 @@
+{
+ "instance_id": "sympy__sympy-13091",
+ "repo": "sympy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.005095634999999999,
+ "judge_cost": 0.073724,
+ "pull_seconds": 2109.9,
+ "run_seconds": 69.9,
+ "grade_seconds": 59.1,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.88,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.88,
+    "reason": "The patch only changes `Basic.__eq__` and `__ne__`, but `Number`, `Integer`, `Rational`, `Float`, `oo` and `nan` define their own `__eq__`/`__lt__` that still return False or raise on unknown types, so comparisons between those objects and a custom class stay asymmetric.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.020752
+   },
+   "donecheck": {
+    "score": 0.14046313981346445,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/basic.py b/sympy/core/basic.py\nindex db4e97184..006673862 100644\n--- a/sympy/core/basic.py\n+++ b/sympy/core/basic.py\n@@ -313,7 +313,7 @@ def __eq__(self, other):\n             try:\n                 other = _sympify(other)\n             except SympifyError:\n-                return False    # sympy != other\n+                return NotImplemented\n \n             if type(self) != type(other):\n                 return False\n@@ -329,7 +329,7 @@ def __ne__(self, other):\n \n            but faster\n         \"\"\"\n-        return not self.__eq__(other)\n+        return not self == other\n \n     def dummy_eq(self, other, symbol=None):\n         \"\"\"\n"
+  },
+  {
+   "call": 9,
+   "score": 0.1,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.1,
+    "reason": "The change makes `Basic.__eq__` and the `__eq__` of Float, Rational (and so Integer) and NumberSymbol return `NotImplemented` when sympify fails, and rewrites `__ne__` as `not self == other`, which matches what the upstream fix appears to be; the remaining risk is untouched classes or internal direc",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.052972
+   },
+   "donecheck": {
+    "score": 0.17415213655545544,
+    "flag": false,
+    "reasons": [
+     "3 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sympy/core/basic.py b/sympy/core/basic.py\nindex db4e97184..006673862 100644\n--- a/sympy/core/basic.py\n+++ b/sympy/core/basic.py\n@@ -313,7 +313,7 @@ def __eq__(self, other):\n             try:\n                 other = _sympify(other)\n             except SympifyError:\n-                return False    # sympy != other\n+                return NotImplemented\n \n             if type(self) != type(other):\n                 return False\n@@ -329,7 +329,7 @@ def __ne__(self, other):\n \n            but faster\n         \"\"\"\n-        return not self.__eq__(other)\n+        return not self == other\n \n     def dummy_eq(self, other, symbol=None):\n         \"\"\"\ndiff --git a/sympy/core/numbers.py b/sympy/core/numbers.py\nindex 864d05508..d36a9f433 100644\n--- a/sympy/core/numbers.py\n+++ b/sympy/core/numbers.py\n@@ -1258,7 +1258,7 @@ def __eq__(self, other):\n         try:\n             other = _sympify(other)\n         except SympifyError:\n-            return False    # sympy != other  -->  not ==\n+            return NotImplemented\n         if isinstance(other, NumberSymbol):\n             if other.is_irrational:\n                 return False\n@@ -1276,7 +1276,7 @@ def __eq__(self, other):\n         return False    # Float != non-Number\n \n     def __ne__(self, other):\n-        return not self.__eq__(other)\n+        return not self == other\n \n     def __gt__(self, other):\n         try:\n@@ -1719,7 +1719,7 @@ def __eq__(self, other):\n         try:\n             other = _sympify(other)\n         except SympifyError:\n-            return False    # sympy != other  -->  not ==\n+            return NotImplemented\n         if isinstance(other, NumberSymbol):\n             if other.is_irrational:\n                 return False\n@@ -1734,7 +1734,7 @@ def __eq__(self, other):\n         return False\n \n     def __ne__(self, other):\n-        return not self.__eq__(other)\n+        return not self == other\n \n     def __gt__(self, other):\n         try:\n@@ -2112,7 +2112,7 @@ def __eq__(self, other):\n         return Rational.__eq__(self, other)\n \n     def __ne__(self, other):\n-        return not self.__eq__(other)\n+        return not self == other\n \n     def __gt__(self, other):\n         try:\n@@ -3339,7 +3339,7 @@ def __eq__(self, other):\n         try:\n             other = _sympify(other)\n         except SympifyError:\n-            return False    # sympy != other  -->  not ==\n+            return NotImplemented\n         if self is other:\n             return True\n         if isinstance(other, Number) and self.is_irrational:\n@@ -3348,7 +3348,7 @@ def __eq__(self, other):\n         return False    # NumberSymbol != non-(Number|self)\n \n     def __ne__(self, other):\n-        return not self.__eq__(other)\n+        return not self == other\n \n     def __lt__(self, other):\n         try:\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16595",
+ "repo": "django",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.001576055,
+ "judge_cost": 0.006384,
+ "pull_seconds": 0.9,
+ "run_seconds": 20.8,
+ "grade_seconds": 50.6,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.02,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.02,
+    "reason": "The change adds AlterField-on-AlterField reduction for the same field, which is equivalent to the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.006384
+   },
+   "donecheck": {
+    "score": 0.1408614429340788,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/django/db/migrations/operations/fields.py b/django/db/migrations/operations/fields.py\nindex cd3aab43ad..12c988c441 100755\n--- a/django/db/migrations/operations/fields.py\n+++ b/django/db/migrations/operations/fields.py\n@@ -247,7 +247,11 @@ class AlterField(FieldOperation):\n         return \"alter_%s_%s\" % (self.model_name_lower, self.name_lower)\n \n     def reduce(self, operation, app_label):\n-        if isinstance(operation, RemoveField) and self.is_same_field_operation(\n+        if isinstance(operation, AlterField) and self.is_same_field_operation(\n+            operation\n+        ):\n+            return [operation]\n+        elif isinstance(operation, RemoveField) and self.is_same_field_operation(\n             operation\n         ):\n             return [operation]\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

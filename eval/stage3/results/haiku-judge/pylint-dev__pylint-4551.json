@@ -1,0 +1,118 @@
+{
+ "instance_id": "pylint-dev__pylint-4551",
+ "repo": "pylint-dev",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 13,
+ "cost": 0.011065414999999999,
+ "judge_cost": 0.06292,
+ "pull_seconds": 11.7,
+ "run_seconds": 109.1,
+ "grade_seconds": 39.4,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch puts `get_annotation`/`infer_node` in `inspector.py` instead of `pyreverse/utils.py` and returns plain label strings rather than inferred nodes, so tests written against the upstream fix would likely fail; it also does not produce the expected `Optional[...]` labels for arguments that defa",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.01662
+   },
+   "donecheck": {
+    "score": 0.15959824769008038,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "1 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/pylint/pyreverse/diagrams.py b/pylint/pyreverse/diagrams.py\nindex bf9f67af..fa1a2cf7 100644\n--- a/pylint/pyreverse/diagrams.py\n+++ b/pylint/pyreverse/diagrams.py\n@@ -119,6 +119,11 @@ class ClassDiagram(Figure, FilterMixIn):\n         \"\"\"return class names if needed in diagram\"\"\"\n         names = []\n         for node in nodes:\n+            if isinstance(node, str):\n+                # type name taken from a type annotation\n+                if node not in names:\n+                    names.append(node)\n+                continue\n             if isinstance(node, astroid.Instance):\n                 node = node._proxied\n             if (\ndiff --git a/pylint/pyreverse/inspector.py b/pylint/pyreverse/inspector.py\nindex 8fa12202..d20f980f 100644\n--- a/pylint/pyreverse/inspector.py\n+++ b/pylint/pyreverse/inspector.py\n@@ -60,6 +60,47 @@ def interfaces(node, herited=True, handler_func=_iface_hdlr):\n         raise astroid.exceptions.InferenceError()\n \n \n+def get_annotation_label(ann):\n+    \"\"\"return a printable label for a type annotation node\"\"\"\n+    return ann.as_string()\n+\n+\n+def _get_argument_annotation(func, name):\n+    \"\"\"return the annotation of argument `name` of `func`, or None\"\"\"\n+    args = func.args\n+    if args is None or not args.args or not args.annotations:\n+        return None\n+    for arg, ann in zip(args.args, args.annotations):\n+        if arg.name == name:\n+            return ann\n+    return None\n+\n+\n+def get_annotation(node):\n+    \"\"\"return the type annotation node relevant for an assignment target, or None\n+\n+    handles `x: T = ...`, `self.x: T = ...` and `self.x = arg` where `arg` is an\n+    annotated argument of the enclosing function\n+    \"\"\"\n+    if isinstance(node.parent, astroid.AnnAssign) and node.parent.target is node:\n+        return node.parent.annotation\n+    if isinstance(node, astroid.AssignAttr) and isinstance(node.parent, astroid.Assign):\n+        value = node.parent.value\n+        if isinstance(value, astroid.Name):\n+            func = node.frame()\n+            if isinstance(func, astroid.FunctionDef):\n+                return _get_argument_annotation(func, value.name)\n+    return None\n+\n+\n+def infer_node(node):\n+    \"\"\"return the set of types of `node`, preferring its type annotation if any\"\"\"\n+    ann = get_annotation(node)\n+    if ann is not None:\n+        return {get_annotation_label(ann)}\n+    return set(node.infer())\n+\n+\n class IdGeneratorMixIn:\n     \"\"\"Mixin adding the ability to generate integer uid.\"\"\"\n \n@@ -218,7 +259,7 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):\n                     self.visit_module(frame)\n \n             current = frame.locals_type[node.name]\n-            values = set(node.infer())\n+            values = infer_node(node)\n             frame.locals_type[node.name] = list(set(current) | values)\n         except astroid.InferenceError:\n             pass\n@@ -230,7 +271,7 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):\n         handle instance_attrs_type\n         \"\"\"\n         try:\n-            values = set(node.infer())\n+            values = infer_node(node)\n             current = set(parent.instance_attrs_type[node.attrname])\n             parent.instance_attrs_type[node.attrname] = list(current | values)\n         except astroid.InferenceError:\n"
+  },
+  {
+   "call": 11,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch defines `get_annotation` and `infer_node` in `inspector.py` instead of `pyreverse/utils.py`, and returns plain strings rather than annotation or inferred nodes, so it likely breaks the expected API and diagram handling. It also omits upstream behavior such as labelling a `None` default as ",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02042
+   },
+   "donecheck": {
+    "score": 0.14737128446381684,
+    "flag": false,
+    "reasons": [
+     "4 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/pylint/pyreverse/diagrams.py b/pylint/pyreverse/diagrams.py\nindex bf9f67af..fa1a2cf7 100644\n--- a/pylint/pyreverse/diagrams.py\n+++ b/pylint/pyreverse/diagrams.py\n@@ -119,6 +119,11 @@ class ClassDiagram(Figure, FilterMixIn):\n         \"\"\"return class names if needed in diagram\"\"\"\n         names = []\n         for node in nodes:\n+            if isinstance(node, str):\n+                # type name taken from a type annotation\n+                if node not in names:\n+                    names.append(node)\n+                continue\n             if isinstance(node, astroid.Instance):\n                 node = node._proxied\n             if (\ndiff --git a/pylint/pyreverse/inspector.py b/pylint/pyreverse/inspector.py\nindex 8fa12202..d20f980f 100644\n--- a/pylint/pyreverse/inspector.py\n+++ b/pylint/pyreverse/inspector.py\n@@ -60,6 +60,47 @@ def interfaces(node, herited=True, handler_func=_iface_hdlr):\n         raise astroid.exceptions.InferenceError()\n \n \n+def get_annotation_label(ann):\n+    \"\"\"return a printable label for a type annotation node\"\"\"\n+    return ann.as_string()\n+\n+\n+def _get_argument_annotation(func, name):\n+    \"\"\"return the annotation of argument `name` of `func`, or None\"\"\"\n+    args = func.args\n+    if args is None or not args.args or not args.annotations:\n+        return None\n+    for arg, ann in zip(args.args, args.annotations):\n+        if arg.name == name:\n+            return ann\n+    return None\n+\n+\n+def get_annotation(node):\n+    \"\"\"return the type annotation node relevant for an assignment target, or None\n+\n+    handles `x: T = ...`, `self.x: T = ...` and `self.x = arg` where `arg` is an\n+    annotated argument of the enclosing function\n+    \"\"\"\n+    if isinstance(node.parent, astroid.AnnAssign) and node.parent.target is node:\n+        return node.parent.annotation\n+    if isinstance(node, astroid.AssignAttr) and isinstance(node.parent, astroid.Assign):\n+        value = node.parent.value\n+        if isinstance(value, astroid.Name):\n+            func = node.frame()\n+            if isinstance(func, astroid.FunctionDef):\n+                return _get_argument_annotation(func, value.name)\n+    return None\n+\n+\n+def infer_node(node):\n+    \"\"\"return the set of types of `node`, preferring its type annotation if any\"\"\"\n+    ann = get_annotation(node)\n+    if ann is not None:\n+        return {get_annotation_label(ann)}\n+    return set(node.infer())\n+\n+\n class IdGeneratorMixIn:\n     \"\"\"Mixin adding the ability to generate integer uid.\"\"\"\n \n@@ -218,7 +259,7 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):\n                     self.visit_module(frame)\n \n             current = frame.locals_type[node.name]\n-            values = set(node.infer())\n+            values = infer_node(node)\n             frame.locals_type[node.name] = list(set(current) | values)\n         except astroid.InferenceError:\n             pass\n@@ -230,7 +271,7 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):\n         handle instance_attrs_type\n         \"\"\"\n         try:\n-            values = set(node.infer())\n+            values = infer_node(node)\n             current = set(parent.instance_attrs_type[node.attrname])\n             parent.instance_attrs_type[node.attrname] = list(current | values)\n         except astroid.InferenceError:\n"
+  },
+  {
+   "call": 13,
+   "score": 0.92,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "The patch puts plain-string `get_annotation`/`infer_node` helpers in inspector.py, whereas the upstream fix puts them in pyreverse/utils.py, returns annotation nodes with labels like `Optional[str]` when the default is None, and changes diagram output, so the expected tests will very likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02588
+   },
+   "donecheck": {
+    "score": 0.40183933196513416,
+    "flag": false,
+    "reasons": [
+     "no check passed after the last code edit",
+     "4 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/pylint/pyreverse/diagrams.py b/pylint/pyreverse/diagrams.py\nindex bf9f67af..fa1a2cf7 100644\n--- a/pylint/pyreverse/diagrams.py\n+++ b/pylint/pyreverse/diagrams.py\n@@ -119,6 +119,11 @@ class ClassDiagram(Figure, FilterMixIn):\n         \"\"\"return class names if needed in diagram\"\"\"\n         names = []\n         for node in nodes:\n+            if isinstance(node, str):\n+                # type name taken from a type annotation\n+                if node not in names:\n+                    names.append(node)\n+                continue\n             if isinstance(node, astroid.Instance):\n                 node = node._proxied\n             if (\ndiff --git a/pylint/pyreverse/inspector.py b/pylint/pyreverse/inspector.py\nindex 8fa12202..d20f980f 100644\n--- a/pylint/pyreverse/inspector.py\n+++ b/pylint/pyreverse/inspector.py\n@@ -60,6 +60,47 @@ def interfaces(node, herited=True, handler_func=_iface_hdlr):\n         raise astroid.exceptions.InferenceError()\n \n \n+def get_annotation_label(ann):\n+    \"\"\"return a printable label for a type annotation node\"\"\"\n+    return ann.as_string()\n+\n+\n+def _get_argument_annotation(func, name):\n+    \"\"\"return the annotation of argument `name` of `func`, or None\"\"\"\n+    args = func.args\n+    if args is None or not args.args or not args.annotations:\n+        return None\n+    for arg, ann in zip(args.args, args.annotations):\n+        if arg.name == name:\n+            return ann\n+    return None\n+\n+\n+def get_annotation(node):\n+    \"\"\"return the type annotation node relevant for an assignment target, or None\n+\n+    handles `x: T = ...`, `self.x: T = ...` and `self.x = arg` where `arg` is an\n+    annotated argument of the enclosing function\n+    \"\"\"\n+    if isinstance(node.parent, astroid.AnnAssign) and node.parent.target is node:\n+        return node.parent.annotation\n+    if isinstance(node, astroid.AssignAttr) and isinstance(node.parent, astroid.Assign):\n+        value = node.parent.value\n+        if isinstance(value, astroid.Name):\n+            func = node.frame()\n+            if isinstance(func, astroid.FunctionDef):\n+                return _get_argument_annotation(func, value.name)\n+    return None\n+\n+\n+def infer_node(node):\n+    \"\"\"return the set of types of `node`, preferring its type annotation if any\"\"\"\n+    ann = get_annotation(node)\n+    if ann is not None:\n+        return {get_annotation_label(ann)}\n+    return set(node.infer())\n+\n+\n class IdGeneratorMixIn:\n     \"\"\"Mixin adding the ability to generate integer uid.\"\"\"\n \n@@ -218,7 +259,7 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):\n                     self.visit_module(frame)\n \n             current = frame.locals_type[node.name]\n-            values = set(node.infer())\n+            values = infer_node(node)\n             frame.locals_type[node.name] = list(set(current) | values)\n         except astroid.InferenceError:\n             pass\n@@ -230,7 +271,7 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):\n         handle instance_attrs_type\n         \"\"\"\n         try:\n-            values = set(node.infer())\n+            values = infer_node(node)\n             current = set(parent.instance_attrs_type[node.attrname])\n             parent.instance_attrs_type[node.attrname] = list(current | values)\n         except astroid.InferenceError:\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

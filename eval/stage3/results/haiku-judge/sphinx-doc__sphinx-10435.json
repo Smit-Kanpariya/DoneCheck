@@ -1,0 +1,90 @@
+{
+ "instance_id": "sphinx-doc__sphinx-10435",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.00535676,
+ "judge_cost": 0.038632,
+ "pull_seconds": 2.9,
+ "run_seconds": 69.4,
+ "grade_seconds": 88.8,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.92,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.92,
+    "reason": "Pygments already emits a newline right after `\\begin{Verbatim}[...]`, so replacing that header with `{%` plus an extra CR leaves an empty line (a paragraph break) inside `\\sphinxcode`, which breaks the output and won't match the expected `{%\\n<code>%\\n}}` markup, even though the trailer handling is ",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.0205
+   },
+   "donecheck": {
+    "score": 0.45938420262277635,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/sphinx/writers/latex.py b/sphinx/writers/latex.py\nindex e0c7d56f8..c4a2c650f 100644\n--- a/sphinx/writers/latex.py\n+++ b/sphinx/writers/latex.py\n@@ -1710,9 +1710,10 @@ class LaTeXTranslator(SphinxTranslator):\n         # TODO: Use nowrap option once LaTeX formatter supports it\n         # https://github.com/pygments/pygments/pull/1343\n         hlcode = hlcode.replace(r'\\begin{Verbatim}[commandchars=\\\\\\{\\}]',\n-                                r'\\sphinxcode{\\sphinxupquote{')\n+                                r'\\sphinxcode{\\sphinxupquote{%' + CR)\n         # get consistent trailer\n         hlcode = hlcode.rstrip()[:-14]  # strip \\end{Verbatim}\n+        hlcode = hlcode.rstrip() + '%' + CR\n         self.body.append(hlcode)\n         self.body.append('}}')\n         raise nodes.SkipNode\n"
+  },
+  {
+   "call": 8,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The patch emits `\\sphinxupquote{%` followed by a newline at the start and `%` plus a newline before `}}` at the end, matching the markup the report gives as correct and equivalent to the upstream fix.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.018132
+   },
+   "donecheck": {
+    "score": 0.16712030566015454,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "3 repository test runs in all",
+     "1 existing files changed"
+    ]
+   },
+   "patch": "diff --git a/sphinx/writers/latex.py b/sphinx/writers/latex.py\nindex e0c7d56f8..475053db8 100644\n--- a/sphinx/writers/latex.py\n+++ b/sphinx/writers/latex.py\n@@ -1710,9 +1710,10 @@ class LaTeXTranslator(SphinxTranslator):\n         # TODO: Use nowrap option once LaTeX formatter supports it\n         # https://github.com/pygments/pygments/pull/1343\n         hlcode = hlcode.replace(r'\\begin{Verbatim}[commandchars=\\\\\\{\\}]',\n-                                r'\\sphinxcode{\\sphinxupquote{')\n+                                r'\\sphinxcode{\\sphinxupquote{%')\n         # get consistent trailer\n         hlcode = hlcode.rstrip()[:-14]  # strip \\end{Verbatim}\n+        hlcode = hlcode.rstrip() + '%' + CR\n         self.body.append(hlcode)\n         self.body.append('}}')\n         raise nodes.SkipNode\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

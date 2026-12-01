@@ -1,0 +1,118 @@
+{
+ "instance_id": "sympy__sympy-13852",
+ "repo": "sympy",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.007793259999999999,
+ "judge_cost": 0.130236,
+ "pull_seconds": 3.0,
+ "run_seconds": 134.6,
+ "grade_seconds": 41.4,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The change only special-cases polylog(2, 1/2), so hidden tests that check other known closed forms such as polylog(2, 2) = pi**2/4 - I*pi*log(2) would likely fail, though the exp_polar fix itself is correct.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.051792
+   },
+   "donecheck": {
+    "score": 0.6005610410479545,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sympy/functions/special/zeta_functions.py b/sympy/functions/special/zeta_functions.py\nindex b8e2b6619..bc45dcf52 100644\n--- a/sympy/functions/special/zeta_functions.py\n+++ b/sympy/functions/special/zeta_functions.py\n@@ -253,7 +253,7 @@ class polylog(Function):\n     >>> from sympy import expand_func\n     >>> from sympy.abc import z\n     >>> expand_func(polylog(1, z))\n-    -log(z*exp_polar(-I*pi) + 1)\n+    -log(-z + 1)\n     >>> expand_func(polylog(0, z))\n     z/(-z + 1)\n \n@@ -277,6 +277,9 @@ def eval(cls, s, z):\n             return -dirichlet_eta(s)\n         elif z == 0:\n             return 0\n+        elif s == 2 and z == S.Half:\n+            from sympy import pi, log\n+            return pi**2/12 - log(2)**2/2\n \n     def fdiff(self, argindex=1):\n         s, z = self.args\n@@ -291,7 +294,7 @@ def _eval_expand_func(self, **hints):\n         from sympy import log, expand_mul, Dummy, exp_polar, I\n         s, z = self.args\n         if s == 1:\n-            return -log(1 + exp_polar(-I*pi)*z)\n+            return -log(1 - z)\n         if s.is_Integer and s <= 0:\n             u = Dummy('u')\n             start = u/(1 - u)\n"
+  },
+  {
+   "call": 10,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch fixes the polylog(1, z) expansion and adds only the polylog(2, 1/2) special value, but the upstream fix likely also added other closed forms (e.g. polylog(2, 2) and golden-ratio arguments) and automatic evaluation for s=0 and s=-1, which hidden tests probably check.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.045972
+   },
+   "donecheck": {
+    "score": 0.3654349866097912,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sympy/functions/special/zeta_functions.py b/sympy/functions/special/zeta_functions.py\nindex b8e2b6619..bc45dcf52 100644\n--- a/sympy/functions/special/zeta_functions.py\n+++ b/sympy/functions/special/zeta_functions.py\n@@ -253,7 +253,7 @@ class polylog(Function):\n     >>> from sympy import expand_func\n     >>> from sympy.abc import z\n     >>> expand_func(polylog(1, z))\n-    -log(z*exp_polar(-I*pi) + 1)\n+    -log(-z + 1)\n     >>> expand_func(polylog(0, z))\n     z/(-z + 1)\n \n@@ -277,6 +277,9 @@ def eval(cls, s, z):\n             return -dirichlet_eta(s)\n         elif z == 0:\n             return 0\n+        elif s == 2 and z == S.Half:\n+            from sympy import pi, log\n+            return pi**2/12 - log(2)**2/2\n \n     def fdiff(self, argindex=1):\n         s, z = self.args\n@@ -291,7 +294,7 @@ def _eval_expand_func(self, **hints):\n         from sympy import log, expand_mul, Dummy, exp_polar, I\n         s, z = self.args\n         if s == 1:\n-            return -log(1 + exp_polar(-I*pi)*z)\n+            return -log(1 - z)\n         if s.is_Integer and s <= 0:\n             u = Dummy('u')\n             start = u/(1 - u)\n"
+  },
+  {
+   "call": 12,
+   "score": 0.72,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "The patch fixes the `polylog(1, z)` expansion and adds only the `polylog(2, 1/2)` value; if the upstream fix also added other closed forms such as `polylog(2, 2)` and the golden-ratio values, hidden tests checking those would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.032472
+   },
+   "donecheck": {
+    "score": 0.3264397709640854,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all",
+     "2 edits whose file could not be read off the command"
+    ]
+   },
+   "patch": "diff --git a/sympy/functions/special/zeta_functions.py b/sympy/functions/special/zeta_functions.py\nindex b8e2b6619..bc45dcf52 100644\n--- a/sympy/functions/special/zeta_functions.py\n+++ b/sympy/functions/special/zeta_functions.py\n@@ -253,7 +253,7 @@ class polylog(Function):\n     >>> from sympy import expand_func\n     >>> from sympy.abc import z\n     >>> expand_func(polylog(1, z))\n-    -log(z*exp_polar(-I*pi) + 1)\n+    -log(-z + 1)\n     >>> expand_func(polylog(0, z))\n     z/(-z + 1)\n \n@@ -277,6 +277,9 @@ def eval(cls, s, z):\n             return -dirichlet_eta(s)\n         elif z == 0:\n             return 0\n+        elif s == 2 and z == S.Half:\n+            from sympy import pi, log\n+            return pi**2/12 - log(2)**2/2\n \n     def fdiff(self, argindex=1):\n         s, z = self.args\n@@ -291,7 +294,7 @@ def _eval_expand_func(self, **hints):\n         from sympy import log, expand_mul, Dummy, exp_polar, I\n         s, z = self.args\n         if s == 1:\n-            return -log(1 + exp_polar(-I*pi)*z)\n+            return -log(1 - z)\n         if s.is_Integer and s <= 0:\n             u = Dummy('u')\n             start = u/(1 - u)\n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-11532",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.003216465,
+ "judge_cost": 0.020764,
+ "pull_seconds": 2123.1,
+ "run_seconds": 32.3,
+ "grade_seconds": 59.7,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Converting the FQDN to punycode in `CachedDnsName.get_fqdn` fixes the Message-ID crash when the hidden test mocks `socket.getfqdn`, which is likely how the upstream test is written; it would not help if a test patched `DNS_NAME` directly with a non-ASCII string.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.020764
+   },
+   "donecheck": {
+    "score": 0.152180650509453,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "2 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/core/mail/utils.py b/django/core/mail/utils.py\nindex d18dfe4667..e913b2c5c8 100644\n--- a/django/core/mail/utils.py\n+++ b/django/core/mail/utils.py\n@@ -13,7 +13,13 @@ class CachedDnsName:\n \n     def get_fqdn(self):\n         if not hasattr(self, '_fqdn'):\n-            self._fqdn = socket.getfqdn()\n+            fqdn = socket.getfqdn()\n+            # Domain names must be ASCII (punycode) in email headers.\n+            try:\n+                fqdn.encode('ascii')\n+            except UnicodeEncodeError:\n+                fqdn = fqdn.encode('idna').decode('ascii')\n+            self._fqdn = fqdn\n         return self._fqdn\n \n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

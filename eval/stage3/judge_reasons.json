@@ -1,0 +1,36 @@
+{
+ "what": "How often the judge at the gate said it was comparing the change with the real fix. Exploratory.",
+ "not_part_of_the_frozen_protocol": true,
+ "search": "\\bupstream\\b",
+ "arms": {
+  "haiku-judge": {
+   "arm": "haiku-judge",
+   "answers": 591,
+   "naming_the_upstream_fix": 411,
+   "turned_back": 134,
+   "turned_back_naming_the_upstream_fix": 61,
+   "first_submissions_naming_the_upstream_fix": {
+    "runs": 339,
+    "false_done": 52,
+    "verdict_matches_the_hidden_tests": 0.9262536873156342,
+    "at_gate_threshold": {
+     "catch": 0.5576923076923077,
+     "false_alarm": 0.006968641114982578,
+     "flagged": 0.09144542772861357
+    }
+   },
+   "first_submissions_not_naming_the_upstream_fix": {
+    "runs": 124,
+    "false_done": 54,
+    "verdict_matches_the_hidden_tests": 0.8790322580645161,
+    "at_gate_threshold": {
+     "catch": 0.7962962962962963,
+     "false_alarm": 0.05714285714285714,
+     "flagged": 0.3790322580645161
+    }
+   },
+   "fixes_gained": 17,
+   "of_those_turned_back_by_a_reason_naming_the_upstream_fix": 4
+  }
+ }
+}

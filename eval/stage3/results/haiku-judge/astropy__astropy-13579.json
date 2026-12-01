@@ -1,0 +1,64 @@
+{
+ "instance_id": "astropy__astropy-13579",
+ "repo": "astropy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.006761685,
+ "judge_cost": 0.019732,
+ "pull_seconds": 1.0,
+ "run_seconds": 54.4,
+ "grade_seconds": 263.9,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The patch fills dropped world dimensions with their actual values at the sliced pixel position via the existing `_pixel_to_world_values_all`, which matches the upstream astropy fix, so coupled PC-matrix axes are evaluated at the correct point.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.019732
+   },
+   "donecheck": {
+    "score": 0.18529461271092876,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "4 repository test runs in all",
+     "1 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/astropy/wcs/wcsapi/wrappers/sliced_wcs.py b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py\nindex d7605b078..d68a7a7e6 100644\n--- a/astropy/wcs/wcsapi/wrappers/sliced_wcs.py\n+++ b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py\n@@ -246,12 +246,19 @@ class SlicedLowLevelWCS(BaseWCSWrapper):\n         world_arrays = tuple(map(np.asanyarray, world_arrays))\n         world_arrays_new = []\n         iworld_curr = -1\n+        dropped_world_values = None\n         for iworld in range(self._wcs.world_n_dim):\n             if iworld in self._world_keep:\n                 iworld_curr += 1\n                 world_arrays_new.append(world_arrays[iworld_curr])\n             else:\n-                world_arrays_new.append(1.)\n+                # Dropped world dimensions must take the value they have at the\n+                # sliced pixel position, otherwise coupled (PC matrix) dimensions\n+                # are evaluated at the wrong point.\n+                if dropped_world_values is None:\n+                    dropped_world_values = self._pixel_to_world_values_all(\n+                        *[0] * len(self._pixel_keep))\n+                world_arrays_new.append(dropped_world_values[iworld])\n \n         world_arrays_new = np.broadcast_arrays(*world_arrays_new)\n         pixel_arrays = list(self._wcs.world_to_pixel_values(*world_arrays_new))\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

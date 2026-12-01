@@ -1,0 +1,64 @@
+{
+ "instance_id": "astropy__astropy-7606",
+ "repo": "astropy",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 4,
+ "cost": 0.0016916599999999998,
+ "judge_cost": 0.013596,
+ "pull_seconds": 12.1,
+ "run_seconds": 18.5,
+ "grade_seconds": 53.5,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.05,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.05,
+    "reason": "Catching the TypeError and returning NotImplemented makes Python fall back to an identity comparison, so `x == None` evaluates to False and `x != None` to True.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.013596
+   },
+   "donecheck": {
+    "score": 0.3247708113147759,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/astropy/units/core.py b/astropy/units/core.py\nindex e9bd986d3..7b5f066fc 100644\n--- a/astropy/units/core.py\n+++ b/astropy/units/core.py\n@@ -1710,7 +1710,10 @@ class UnrecognizedUnit(IrreducibleUnit):\n         _unrecognized_operator\n \n     def __eq__(self, other):\n-        other = Unit(other, parse_strict='silent')\n+        try:\n+            other = Unit(other, parse_strict='silent')\n+        except (ValueError, UnitsError, TypeError):\n+            return NotImplemented\n         return isinstance(other, UnrecognizedUnit) and self.name == other.name\n \n     def __ne__(self, other):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

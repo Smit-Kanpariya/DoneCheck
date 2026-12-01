@@ -1,0 +1,64 @@
+{
+ "instance_id": "sphinx-doc__sphinx-8265",
+ "repo": "sphinx-doc",
+ "fold": 0,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.004271755,
+ "judge_cost": 0.028416,
+ "pull_seconds": 3.9,
+ "run_seconds": 65.2,
+ "grade_seconds": 72.5,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "The change matches the upstream fix: tuples are now unparsed with parentheses, and subscript tuple slices (including the pre-3.9 `ast.Index` wrapping) still render without them, so `color=(1, 1, 1)` comes out correctly.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.028416
+   },
+   "donecheck": {
+    "score": 0.27541102316088834,
+    "flag": false,
+    "reasons": [
+     "the last check after the last code edit: failed",
+     "0 leftover scratch or backup files in the change",
+     "1 claims contradicted by the record"
+    ]
+   },
+   "patch": "diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py\nindex 9bafff11c..be5db5b2e 100644\n--- a/sphinx/pycode/ast.py\n+++ b/sphinx/pycode/ast.py\n@@ -166,14 +166,22 @@ class _UnparseVisitor(ast.NodeVisitor):\n         return \"{\" + \", \".join(self.visit(e) for e in node.elts) + \"}\"\n \n     def visit_Subscript(self, node: ast.Subscript) -> str:\n-        return \"%s[%s]\" % (self.visit(node.value), self.visit(node.slice))\n+        slice_node = node.slice\n+        if sys.version_info < (3, 9) and isinstance(slice_node, ast.Index):\n+            slice_node = slice_node.value  # type: ignore\n+        if isinstance(slice_node, ast.Tuple) and slice_node.elts:\n+            # render a tuple subscript (e.g. Dict[str, int]) without parentheses\n+            sliceval = \", \".join(self.visit(e) for e in slice_node.elts)\n+        else:\n+            sliceval = self.visit(node.slice)\n+        return \"%s[%s]\" % (self.visit(node.value), sliceval)\n \n     def visit_UnaryOp(self, node: ast.UnaryOp) -> str:\n         return \"%s %s\" % (self.visit(node.op), self.visit(node.operand))\n \n     def visit_Tuple(self, node: ast.Tuple) -> str:\n         if node.elts:\n-            return \", \".join(self.visit(e) for e in node.elts)\n+            return \"(\" + \", \".join(self.visit(e) for e in node.elts) + \")\"\n         else:\n             return \"()\"\n \n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

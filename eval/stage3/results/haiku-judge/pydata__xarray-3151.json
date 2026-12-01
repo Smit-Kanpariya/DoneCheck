@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-3151",
+ "repo": "pydata",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.002348395,
+ "judge_cost": 0.009468,
+ "pull_seconds": 59.2,
+ "run_seconds": 43.6,
+ "grade_seconds": 53.7,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.03,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.03,
+    "reason": "The change is identical to the upstream fix: the monotonicity check now covers only the concatenated dimensions, so identical non-monotonic coordinates like `y` no longer raise.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.009468
+   },
+   "donecheck": {
+    "score": 0.1318528905661447,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/combine.py b/xarray/core/combine.py\nindex 37ae903b..facb695e 100644\n--- a/xarray/core/combine.py\n+++ b/xarray/core/combine.py\n@@ -501,7 +501,7 @@ def combine_by_coords(datasets, compat='no_conflicts', data_vars='all',\n                                    fill_value=fill_value)\n \n         # Check the overall coordinates are monotonically increasing\n-        for dim in concatenated.dims:\n+        for dim in concat_dims:\n             if dim in concatenated:\n                 indexes = concatenated.indexes.get(dim)\n                 if not (indexes.is_monotonic_increasing\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

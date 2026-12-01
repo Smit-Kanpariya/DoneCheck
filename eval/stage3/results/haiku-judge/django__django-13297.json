@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-13297",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.006694045000000001,
+ "judge_cost": 0.030488,
+ "pull_seconds": 4.6,
+ "run_seconds": 59.6,
+ "grade_seconds": 65.4,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "Passing the raw URL kwargs to get_context_data() and only wrapping values that end up unchanged in the returned context fixes the filtering crash, while the deprecation warning still fires on template access for the default context path.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.030488
+   },
+   "donecheck": {
+    "score": 0.1694621240798664,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/views/generic/base.py b/django/views/generic/base.py\nindex ea5baca08d..12f11300f9 100644\n--- a/django/views/generic/base.py\n+++ b/django/views/generic/base.py\n@@ -159,15 +159,22 @@ class TemplateView(TemplateResponseMixin, ContextMixin, View):\n     def get(self, request, *args, **kwargs):\n         # RemovedInDjango40Warning: when the deprecation ends, replace with:\n         #   context = self.get_context_data()\n-        context_kwargs = _wrap_url_kwargs_with_deprecation_warning(kwargs)\n-        context = self.get_context_data(**context_kwargs)\n+        context = self.get_context_data(**kwargs)\n+        context = _wrap_url_kwargs_with_deprecation_warning(kwargs, context)\n         return self.render_to_response(context)\n \n \n # RemovedInDjango40Warning\n-def _wrap_url_kwargs_with_deprecation_warning(url_kwargs):\n-    context_kwargs = {}\n+def _wrap_url_kwargs_with_deprecation_warning(url_kwargs, context):\n+    \"\"\"\n+    Wrap URL kwargs that are still present in the context (as the same\n+    objects) in a lazy object that emits a deprecation warning when accessed\n+    from a template. Values passed to get_context_data() are left untouched.\n+    \"\"\"\n     for key, value in url_kwargs.items():\n+        if key not in context or context[key] is not value:\n+            continue\n+\n         # Bind into function closure.\n         @SimpleLazyObject\n         def access_value(key=key, value=value):\n@@ -178,8 +185,8 @@ def _wrap_url_kwargs_with_deprecation_warning(url_kwargs):\n                 RemovedInDjango40Warning, stacklevel=2,\n             )\n             return value\n-        context_kwargs[key] = access_value\n-    return context_kwargs\n+        context[key] = access_value\n+    return context\n \n \n class RedirectView(View):\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,90 @@
+{
+ "instance_id": "pydata__xarray-6992",
+ "repo": "pydata",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00332023,
+ "judge_cost": 0.046591999999999995,
+ "pull_seconds": 52.0,
+ "run_seconds": 65.4,
+ "grade_seconds": 103.8,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.4,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.4,
+    "reason": "The patch removes dropped variables from `coord_names` in `reset_index`, which fixes the reported reproducer, but it leaves `DataVariables` relying on its fragile assumption. Other paths such as `assign_coords` over a multi-index could still leave stale coord names that hidden tests may exercise.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021556
+   },
+   "donecheck": {
+    "score": 0.14208102467195374,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 existing files changed",
+     "0 claims with no check after the edit"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/dataset.py b/xarray/core/dataset.py\nindex 620f32f8..441c1698 100644\n--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -4177,7 +4177,7 @@ class Dataset(\n         }\n         variables.update(new_variables)\n \n-        coord_names = set(new_variables) | self._coord_names\n+        coord_names = (set(new_variables) | self._coord_names) - set(drop_variables)\n \n         return self._replace(variables, coord_names=coord_names, indexes=indexes)\n \n"
+  },
+  {
+   "call": 7,
+   "score": 0.22,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.22,
+    "reason": "Removing the dropped variables from `coord_names` in `reset_index` stops `_coord_names` from outgrowing `_variables`, which is the cause of the reported crash, but the upstream fix may have also changed other spots (e.g. dims handling or `DataVariables`) that hidden tests could exercise.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.025036
+   },
+   "donecheck": {
+    "score": 0.18145592525691057,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command",
+     "2 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/dataset.py b/xarray/core/dataset.py\nindex 620f32f8..441c1698 100644\n--- a/xarray/core/dataset.py\n+++ b/xarray/core/dataset.py\n@@ -4177,7 +4177,7 @@ class Dataset(\n         }\n         variables.update(new_variables)\n \n-        coord_names = set(new_variables) | self._coord_names\n+        coord_names = (set(new_variables) | self._coord_names) - set(drop_variables)\n \n         return self._replace(variables, coord_names=coord_names, indexes=indexes)\n \n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-17318",
+ "repo": "sympy",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 10,
+ "cost": 0.007986070000000001,
+ "judge_cost": 0.059432,
+ "pull_seconds": 4.0,
+ "run_seconds": 146.1,
+ "grade_seconds": 55.8,
+ "submissions": [
+  {
+   "call": 10,
+   "score": 0.15,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.15,
+    "reason": "The new guard calls `split_surds` only when some term's non-coefficient factor is a Pow, which matches exactly when `split_surds` finds a nonempty surd list, so the IndexError is avoided. For the reported input this routes `_sqrt_match` to the same else-branch the upstream fix uses, so results shoul",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.059432
+   },
+   "donecheck": {
+    "score": 0.20494767187733126,
+    "flag": false,
+    "reasons": [
+     "2 claims backed by a passing check",
+     "0 leftover scratch or backup files in the change",
+     "7 code edits found"
+    ]
+   },
+   "patch": "diff --git a/sympy/simplify/sqrtdenest.py b/sympy/simplify/sqrtdenest.py\nindex f0b7653ea8..632bf80692 100644\n--- a/sympy/simplify/sqrtdenest.py\n+++ b/sympy/simplify/sqrtdenest.py\n@@ -156,7 +156,8 @@ def _sqrt_match(p):\n         res = (p, S.Zero, S.Zero)\n     elif p.is_Add:\n         pargs = sorted(p.args, key=default_sort_key)\n-        if all((x**2).is_Rational for x in pargs):\n+        if all((x**2).is_Rational for x in pargs) and \\\n+                any(x.as_coeff_Mul()[1].is_Pow for x in pargs):\n             r, b, a = split_surds(p)\n             res = a, b, r\n             return list(res)\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

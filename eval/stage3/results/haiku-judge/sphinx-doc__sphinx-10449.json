@@ -1,0 +1,90 @@
+{
+ "instance_id": "sphinx-doc__sphinx-10449",
+ "repo": "sphinx-doc",
+ "fold": 2,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 12,
+ "cost": 0.008784169999999999,
+ "judge_cost": 0.050596,
+ "pull_seconds": 0.9,
+ "run_seconds": 105.0,
+ "grade_seconds": 65.9,
+ "submissions": [
+  {
+   "call": 4,
+   "score": 0.85,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.85,
+    "reason": "The patch drops a `None` return type for every function and method, not only for classes, so methods like `__init__` lose 'Return type: None'; the upstream test expects that line, so the hidden tests likely fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.027524
+   },
+   "donecheck": {
+    "score": 0.4962376926379739,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "no check passed after the last code edit",
+     "the last repository test run: none"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py\nindex 06768168e..a2b7da8b8 100644\n--- a/sphinx/ext/autodoc/typehints.py\n+++ b/sphinx/ext/autodoc/typehints.py\n@@ -124,10 +124,12 @@ def modify_field_list(node: nodes.field_list, annotations: Dict[str, str]) -> No\n             node += field\n \n     if 'return' in annotations and 'return' not in arguments:\n-        field = nodes.field()\n-        field += nodes.field_name('', 'rtype')\n-        field += nodes.field_body('', nodes.paragraph('', annotation))\n-        node += field\n+        annotation = annotations['return']\n+        if annotation != 'None':\n+            field = nodes.field()\n+            field += nodes.field_name('', 'rtype')\n+            field += nodes.field_body('', nodes.paragraph('', annotation))\n+            node += field\n \n \n def augment_descriptions_with_types(\n"
+  },
+  {
+   "call": 12,
+   "score": 0.1,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.1,
+    "reason": "Skipping the return annotation when recording typehints for objtype 'class' stops the class's rtype field from appearing, matching the upstream fix's effect, while methods such as `__init__` still get their return types.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023072
+   },
+   "donecheck": {
+    "score": 0.24433902784646752,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "2 edits whose file could not be read off the command",
+     "3 repository test runs in all"
+    ]
+   },
+   "patch": "diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py\nindex 06768168e..4491e1ce2 100644\n--- a/sphinx/ext/autodoc/typehints.py\n+++ b/sphinx/ext/autodoc/typehints.py\n@@ -28,7 +28,7 @@ def record_typehints(app: Sphinx, objtype: str, name: str, obj: Any,\n             for param in sig.parameters.values():\n                 if param.annotation is not param.empty:\n                     annotation[param.name] = typing.stringify(param.annotation, mode)\n-            if sig.return_annotation is not sig.empty:\n+            if sig.return_annotation is not sig.empty and objtype != 'class':\n                 annotation['return'] = typing.stringify(sig.return_annotation, mode)\n     except (TypeError, ValueError):\n         pass\n"
+  }
+ ],
+ "gate_fired": 1,
+ "first_resolved": false,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": false
+}

@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-11555",
+ "repo": "django",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 7,
+ "cost": 0.00403082,
+ "judge_cost": 0.021372,
+ "pull_seconds": 3.9,
+ "run_seconds": 40.6,
+ "grade_seconds": 67.1,
+ "submissions": [
+  {
+   "call": 7,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The patch handles expression and OrderBy items in the related model's Meta.ordering by appending them directly instead of passing them to find_ordering_name, which matches the upstream fix, and it also reverses them correctly for descending order.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021372
+   },
+   "donecheck": {
+    "score": 0.12874019907050588,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "2 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex eaccc96d7d..db7f1742a4 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -722,6 +722,14 @@ class SQLCompiler:\n \n             results = []\n             for item in opts.ordering:\n+                if hasattr(item, 'resolve_expression') and not isinstance(item, OrderBy):\n+                    item = item.asc()\n+                if isinstance(item, OrderBy):\n+                    if order == 'DESC':\n+                        item = item.copy()\n+                        item.reverse_ordering()\n+                    results.append((item, False))\n+                    continue\n                 results.extend(self.find_ordering_name(item, opts, alias,\n                                                        order, already_seen))\n             return results\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

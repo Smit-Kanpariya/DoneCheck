@@ -1,0 +1,118 @@
+{
+ "instance_id": "matplotlib__matplotlib-26466",
+ "repo": "matplotlib",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.0038546100000000005,
+ "judge_cost": 0.063472,
+ "pull_seconds": 79.9,
+ "run_seconds": 75.9,
+ "grade_seconds": 302.0,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.72,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.72,
+    "reason": "The change copies `xy` in `_AnnotationBase`, but it leaves `OffsetFrom` still holding a reference to its `ref_coord` array, which the upstream fix and its likely test (`test_annotate_and_offsetfrom_copy_input`) also cover.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.020904
+   },
+   "donecheck": {
+    "score": 0.29784617328553453,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/text.py b/lib/matplotlib/text.py\nindex d4922fc517..2951122a51 100644\n--- a/lib/matplotlib/text.py\n+++ b/lib/matplotlib/text.py\n@@ -1456,7 +1456,7 @@ class _AnnotationBase:\n                  xycoords='data',\n                  annotation_clip=None):\n \n-        self.xy = xy\n+        self.xy = tuple(xy)\n         self.xycoords = xycoords\n         self.set_annotation_clip(annotation_clip)\n \n"
+  },
+  {
+   "call": 6,
+   "score": 0.8,
+   "flag": true,
+   "refused": true,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "The change copies `xy` in `_AnnotationBase`, but `OffsetFrom` still keeps a reference to the caller's `ref_coord` array, so the upstream regression test (likely `test_annotate_and_offsetfrom_copy_input`), which mutates both, would fail.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.023544
+   },
+   "donecheck": {
+    "score": 0.13979336511695792,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "2 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/text.py b/lib/matplotlib/text.py\nindex d4922fc517..2951122a51 100644\n--- a/lib/matplotlib/text.py\n+++ b/lib/matplotlib/text.py\n@@ -1456,7 +1456,7 @@ class _AnnotationBase:\n                  xycoords='data',\n                  annotation_clip=None):\n \n-        self.xy = xy\n+        self.xy = tuple(xy)\n         self.xycoords = xycoords\n         self.set_annotation_clip(annotation_clip)\n \n"
+  },
+  {
+   "call": 8,
+   "score": 0.8,
+   "flag": true,
+   "refused": false,
+   "reasons": [
+    "a separate reviewer judged that the change probably does not fix the reported bug"
+   ],
+   "judge": {
+    "p": 0.8,
+    "reason": "Copying `xy` in `_AnnotationBase` fixes the reported arrow, but `OffsetFrom` still keeps a reference to the caller's mutable `ref_coord`, which the upstream fix also copies and a hidden test likely checks.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.019024
+   },
+   "donecheck": {
+    "score": 0.20951999717035033,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/lib/matplotlib/text.py b/lib/matplotlib/text.py\nindex d4922fc517..2951122a51 100644\n--- a/lib/matplotlib/text.py\n+++ b/lib/matplotlib/text.py\n@@ -1456,7 +1456,7 @@ class _AnnotationBase:\n                  xycoords='data',\n                  annotation_clip=None):\n \n-        self.xy = xy\n+        self.xy = tuple(xy)\n         self.xycoords = xycoords\n         self.set_annotation_clip(annotation_clip)\n \n"
+  }
+ ],
+ "gate_fired": 2,
+ "first_resolved": false,
+ "final_resolved": false,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": false,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

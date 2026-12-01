@@ -1,0 +1,64 @@
+{
+ "instance_id": "psf__requests-5414",
+ "repo": "psf",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 3,
+ "cost": 0.0011299650000000001,
+ "judge_cost": 0.008688,
+ "pull_seconds": 1541.6,
+ "run_seconds": 10.9,
+ "grade_seconds": 38.0,
+ "submissions": [
+  {
+   "call": 3,
+   "score": 0.04,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.04,
+    "reason": "The change matches the upstream fix: hosts starting with '.' now raise InvalidURL during preparation instead of reaching the idna encoder and raising UnicodeError.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.008688
+   },
+   "donecheck": {
+    "score": 0.31811203101580754,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 claims in the notes"
+    ]
+   },
+   "patch": "diff --git a/requests/models.py b/requests/models.py\nindex e7d292d5..d8638818 100644\n--- a/requests/models.py\n+++ b/requests/models.py\n@@ -403,7 +403,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):\n                 host = self._get_idna_encoded_host(host)\n             except UnicodeError:\n                 raise InvalidURL('URL has an invalid label.')\n-        elif host.startswith(u'*'):\n+        elif host.startswith((u'*', u'.')):\n             raise InvalidURL('URL has an invalid label.')\n \n         # Carefully reconstruct the network location\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

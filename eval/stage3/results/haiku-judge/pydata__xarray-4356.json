@@ -1,0 +1,64 @@
+{
+ "instance_id": "pydata__xarray-4356",
+ "repo": "pydata",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 9,
+ "cost": 0.00784964,
+ "judge_cost": 0.024692,
+ "pull_seconds": 2.3,
+ "run_seconds": 82.8,
+ "grade_seconds": 53.1,
+ "submissions": [
+  {
+   "call": 9,
+   "score": 0.06,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.06,
+    "reason": "The patch drops the ValueError and computes the reduced-element count with np.take(shape, axis).prod(), matching the upstream fix; the only extra risk is the minor rewrite of the datetime/timedelta (NaT) check.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.024692
+   },
+   "donecheck": {
+    "score": 0.18171282744742942,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "1 claims backed by a passing check",
+     "the last check after the last code edit: passed"
+    ]
+   },
+   "patch": "diff --git a/xarray/core/nanops.py b/xarray/core/nanops.py\nindex 41c8d258..d233a787 100644\n--- a/xarray/core/nanops.py\n+++ b/xarray/core/nanops.py\n@@ -26,19 +26,19 @@ def _maybe_null_out(result, axis, mask, min_count=1):\n     \"\"\"\n     xarray version of pandas.core.nanops._maybe_null_out\n     \"\"\"\n-    if hasattr(axis, \"__len__\"):  # if tuple or list\n-        raise ValueError(\n-            \"min_count is not available for reduction with more than one dimensions.\"\n-        )\n-\n     if axis is not None and getattr(result, \"ndim\", False):\n-        null_mask = (mask.shape[axis] - mask.sum(axis) - min_count) < 0\n+        if hasattr(axis, \"__len__\"):  # if tuple or list\n+            # total number of elements reduced over all the given axes\n+            total = np.take(mask.shape, axis).prod()\n+        else:\n+            total = mask.shape[axis]\n+        null_mask = (total - mask.sum(axis) - min_count) < 0\n         if null_mask.any():\n             dtype, fill_value = dtypes.maybe_promote(result.dtype)\n             result = result.astype(dtype)\n             result[null_mask] = fill_value\n \n-    elif getattr(result, \"dtype\", None) not in dtypes.NAT_TYPES:\n+    elif not (hasattr(result, \"dtype\") and result.dtype.kind in \"mM\"):\n         null_mask = mask.size - mask.sum()\n         if null_mask < min_count:\n             result = np.nan\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

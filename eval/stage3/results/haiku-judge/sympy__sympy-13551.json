@@ -1,0 +1,64 @@
+{
+ "instance_id": "sympy__sympy-13551",
+ "repo": "sympy",
+ "fold": 1,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 5,
+ "cost": 0.0027604100000000005,
+ "judge_cost": 0.02968,
+ "pull_seconds": 3.2,
+ "run_seconds": 33.8,
+ "grade_seconds": 56.3,
+ "submissions": [
+  {
+   "call": 5,
+   "score": 0.12,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.12,
+    "reason": "The patch replaces the wrong sum-of-products branch with exp(summation(log(p))), which essentially matches the upstream fix; for n=2 this evaluates to exp(log(3)+log(5))/2 = 15/2, so the reported case looks correct.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.02968
+   },
+   "donecheck": {
+    "score": 0.16131831378144423,
+    "flag": false,
+    "reasons": [
+     "0 leftover scratch or backup files in the change",
+     "the last check after the last code edit: passed",
+     "2 claims backed by a passing check"
+    ]
+   },
+   "patch": "diff --git a/sympy/concrete/products.py b/sympy/concrete/products.py\nindex 66aafde2d..c87bbbb7c 100644\n--- a/sympy/concrete/products.py\n+++ b/sympy/concrete/products.py\n@@ -236,7 +236,7 @@ def _eval_conjugate(self):\n     def _eval_product(self, term, limits):\n         from sympy.concrete.delta import deltaproduct, _has_simple_delta\n         from sympy.concrete.summations import summation\n-        from sympy.functions import KroneckerDelta, RisingFactorial\n+        from sympy.functions import KroneckerDelta, RisingFactorial, exp, log\n \n         (k, a, n) = limits\n \n@@ -283,7 +283,7 @@ def _eval_product(self, term, limits):\n                 # as_numer_denom(). E.g. n**(2/3) + 1 --> (n**(2/3) + 1, 1).\n                 # We have to catch this case.\n \n-                p = sum([self._eval_product(i, (k, a, n)) for i in p.as_coeff_Add()])\n+                p = exp(summation(log(p), (k, a, n)))\n             else:\n                 p = self._eval_product(p, (k, a, n))\n             return p / q\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

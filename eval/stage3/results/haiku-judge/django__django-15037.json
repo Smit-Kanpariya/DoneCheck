@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-15037",
+ "repo": "django",
+ "fold": 4,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 8,
+ "cost": 0.004934359999999999,
+ "judge_cost": 0.024704,
+ "pull_seconds": 4.2,
+ "run_seconds": 46.0,
+ "grade_seconds": 45.5,
+ "submissions": [
+  {
+   "call": 8,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The patch adds `to_field` when the referenced column is not the target table's primary key, which matches the upstream fix; the only difference is that it also applies to OneToOneField, and that is unlikely to break existing tests.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.024704
+   },
+   "donecheck": {
+    "score": 0.31654178892524787,
+    "flag": false,
+    "reasons": [
+     "the last repository test run: none",
+     "0 leftover scratch or backup files in the change",
+     "0 repository test runs after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/core/management/commands/inspectdb.py b/django/core/management/commands/inspectdb.py\nindex f9b4bfb477..1b5110fdea 100644\n--- a/django/core/management/commands/inspectdb.py\n+++ b/django/core/management/commands/inspectdb.py\n@@ -120,6 +120,10 @@ class Command(BaseCommand):\n                             rel_type = 'OneToOneField'\n                         else:\n                             rel_type = 'ForeignKey'\n+                        ref_db_column, ref_db_table = relations[column_name]\n+                        ref_pk_column = connection.introspection.get_primary_key_column(cursor, ref_db_table)\n+                        if ref_pk_column and ref_db_column != ref_pk_column:\n+                            extra_params['to_field'] = ref_db_column\n                         rel_to = (\n                             \"self\" if relations[column_name][1] == table_name\n                             else table2model(relations[column_name][1])\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}

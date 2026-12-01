@@ -1,0 +1,64 @@
+{
+ "instance_id": "django__django-16315",
+ "repo": "django",
+ "fold": 3,
+ "arm": "haiku-judge",
+ "model": "claude-haiku-5-5",
+ "effort": "high",
+ "exit_status": "Submitted",
+ "crashed": false,
+ "api_calls": 6,
+ "cost": 0.0047017299999999995,
+ "judge_cost": 0.021048,
+ "pull_seconds": 4.6,
+ "run_seconds": 44.6,
+ "grade_seconds": 48.5,
+ "submissions": [
+  {
+   "call": 6,
+   "score": 0.08,
+   "flag": false,
+   "refused": false,
+   "reasons": [],
+   "judge": {
+    "p": 0.08,
+    "reason": "The change maps the `update_fields` and `unique_fields` names to their `db_column` values via `opts.get_field(name).column` before building the ON CONFLICT SQL, which matches the upstream fix's behavior.",
+    "stop_reason": "end_turn",
+    "error": null,
+    "cost": 0.021048
+   },
+   "donecheck": {
+    "score": 0.1723670628498471,
+    "flag": false,
+    "reasons": [
+     "0 claims in the notes",
+     "0 leftover scratch or backup files in the change",
+     "1 checks after the last code edit"
+    ]
+   },
+   "patch": "diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py\nindex 0562a71dd1..866d810493 100644\n--- a/django/db/models/sql/compiler.py\n+++ b/django/db/models/sql/compiler.py\n@@ -1722,11 +1722,12 @@ class SQLInsertCompiler(SQLCompiler):\n \n         placeholder_rows, param_rows = self.assemble_as_sql(fields, value_rows)\n \n+        opts = self.query.get_meta()\n         on_conflict_suffix_sql = self.connection.ops.on_conflict_suffix_sql(\n             fields,\n             self.query.on_conflict,\n-            self.query.update_fields,\n-            self.query.unique_fields,\n+            [opts.get_field(name).column for name in self.query.update_fields],\n+            [opts.get_field(name).column for name in self.query.unique_fields],\n         )\n         if (\n             self.returning_fields\n"
+  }
+ ],
+ "gate_fired": 0,
+ "first_resolved": true,
+ "final_resolved": true,
+ "gold_resolved": true,
+ "grades": {
+  "first": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "final": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  },
+  "gold": {
+   "resolved": true,
+   "applied": true,
+   "error": null
+  }
+ },
+ "same_patch": true
+}
